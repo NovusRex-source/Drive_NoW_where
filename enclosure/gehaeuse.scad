@@ -96,7 +96,7 @@ modules = [
   ["SCHUTZ",   6,  33,   30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8],
   // GPS G10A-F30: Antenne nach oben
   ["GPS",     50,   28, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 8],
-  // USB-C-PD-Modul (12 V -> USB-C PD), Platzhalter: Masse nach Kauf anpassen
+  // USB-C-Lademodul SW3518S (Erweiterung E1), Platzhalter: Masse nach Lieferung anpassen (ca. 45-50 x 17 x 15)
   ["USB-PD",  82,   56, 32.0, 22.0,  8, "Purple",     5, [], 0, "back", 12],
 ];
 

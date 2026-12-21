@@ -38,7 +38,7 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 | — | Lochrasterplatine | ca. 30 × 20 mm | vorhanden | D1 und Masse-Stern |
 | S1 | Wippschalter | KCD11-101 (Snap-in 10 × 15 mm) | vorhanden | Hauptschalter Blackbox |
 | — | Spritzschutzkappe | für KCD1 | je nach Einbauort | nur bei Spritzwasser |
-| — | USB-C-PD-Modul | 12 V → USB-C PD (z. B. SW3518S, IP6538), ca. 20 W | optional | nur zum Handyladen, nach S1 und D5 |
+| — | USB-C-Lademodul | SW3518S, Eingang 6–30 V, USB-C PD/PPS/QC, an 12 V ca. 27 W | Erweiterung E1 | nur zum Handyladen, nach S1 und D5, siehe [erweiterungen.md](erweiterungen.md) |
 | D5 | Doppel-Schottky | TSF20H150C (2 × 10 A, 150 V) | vorhanden | Verpolschutz PD-Modul, nur wenn das PD-Modul eingebaut wird |
 | — | Display | 1,3" OLED SH1106, I2C | optional | |
 

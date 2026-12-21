@@ -11,7 +11,7 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 | Upload | Bei laufender Zündung in Reichweite des WLANs: MQTT (Zusammenfassung) + InfluxDB (Trackpunkte) → Home Assistant |
 | Live-Daten | BLE-GATT-Service mit Notify (1 Hz) |
 | Batterieüberwachung | INA226 (Spannung und Strom, I2C), Warnschwellen, Abschaltung bei Unterspannung |
-| USB-Laden | USB-C-PD-Modul in der Blackbox, läuft wie die Blackbox, solange der Schlüssel steckt |
+| USB-Laden | Erweiterung: SW3518S-Lademodul (USB-C PD) in der Blackbox, läuft, solange der Schlüssel steckt |
 | Batterie laden | XT60-Ladeport, direkt an der Batterie mit eigener Sicherung |
 
 ## Bauteile
@@ -48,6 +48,7 @@ flowchart LR
 | [docs/homeassistant.md](docs/homeassistant.md) | MQTT-Topics, InfluxDB, Dashboards |
 | [docs/inbetriebnahme.md](docs/inbetriebnahme.md) | Aufbau- und Testreihenfolge, Einbau |
 | [docs/verkabelung.md](docs/verkabelung.md) | Verkabelungsskizzen Fahrzeug und Blackbox, Leitungsliste |
+| [docs/erweiterungen.md](docs/erweiterungen.md) | USB-C-Laden, Sturzerkennung, Drehzahl, Temperatur, Reifendruck und weitere Ideen |
 | [enclosure/](enclosure/README.md) | 3D-Druck: Blackbox mit Service-Klappe, Montageplatte, XT60-Halter (OpenSCAD, STL) |
 
 ## Status
@@ -57,7 +58,7 @@ flowchart LR
 - [ ] Stromversorgung: Verpolschutz, Spannungsmessung, 5 V (am Labornetzteil)
 - [ ] Upload: WLAN, MQTT, InfluxDB, HA-Dashboard
 - [ ] Einbau: Gehäuse, Kabelbaum, Sicherungskasten, Ladeports
-- [ ] Erweiterungen: Display, IMU (Schräglage), Temperatur, Drehzahl
+- [ ] Erweiterungen ([Liste](docs/erweiterungen.md)): USB-C-Laden (SW3518S), IMU (Sturz, Schräglage), Drehzahl, Temperatur, Reifendruck, Display
 
 ## Sicherheit
 
