@@ -70,9 +70,9 @@ Trägt die Blackbox, den Sicherungskasten und den XT60-Halter. Alle Schrauben ko
 
 | | |
 |---|---|
-| Grösse | ca. 167 × 187 × 5 mm (passt auf ein 220er-Druckbett) |
+| Grösse | ca. 167 × 183 × 5 mm (passt auf ein 220er-Druckbett) |
 | Blackbox | 2 × M6 auf 6-mm-Domen. Gummischeiben zwischen Lasche und Dom dämpfen Vibration |
-| Sicherungskasten | 4 × M4. Mass 124 × 54 mm, Lochabstand 103 × 32 mm, **aus dem Foto geschätzt: nachmessen** (`fb_w`, `fb_d`, `fb_holes`) |
+| Sicherungskasten | 4 × M4. Mass 120 × 50 mm, Lochabstand 103 × 33 mm (gemessen) |
 | XT60-Halter | 2 × M4 |
 | Befestigung am Motorrad | 4 × Loch 6,5 mm in den Ecken (M6 oder Silentblock M6), 4 Schlitze für Schlauchschellen unter der Blackbox |
 

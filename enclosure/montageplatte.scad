@@ -28,11 +28,11 @@ m6_hole    = 6.5;
 m6_nut     = 10.3;      // Schlüsselweite + Spiel
 m6_nut_h   = 5.2;
 
-// ---------- Sicherungskasten (aus Foto geschätzt, nachmessen!) ----------
-fb_w      = 124;
-fb_d      = 54;
+// ---------- Sicherungskasten (gemessen) ----------
+fb_w      = 120;
+fb_d      = 50;
 fb_h      = 30;         // nur Vorschau
-fb_holes  = [103, 32];  // Lochabstand X, Y (Mitte-Mitte)
+fb_holes  = [103, 33];  // Lochabstand X, Y
 m4_hole   = 4.5;
 m4_nut    = 7.3;
 m4_nut_h  = 3.4;
