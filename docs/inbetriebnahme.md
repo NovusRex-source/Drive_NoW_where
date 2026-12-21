@@ -15,14 +15,14 @@
 
 ## 3. Stromversorgung (Labornetzteil oder CH224K auf 12 V)
 
-**Den LM2596 zuerst ohne Last auf 5,1 V einstellen.** Erst danach den ESP anschließen. Ab Werk liegt am Ausgang oft fast die volle Eingangsspannung an.
+**Den LM2596 zuerst ohne Last auf 5,4 V einstellen.** Erst danach den ESP anschließen. Ab Werk liegt am Ausgang oft fast die volle Eingangsspannung an.
 
-1. Eingangsschutz aufbauen: F1, TVS, D1. Verpolung mit Strombegrenzung testen: Die Sicherung muss auslösen.
-2. Latch aufbauen. Test ohne ESP: IGN an 12 V legen, an `VBAT_SW` müssen ca. 11,5 V anliegen.
-3. LM2596 an `VBAT_SW` anschließen, ESP anschließen.
-4. Latch-Test mit ESP: Zündung an, ESP startet, GPIO7 HIGH. Zündung aus, ESP läuft weiter. GPIO7 LOW, alles aus.
-5. Ruhestrom im ausgeschalteten Zustand messen. Ziel: unter 50 µA.
-6. INA226 anschließen. Spannung bei 11, 12, 13, 14 und 15 V mit dem Multimeter vergleichen. `U_D1` in der Firmware eintragen. Strom mit einem Multimeter in Reihe gegenprüfen.
+1. Eingangsschutz aufbauen: S1, TVS, D1. Verpolung mit Strombegrenzung testen: Es darf kein Strom zum LM2596 fliessen.
+2. INA226 und LM2596 anschliessen. Am LM2596-Ausgang 5,4 V prüfen, nach D4 ca. 5,1 V.
+3. ESP mit D4 und C5 anschliessen. Spannung an, ESP startet.
+4. USB-C am ESP zusätzlich anstecken: Es darf kein Strom vom Bordnetz in den PC fliessen (USB-Spannung am PC-Ende messen).
+5. Harte Abschaltung testen: Während des Loggens Spannung wegnehmen. Nach dem Neustart muss die Fahrt vollständig bis auf die letzten Sekunden in der CSV stehen.
+6. INA226 prüfen. Spannung bei 11, 12, 13, 14 und 15 V mit dem Multimeter vergleichen. `U_D1` in der Firmware eintragen. Strom mit einem Multimeter in Reihe gegenprüfen.
 7. Mit 20 V (CH224K) Überspannung testen. Die Messung muss sauber bleiben, der ESP darf nicht neu starten.
 
 ## 4. Upload
@@ -36,8 +36,8 @@
 
 **Vor allen Arbeiten den Minuspol der Batterie abklemmen.**
 
-1. Hauptsicherung 20 A und Relais für den Sicherungskasten setzen. Relais-Spule an Zündungsplus.
-2. Dauerplus für den Boardcomputer mit Inline-Sicherung 2 A direkt an der Batterie.
+1. Hauptsicherung 20 A und Relais für den Sicherungskasten setzen. Relais-Spule an den Ausgang des Zündschlosses.
+2. Blackbox an F1 (5 A) des Sicherungskastens.
 3. XT60E-F-Ladeport mit Inline-Sicherung 10 A direkt an der Batterie, 1,5 mm².
 4. Montageplatte mit Blackbox, Sicherungskasten und XT60-Halter montieren. Verkabelung nach [verkabelung.md](verkabelung.md).
    USB-Plus für das PD-Modul kommt von F2.

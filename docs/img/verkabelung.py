@@ -123,10 +123,7 @@ def fahrzeug():
     s.pin(300, 260, "")
     s.pin(430, 260, "")
 
-    # Inline-Sicherungen
-    s.box(300, 470, 120, 46, "Inline 2 A", "#ffebee")
-    s.pin(300, 493, "")
-    s.pin(420, 493, "")
+    # Inline-Sicherung XT60
     s.box(300, 620, 120, 46, "Inline 10 A", "#ffebee")
     s.pin(300, 643, "")
     s.pin(420, 643, "")
@@ -134,7 +131,7 @@ def fahrzeug():
     # Sicherungskasten
     s.box(720, 50, 340, 230, "Sicherungskasten 6-fach", "#eceff1", ["Plus-Bolzen, 6 Ausgänge, Masseschiene"])
     s.pin(720, 110, "+ Bolzen", "left")
-    for i, (name, txt) in enumerate([("F1", "frei"), ("F2", "5 A  USB-C-PD"), ("F3", "frei"),
+    for i, (name, txt) in enumerate([("F1", "5 A  Blackbox"), ("F2", "5 A  USB-C-PD (opt.)"), ("F3", "frei"),
                                      ("F4", "frei"), ("F5", "frei"), ("F6", "frei")]):
         s.pin(1060, 110 + i * 24, f"{name}  {txt}", "right")
     s.pin(720, 250, "− Bolzen / Masseschiene", "left")
@@ -142,9 +139,8 @@ def fahrzeug():
     # Blackbox
     s.box(900, 390, 330, 250, "Blackbox", "#ede7f6",
           ["4-adriges Kabel durch M12-Verschraubung", "innen: siehe Verkabelung Blackbox"])
-    s.pin(900, 470, "Dauerplus", "left")
-    s.pin(900, 510, "Zündung", "left")
-    s.pin(900, 550, "USB-Plus (F2)", "left")
+    s.pin(900, 470, "Plus (F1)", "left")
+    s.pin(900, 530, "USB-Plus (F2)", "left")
     s.pin(900, 590, "Masse", "left")
 
     # XT60
@@ -158,18 +154,15 @@ def fahrzeug():
     s.wire([(640, 110), (720, 110)], C["sw"], 4, "orange 2,5", 0, 18)
     s.dot(250, 260, C["plus"])
     s.wire([(250, 260), (300, 260)], C["plus"], 2, "bestehend", 0, -8)
-    s.wire([(430, 260), (460, 260), (460, 180), (490, 180)], C["ign"], 2, "grün 0,75", 1, 0)
+    s.wire([(430, 260), (460, 260), (460, 180), (490, 180)], C["ign"], 2, "grün 0,75", 1, 0, dx=-6, anchor="end")
     s.wire([(640, 180), (670, 180), (670, 200)], C["gnd"], 2)
     s.ground(670, 200)
-    s.dot(460, 260, C["ign"])
-    s.wire([(460, 260), (460, 510), (900, 510)], C["ign"], 2, "grün 0,75 mm² – Zündung", 1)
     s.wire([(250, 330), (250, 643), (300, 643)], C["plus"], 3)
-    s.dot(250, 493, C["plus"])
-    s.wire([(250, 493), (300, 493)], C["plus"], 2)
-    s.wire([(420, 493), (860, 493), (860, 470), (900, 470)], C["plus"], 2, "rot 0,75 mm² – Dauerplus", 0)
-    s.wire([(1060, 134), (1100, 134), (1100, 330), (880, 330), (880, 550), (900, 550)], C["usb"], 2.5,
-           "violett 1,0 mm² – USB-Plus", 2)
-    s.wire([(900, 590), (840, 590), (840, 300), (700, 300)], C["gnd"], 2, "schwarz 0,75 mm²", 2, -8)
+    s.wire([(1060, 110), (1180, 110), (1180, 350), (860, 350), (860, 470), (900, 470)], C["sw"], 2.5,
+           "Ader 1 – Plus F1", 2)
+    s.wire([(1060, 134), (1150, 134), (1150, 320), (880, 320), (880, 530), (900, 530)], C["usb"], 2.5,
+           "Ader 2 – USB-Plus F2", 2)
+    s.wire([(900, 590), (840, 590), (840, 300), (700, 300)], C["gnd"], 2, "Ader 3 – Masse", 2, -8)
     s.dot(700, 300, C["gnd"])
     s.wire([(720, 250), (700, 250)], C["gnd"], 4)
     s.wire([(700, 250), (700, 440), (220, 440), (220, 410), (190, 410)], C["gnd"], 4, "schwarz 2,5 mm²", 1)
@@ -177,12 +170,14 @@ def fahrzeug():
     s.dot(220, 440, C["gnd"])
     s.wire([(220, 440), (220, 715), (720, 715)], C["gnd"], 5, "schwarz 12 AWG", 1, 16)
 
-    s.text(40, 490, "Alle Sicherungen", 11, color="#455a64")
+    s.text(40, 490, "Hauptsicherung und Inline 10 A", 11, color="#455a64")
     s.text(40, 506, "nah an der Batterie", 11, color="#455a64")
-    s.text(40, 540, "Wippschalter S1 sitzt", 11, color="#455a64")
-    s.text(40, 556, "in der Blackbox", 11, color="#455a64")
+    s.text(40, 540, "Zündung aus: Sicherungskasten", 11, color="#455a64")
+    s.text(40, 556, "und Blackbox stromlos", 11, color="#455a64")
+    s.text(40, 590, "Wippschalter S1 sitzt", 11, color="#455a64")
+    s.text(40, 606, "in der Blackbox", 11, color="#455a64")
 
-    s.legend(960, 660, [(C["plus"], "Dauerplus (abgesichert)"), (C["sw"], "über Relais geschaltet"),
+    s.legend(960, 660, [(C["plus"], "Batterie-Plus (abgesichert)"), (C["sw"], "über Relais geschaltet (Zündung an)"),
                         (C["ign"], "Zündung"), (C["usb"], "USB-Plus von F2"), (C["gnd"], "Masse")])
     s.save("verkabelung_fahrzeug.svg")
 
@@ -192,9 +187,9 @@ def blackbox():
 
     # Kabelverschraubung
     s.box(40, 60, 130, 320, "Kabel-", "#eceff1", ["verschraubung", "M12 (Rückwand)"])
-    s.pin(170, 170, "Dauerplus", "right")
-    s.pin(170, 230, "Zündung", "right")
-    s.pin(170, 290, "USB-Plus", "right")
+    s.pin(170, 170, "Plus F1", "right")
+    s.pin(170, 230, "(Reserve)", "right")
+    s.pin(170, 290, "USB-Plus F2", "right")
     s.pin(170, 350, "Masse", "right")
 
     # Schalter
@@ -203,14 +198,10 @@ def blackbox():
     s.pin(330, 170, "")
 
     # Lochraster
-    s.box(400, 60, 240, 330, "Lochraster", "#fff8e1",
-          ["TVS 1.5KE24A, D1 SS54", "Q1 BC547, Q2 IRF9540N", "R1–R5, ZD1 (Latch)", "R8/R9, C2, ZD3 (Zündung)"])
+    s.box(400, 100, 200, 140, "Lochraster", "#fff8e1", ["Eingangsschutz", "TVS 1.5KE24A, D1 SS54"])
     s.pin(400, 170, "+12V_S1", "left")
-    s.pin(400, 230, "IGN_ON", "left")
-    s.pin(400, 350, "GND", "left")
-    s.pin(640, 170, "VBAT_SW", "right")
-    s.pin(640, 270, "IGN_SENSE", "right")
-    s.pin(640, 310, "PWR_HOLD", "right")
+    s.pin(400, 220, "GND", "left")
+    s.pin(600, 170, "+12V_PROT", "right")
 
     # INA226
     s.box(710, 90, 170, 140, "INA226", "#ffebee", ["Shunt 10 mΩ"])
@@ -221,7 +212,7 @@ def blackbox():
         s.pin(730 + i * 32, 230, n, "bottom", 10)
 
     # LM2596
-    s.box(960, 60, 170, 160, "LM2596HVS", "#e3f2fd", ["auf 5,1 V einstellen!"])
+    s.box(960, 60, 170, 160, "LM2596HVS", "#e3f2fd", ["auf 5,4 V einstellen!"])
     s.pin(960, 130, "IN+", "left")
     s.pin(960, 190, "IN−", "left")
     s.pin(1130, 130, "OUT+", "right")
@@ -229,8 +220,7 @@ def blackbox():
 
     # ESP32
     s.box(920, 400, 220, 290, "ESP32-S3 Super Mini", "#eceff1")
-    left = [("5V", 440), ("GND", 470), ("3V3", 500), ("GPIO1", 530), ("GPIO2", 560), ("GPIO7", 590),
-            ("GPIO8", 620), ("GPIO9", 650)]
+    left = [("5V", 440), ("GND", 470), ("3V3", 500), ("GPIO1", 530), ("GPIO8", 620), ("GPIO9", 650)]
     for n, y in left:
         s.pin(920, y, n, "left")
     right = [("GPIO5", 430), ("GPIO6", 455), ("GPIO10", 530), ("GPIO11", 560), ("GPIO12", 590), ("GPIO13", 620)]
@@ -248,23 +238,22 @@ def blackbox():
         s.pin(1200, y, n, "left")
 
     # USB-PD
-    s.box(230, 600, 230, 110, "USB-C-PD-Modul", "#f3e5f5", ["12 V → USB-C PD", "Buchse durch die Rückwand"])
+    s.box(230, 600, 230, 110, "USB-C-PD-Modul (optional)", "#f3e5f5", ["12 V → USB-C PD", "Buchse durch die Rückwand"])
     s.pin(230, 640, "IN+", "left")
     s.pin(230, 680, "IN−", "left")
 
     # Leistung
     s.wire([(170, 170), (230, 170)], C["plus"], 3)
     s.wire([(330, 170), (400, 170)], C["plus"], 3)
-    s.wire([(170, 230), (400, 230)], C["ign"], 2)
     s.wire([(170, 290), (200, 290), (200, 640), (230, 640)], C["usb"], 2.5)
     s.wire([(170, 350), (190, 350), (190, 380)], C["gnd"], 2.5)
     s.ground(190, 380, "Masse-Stern")
-    s.wire([(400, 350), (370, 350), (370, 370)], C["gnd"], 2)
-    s.ground(370, 370)
+    s.wire([(400, 220), (370, 220), (370, 240)], C["gnd"], 2)
+    s.ground(370, 240)
     s.wire([(230, 680), (215, 680), (215, 720)], C["gnd"], 2)
     s.ground(215, 720)
 
-    s.wire([(640, 170), (670, 170), (670, 130), (710, 130)], C["plus"], 3, "VBAT_SW", 1, 0)
+    s.wire([(600, 170), (670, 170), (670, 130), (710, 130)], C["plus"], 3)
     s.wire([(880, 130), (960, 130)], C["plus"], 3)
     s.wire([(880, 165), (905, 165), (905, 130)], C["plus"], 1.5)
     s.dot(905, 130, C["plus"])
@@ -272,7 +261,12 @@ def blackbox():
     s.ground(945, 245)
     s.wire([(1130, 190), (1150, 190), (1150, 205)], C["gnd"], 2)
     s.ground(1150, 205)
-    s.wire([(1130, 130), (1180, 130), (1180, 330), (890, 330), (890, 440), (920, 440)], C["v5"], 2.5, "+5,1 V", 2, -6)
+    s.wire([(1130, 130), (1180, 130), (1180, 300)], C["v5"], 2.5, "5,4 V", 1, 0, dx=6, anchor="start")
+    # D4 SS34 (Anode oben, Kathode unten)
+    s.add('<polygon points="1170,300 1190,300 1180,318" fill="#455a64"/>')
+    s.add('<line x1="1168" y1="319" x2="1192" y2="319" stroke="#455a64" stroke-width="3"/>')
+    s.text(1198, 314, "D4 SS34", 10, color="#455a64")
+    s.wire([(1180, 319), (1180, 330), (890, 330), (890, 440), (920, 440)], C["v5"], 2.5, "+5,1 V", 1, -6)
     # Elko
     s.dot(890, 380, C["v5"])
     s.wire([(890, 380), (860, 380)], C["v5"], 2)
@@ -296,15 +290,13 @@ def blackbox():
     s.wire([(794, 230), (794, 620), (920, 620)], C["sig"], 1.8, "SDA", 1, -4)
     s.wire([(826, 230), (826, 650), (920, 650)], C["sig"], 1.8, "SCL", 1, -4)
     s.wire([(858, 230), (858, 290), (870, 290), (870, 530), (920, 530)], C["sig"], 1.8, "ALERT", 3, -4)
-    s.wire([(640, 270), (690, 270), (690, 560), (920, 560)], C["ign"], 1.8, "IGN_SENSE", 1, 0, dx=-6, anchor="end")
-    s.wire([(640, 310), (670, 310), (670, 590), (920, 590)], C["sig"], 1.8, "PWR_HOLD", 1, 40, dx=-6, anchor="end")
     s.wire([(1140, 430), (1200, 430)], C["sig"], 1.8)
     s.wire([(1140, 455), (1200, 455)], C["sig"], 1.8)
     for y1, y2 in [(530, 530), (560, 560), (590, 590), (620, 620)]:
         s.wire([(1140, y1), (1200, y2)], C["sig"], 1.8)
 
     s.text(40, 760, "Hinweise:", 12, weight="bold")
-    s.text(40, 780, "• Alle Massen sternförmig an einem Punkt zusammenführen (Masse-Stern an der Kabelverschraubung).", 11)
+    s.text(40, 780, "• Alle Massen sternförmig an einem Punkt zusammenführen (Masse-Stern an der Kabelverschraubung). USB-C des ESP zeigt zur Service-Klappe.", 11)
     s.text(40, 798, "• I2C-Pullups sind auf dem INA226-Modul. Display oder weitere Sensoren kommen parallel an SDA/SCL.", 11)
     s.text(40, 816, "• Pinbelegung der INA226-Schraubklemme und GPS-Pin E vor dem Anschliessen am Aufdruck prüfen.", 11)
 

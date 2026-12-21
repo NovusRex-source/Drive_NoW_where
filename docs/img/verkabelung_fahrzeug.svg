@@ -31,12 +31,6 @@
 <text x="308" y="264" font-size="11" text-anchor="start" font-weight="normal" fill="#212121"></text>
 <circle cx="430" cy="260" r="3.5" fill="#455a64"/>
 <text x="438" y="264" font-size="11" text-anchor="start" font-weight="normal" fill="#212121"></text>
-<rect x="300" y="470" width="120" height="46" rx="6" fill="#ffebee" stroke="#455a64" stroke-width="1.5"/>
-<text x="360.0" y="490" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Inline 2 A</text>
-<circle cx="300" cy="493" r="3.5" fill="#455a64"/>
-<text x="308" y="497" font-size="11" text-anchor="start" font-weight="normal" fill="#212121"></text>
-<circle cx="420" cy="493" r="3.5" fill="#455a64"/>
-<text x="428" y="497" font-size="11" text-anchor="start" font-weight="normal" fill="#212121"></text>
 <rect x="300" y="620" width="120" height="46" rx="6" fill="#ffebee" stroke="#455a64" stroke-width="1.5"/>
 <text x="360.0" y="640" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Inline 10 A</text>
 <circle cx="300" cy="643" r="3.5" fill="#455a64"/>
@@ -49,9 +43,9 @@
 <circle cx="720" cy="110" r="3.5" fill="#455a64"/>
 <text x="728" y="114" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">+ Bolzen</text>
 <circle cx="1060" cy="110" r="3.5" fill="#455a64"/>
-<text x="1052" y="114" font-size="11" text-anchor="end" font-weight="normal" fill="#212121">F1  frei</text>
+<text x="1052" y="114" font-size="11" text-anchor="end" font-weight="normal" fill="#212121">F1  5 A  Blackbox</text>
 <circle cx="1060" cy="134" r="3.5" fill="#455a64"/>
-<text x="1052" y="138" font-size="11" text-anchor="end" font-weight="normal" fill="#212121">F2  5 A  USB-C-PD</text>
+<text x="1052" y="138" font-size="11" text-anchor="end" font-weight="normal" fill="#212121">F2  5 A  USB-C-PD (opt.)</text>
 <circle cx="1060" cy="158" r="3.5" fill="#455a64"/>
 <text x="1052" y="162" font-size="11" text-anchor="end" font-weight="normal" fill="#212121">F3  frei</text>
 <circle cx="1060" cy="182" r="3.5" fill="#455a64"/>
@@ -67,11 +61,9 @@
 <text x="1065.0" y="428" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">4-adriges Kabel durch M12-Verschraubung</text>
 <text x="1065.0" y="444" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">innen: siehe Verkabelung Blackbox</text>
 <circle cx="900" cy="470" r="3.5" fill="#455a64"/>
-<text x="908" y="474" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Dauerplus</text>
-<circle cx="900" cy="510" r="3.5" fill="#455a64"/>
-<text x="908" y="514" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Zündung</text>
-<circle cx="900" cy="550" r="3.5" fill="#455a64"/>
-<text x="908" y="554" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">USB-Plus (F2)</text>
+<text x="908" y="474" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Plus (F1)</text>
+<circle cx="900" cy="530" r="3.5" fill="#455a64"/>
+<text x="908" y="534" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">USB-Plus (F2)</text>
 <circle cx="900" cy="590" r="3.5" fill="#455a64"/>
 <text x="908" y="594" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Masse</text>
 <rect x="720" y="640" width="160" height="90" rx="6" fill="#fffde7" stroke="#455a64" stroke-width="1.5"/>
@@ -90,24 +82,19 @@
 <polyline points="250,260 300,260" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
 <text x="275.0" y="252.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#d32f2f">bestehend</text>
 <polyline points="430,260 460,260 460,180 490,180" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linejoin="round"/>
-<text x="460.0" y="220.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#2e7d32">grün 0,75</text>
+<text x="454.0" y="220.0" font-size="11" text-anchor="end" font-weight="normal" fill="#2e7d32">grün 0,75</text>
 <polyline points="640,180 670,180 670,200" fill="none" stroke="#212121" stroke-width="2" stroke-linejoin="round"/>
 <line x1="670" y1="200" x2="670" y2="210" stroke="#212121" stroke-width="2"/>
 <line x1="656" y1="210" x2="684" y2="210" stroke="#212121" stroke-width="2"/>
 <line x1="661" y1="214" x2="679" y2="214" stroke="#212121" stroke-width="2"/>
 <line x1="666" y1="218" x2="674" y2="218" stroke="#212121" stroke-width="2"/>
-<circle cx="460" cy="260" r="4" fill="#2e7d32"/>
-<polyline points="460,260 460,510 900,510" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linejoin="round"/>
-<text x="680.0" y="504.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#2e7d32">grün 0,75 mm² – Zündung</text>
 <polyline points="250,330 250,643 300,643" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="250" cy="493" r="4" fill="#d32f2f"/>
-<polyline points="250,493 300,493" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
-<polyline points="420,493 860,493 860,470 900,470" fill="none" stroke="#d32f2f" stroke-width="2" stroke-linejoin="round"/>
-<text x="640.0" y="487.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#d32f2f">rot 0,75 mm² – Dauerplus</text>
-<polyline points="1060,134 1100,134 1100,330 880,330 880,550 900,550" fill="none" stroke="#7b1fa2" stroke-width="2.5" stroke-linejoin="round"/>
-<text x="990.0" y="324.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#7b1fa2">violett 1,0 mm² – USB-Plus</text>
+<polyline points="1060,110 1180,110 1180,350 860,350 860,470 900,470" fill="none" stroke="#ef6c00" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1020.0" y="344.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#ef6c00">Ader 1 – Plus F1</text>
+<polyline points="1060,134 1150,134 1150,320 880,320 880,530 900,530" fill="none" stroke="#7b1fa2" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="1015.0" y="314.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#7b1fa2">Ader 2 – USB-Plus F2</text>
 <polyline points="900,590 840,590 840,300 700,300" fill="none" stroke="#212121" stroke-width="2" stroke-linejoin="round"/>
-<text x="770.0" y="292.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121">schwarz 0,75 mm²</text>
+<text x="770.0" y="292.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121">Ader 3 – Masse</text>
 <circle cx="700" cy="300" r="4" fill="#212121"/>
 <polyline points="720,250 700,250" fill="none" stroke="#212121" stroke-width="4" stroke-linejoin="round"/>
 <polyline points="700,250 700,440 220,440 220,410 190,410" fill="none" stroke="#212121" stroke-width="4" stroke-linejoin="round"/>
@@ -117,16 +104,18 @@
 <circle cx="220" cy="440" r="4" fill="#212121"/>
 <polyline points="220,440 220,715 720,715" fill="none" stroke="#212121" stroke-width="5" stroke-linejoin="round"/>
 <text x="470.0" y="731.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121">schwarz 12 AWG</text>
-<text x="40" y="490" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">Alle Sicherungen</text>
+<text x="40" y="490" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">Hauptsicherung und Inline 10 A</text>
 <text x="40" y="506" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">nah an der Batterie</text>
-<text x="40" y="540" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">Wippschalter S1 sitzt</text>
-<text x="40" y="556" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">in der Blackbox</text>
+<text x="40" y="540" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">Zündung aus: Sicherungskasten</text>
+<text x="40" y="556" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">und Blackbox stromlos</text>
+<text x="40" y="590" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">Wippschalter S1 sitzt</text>
+<text x="40" y="606" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">in der Blackbox</text>
 <rect x="960" y="660" width="300" height="124" rx="6" fill="#fafafa" stroke="#b0bec5"/>
 <text x="972" y="678" font-size="12" text-anchor="start" font-weight="bold" fill="#212121">Legende (Farben sind ein Vorschlag)</text>
 <line x1="972" y1="694" x2="1012" y2="694" stroke="#d32f2f" stroke-width="4"/>
-<text x="1020" y="698" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Dauerplus (abgesichert)</text>
+<text x="1020" y="698" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Batterie-Plus (abgesichert)</text>
 <line x1="972" y1="714" x2="1012" y2="714" stroke="#ef6c00" stroke-width="4"/>
-<text x="1020" y="718" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">über Relais geschaltet</text>
+<text x="1020" y="718" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">über Relais geschaltet (Zündung an)</text>
 <line x1="972" y1="734" x2="1012" y2="734" stroke="#2e7d32" stroke-width="4"/>
 <text x="1020" y="738" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Zündung</text>
 <line x1="972" y1="754" x2="1012" y2="754" stroke="#7b1fa2" stroke-width="4"/>

@@ -41,7 +41,7 @@ tab_t     = 4;
 tab_hole  = 6.5;
 
 // ---------- Rückwand ----------
-// Kabelverschraubung M12x1,5: 4-adriges Kabel (Dauerplus, Zündung, USB-Plus von F2, Masse)
+// Kabelverschraubung M12x1,5: 4-adriges Kabel (Plus F1, USB-Plus F2, Masse, Reserve)
 gland_d   = 12.2;
 gland_x   = 65;
 gland_z   = 14;
@@ -92,8 +92,8 @@ modules = [
   ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8],
   // LM2596HVS: IN-Seite vorne, Löcher diagonal
   ["LM2596",  94,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 8],
-  // Lochraster: Eingangsschutz, Latch, Zündungsteiler (noch nicht gebaut)
-  ["LATCH",    6,  28.5, 40.0, 30.0, 14, "SandyBrown", 0, [], 0, "front", 8],
+  // Lochraster: Eingangsschutz (TVS, SS54), SS34, C5
+  ["SCHUTZ",   6,  33,   30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8],
   // GPS G10A-F30: Antenne nach oben
   ["GPS",     50,   28, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 8],
   // USB-C-PD-Modul (12 V -> USB-C PD), Platzhalter: Masse nach Kauf anpassen

@@ -8,7 +8,7 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 |---|---|
 | Fahrtencomputer | GPS (Quescan G10A-F30, u-blox M10): Geschwindigkeit, Route, Zeit, Distanz, Fahrzeit; Datenmodell erweiterbar |
 | Backup | Jede Fahrt als CSV auf microSD (`/trips/`), hochgeladene Fahrten in `/uploaded/` |
-| Upload | Nach Zündung aus: WLAN suchen → MQTT (Zusammenfassung) + InfluxDB (Trackpunkte) → Home Assistant |
+| Upload | Bei laufender Zündung in Reichweite des WLANs: MQTT (Zusammenfassung) + InfluxDB (Trackpunkte) → Home Assistant |
 | Live-Daten | BLE-GATT-Service mit Notify (1 Hz) |
 | Batterieüberwachung | INA226 (Spannung und Strom, I2C), Warnschwellen, Abschaltung bei Unterspannung |
 | USB-Laden | USB-C-PD-Modul in der Blackbox, versorgt über F2 im Sicherungskasten |
@@ -18,7 +18,7 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 
 ![Bauteile](docs/img/bauteile.jpg)
 
-Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596HVS, CH224K (nur Testnetzteil), 1.5KE800CA (ungeeignet, wird durch 1.5KE24A ersetzt).
+Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596HVS, CH224K (nur Testnetzteil), 1.5KE180CA (ungeeignet, wird durch 1.5KE24A ersetzt).
 
 ## Übersicht
 
@@ -28,10 +28,9 @@ flowchart LR
     REL --> FB["Sicherungskasten 6x"]
     FB -->|"F2"| USBC["USB-C-PD-Modul<br/>(in der Blackbox)"]
     FB -->|"F3–F6"| FREE["frei / Zubehör"]
-    BAT -->|"Inline 2 A, Dauerplus"| PROT["Eingangsschutz<br/>TVS + Verpolschutz"]
-    PROT --> LATCH["Power-Latch<br/>P-MOSFET"]
-    LATCH --> INA["INA226"] --> BUCK["LM2596HVS<br/>5,1 V"]
-    BUCK --> ESP["ESP32-S3 Super Mini"]
+    FB -->|"F1"| PROT["Eingangsschutz<br/>S1, TVS, SS54"]
+    PROT --> INA["INA226"] --> BUCK["LM2596HVS<br/>5,4 V"]
+    BUCK -->|"SS34"| ESP["ESP32-S3 Super Mini"]
     ESP <-->|"UART"| GPS["GPS G10A-F30"]
     ESP <-->|"SPI"| SD["microSD"]
     ESP -.->|"BLE"| PHONE["Handy"]
@@ -55,14 +54,14 @@ flowchart LR
 
 - [ ] Breadboard: ESP + GPS + SD, CSV-Logging
 - [ ] BLE Live-Daten
-- [ ] Stromversorgung: Eingangsschutz, Latch, Spannungsmessung (am Labornetzteil)
+- [ ] Stromversorgung: Eingangsschutz, Spannungsmessung, 5V mit SS34 (am Labornetzteil)
 - [ ] Upload: WLAN, MQTT, InfluxDB, HA-Dashboard
 - [ ] Einbau: Gehäuse, Kabelbaum, Sicherungskasten, Ladeports
 - [ ] Erweiterungen: Display, IMU (Schräglage), Temperatur, Drehzahl
 
 ## Sicherheit
 
-- Den LM2596 **vor** dem Anschluss des ESP auf 5,1 V einstellen. Ab Werk liegt am Ausgang oft fast die Eingangsspannung an.
+- Den LM2596 **vor** dem Anschluss des ESP auf 5,4 V einstellen. Ab Werk liegt am Ausgang oft fast die Eingangsspannung an.
 - Jede Leitung ab Batterie-Plus wird nah an der Batterie abgesichert.
-- Den ESP nicht gleichzeitig über USB-C (PC) und den 5V-Pin versorgen. Der Super Mini hat am 5V-Pin meist keine Schutzdiode.
+- Die SS34 zwischen LM2596 und 5V-Pin nicht weglassen. Ohne sie arbeiten Bordnetz und USB-C gegeneinander, sobald beide angeschlossen sind.
 - Arbeiten am Bordnetz nur mit abgeklemmtem Minuspol.

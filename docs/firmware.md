@@ -9,26 +9,34 @@ Geplant: **PlatformIO** mit dem Arduino-Framework (ESP32-S3) und FreeRTOS-Tasks.
 | `gps` | 5 Hz | UBX-NAV-PVT lesen, Datenmodell aktualisieren |
 | `logger` | 1 Hz | Datenpunkt auf SD schreiben, alle 5 s `flush()` |
 | `ble` | 1 Hz | Live-Paket per Notify senden |
-| `power` | 10 Hz | INA226 lesen, Zündung erkennen, `PWR_HOLD` steuern |
-| `uploader` | bei Bedarf | nach Zündung aus: WLAN, Upload, danach Abschalten |
+| `power` | 10 Hz | INA226 lesen, USB-Betrieb erkennen (Bus < 5 V) |
+| `summary` | alle 30 s | Fahrt-Zusammenfassung (JSON) auf SD aktualisieren |
+| `uploader` | alle 60 s | bekanntes WLAN suchen, offene Fahrten hochladen |
 | `display` | 2 Hz | optional |
 
 Alle Tasks teilen sich ein zentrales Datenmodell (`struct`, per Mutex geschützt). Ein neuer Sensor bekommt dort ein neues Feld. Logger, BLE und Upload übernehmen es.
 
 ## Ablauf
 
+Der Boardcomputer hängt an der Zündung. Zündung aus schaltet ihn hart ab, ohne Vorwarnung.
+
 ```mermaid
 stateDiagram-v2
     [*] --> Boot: Zündung an
-    Boot --> Fahrt: PWR_HOLD = HIGH, Fahrt-Datei anlegen
-    Fahrt --> Nachlauf: Zündung aus
-    Nachlauf --> Fahrt: Zündung wieder an
-    Nachlauf --> Upload: WLAN gefunden
-    Nachlauf --> Aus: kein WLAN nach 10 min
-    Upload --> Aus: fertig oder Fehler
-    Fahrt --> Aus: Batterie < 12,2 V und Zündung aus
-    Aus --> [*]: PWR_HOLD = LOW
+    Boot --> Aufraeumen: letzte Fahrt abschliessen (JSON aus CSV)
+    Aufraeumen --> Fahrt: neue Fahrt-Datei anlegen
+    Fahrt --> Upload: bekanntes WLAN in Reichweite
+    Upload --> Fahrt: fertig oder WLAN weg
+    Fahrt --> [*]: Zündung aus (Strom weg)
 ```
+
+Damit beim harten Abschalten nichts verloren geht:
+- Der Logger schreibt alle 5 s mit `flush()`. Es fehlen höchstens die letzten Sekunden.
+- Die Zusammenfassung (JSON) wird alle 30 s neu geschrieben und beim nächsten Start aus der CSV fertig berechnet.
+- Dateien werden erst nach bestätigtem Upload verschoben. Ein abgebrochener Upload wird beim nächsten Mal wiederholt.
+- Die laufende Fahrt wird nicht hochgeladen, nur abgeschlossene.
+
+Der Upload einer Fahrt dauert wenige Sekunden. Kommst du mit laufender Zündung nach Hause, ist er meist fertig, bevor du abstellst.
 
 ## Datenformat auf SD
 
@@ -39,7 +47,7 @@ ts,lat,lon,alt,speed_kmh,heading,sats,hdop,vbat,ibat
 2026-12-21T14:30:01Z,47.37690,8.54170,408.2,52.4,87.0,14,0.8,13.92,142
 ```
 
-Am Ende jeder Fahrt kommt eine Zusammenfassung dazu: `/trips/YYYY-MM-DD_HHMM.json`
+Zu jeder Fahrt gibt es eine Zusammenfassung: `/trips/YYYY-MM-DD_HHMM.json`
 
 ```json
 {
@@ -84,7 +92,8 @@ Die Uhrzeit kommt aus NAV-PVT (UTC). Ohne GPS-Fix wird sie über NTP gesetzt, so
 
 | Zustand | Schwelle | Aktion |
 |---|---|---|
-| Motor aus | < 12,2 V | Warnung, Boardcomputer schaltet ab |
+| Zündung an, Motor aus | < 12,2 V | Warnung: Batterie schwach |
+| Bus < 5 V | USB-Betrieb | keine Spannungswarnungen |
 | Motor an, > 30 km/h seit 60 s | < 13,2 V | Warnung: Ladung zu gering (im Leerlauf lädt die Lichtmaschine kaum, daher nur bei Fahrt) |
 | Motor an | > 14,8 V | Warnung: Regler defekt |
 | Anlassen | Minimum speichern | `vbat_crank_min` als Zustand der Batterie |
@@ -111,7 +120,7 @@ Live-Paket (little endian, 24 Byte):
 | 16 | `uint32` | Fahrt-Distanz | m |
 | 20 | `uint16` | Fahrzeit | s |
 | 22 | `uint8` | Satelliten | |
-| 23 | `uint8` | Status-Bits | Bit 0 Fix, Bit 1 Zündung, Bit 2 Warnung |
+| 23 | `uint8` | Status-Bits | Bit 0 Fix, Bit 1 USB-Betrieb, Bit 2 Warnung |
 
 Befehle (ASCII): `RESET_TRIP`, `WIFI <ssid> <pass>`, `UPLOAD_NOW`.
 

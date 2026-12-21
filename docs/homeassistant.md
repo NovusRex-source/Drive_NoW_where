@@ -11,11 +11,14 @@ Auswertung der Trackpunkte mit Grafana (Add-on). Die Route wird zusätzlich als 
 
 ## Ablauf
 
-1. Zündung aus.
-2. Der ESP sucht das Heim-WLAN, danach den Handy-Hotspot.
-3. Für jede Fahrt in `/trips/`: CSV an InfluxDB, JSON an MQTT.
-4. Nur bei Erfolg beider Uploads werden die Dateien nach `/uploaded/` verschoben.
-5. Status an MQTT senden, dann abschalten.
+Der Boardcomputer läuft nur bei Zündung an. Der Upload passiert deshalb während der Fahrt oder im Stand mit laufender Zündung.
+
+1. Alle 60 s sucht der ESP nach bekanntem WLAN (Heim-WLAN, danach Handy-Hotspot).
+2. Für jede abgeschlossene Fahrt in `/trips/`: CSV an InfluxDB, JSON an MQTT.
+3. Nur bei Erfolg beider Uploads werden die Dateien nach `/uploaded/` verschoben.
+4. Status an MQTT senden.
+
+Ein abgebrochener Upload (Zündung aus, WLAN weg) wird beim nächsten Mal wiederholt.
 
 ## MQTT-Topics
 
