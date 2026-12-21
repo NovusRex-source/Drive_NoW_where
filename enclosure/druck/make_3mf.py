@@ -4,13 +4,14 @@
 Aufruf aus enclosure/:  python3 druck/make_3mf.py
 Braucht Bambu Studio (CLI) mit den mitgelieferten BBL-Profilen.
 """
-import json, os, subprocess, sys, tempfile, glob
+import json, os, subprocess, sys, tempfile, glob, zipfile, shutil
 
 PROFILES = next((p for p in ["/usr/share/BambuStudio/profiles/BBL",
                              "/usr/share/bambu-studio/resources/profiles/BBL"] if os.path.isdir(p)), None)
 MACHINE = "Bambu Lab A1 0.4 nozzle"
 PROCESS = "0.20mm Standard @BBL A1"
 FILAMENT = "Generic PETG @BBL A1"
+BED = "Textured PEI Plate"
 
 # Platte: (Datei, STLs, Überschreibungen der Druckeinstellungen)
 PLATES = [
@@ -44,9 +45,21 @@ def flatten(kind, name):
     for d in reversed(chain):
         out.update(d)
     out.pop("inherits", None)
-    out["from"] = "User"
-    out["is_custom_defined"] = "1"
+    out["from"] = "system"
     return out
+
+
+def set_model_id(path, model_id="N2S"):
+    """Die CLI lässt die Druckerkennung leer; der A1 (N2S) erwartet sie beim Senden."""
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "Metadata/slice_info.config":
+                data = data.replace(b'key="printer_model_id" value=""',
+                                    f'key="printer_model_id" value="{model_id}"'.encode())
+            zout.writestr(item, data)
+    shutil.move(tmp, path)
 
 
 def main():
@@ -55,15 +68,17 @@ def main():
     tmp = tempfile.mkdtemp()
     machine = flatten("machine", MACHINE)
     filament = flatten("filament", FILAMENT)
-    for f in (machine, filament):
-        f["name"] = f["name"]
+    machine["curr_bed_type"] = BED
     json.dump(machine, open(f"{tmp}/machine.json", "w"))
     json.dump(filament, open(f"{tmp}/filament.json", "w"))
     for out, stls, over in PLATES:
         proc = flatten("process", PROCESS)
         proc.update(COMMON)
         proc.update(over)
+        proc["curr_bed_type"] = BED
         proc["name"] = f"Drive NoW where {out}"
+        proc["from"] = "User"
+        proc["inherits"] = PROCESS
         json.dump(proc, open(f"{tmp}/process.json", "w"))
         cmd = ["bambu-studio", "--arrange", "1", "--orient", "0", "--slice", "0",
                "--load-settings", f"{tmp}/machine.json;{tmp}/process.json",
@@ -71,6 +86,8 @@ def main():
                "--export-3mf", f"druck/{out}.gcode.3mf", *stls]
         r = subprocess.run(cmd, capture_output=True, text=True)
         ok = os.path.exists(f"druck/{out}.gcode.3mf") and r.returncode == 0
+        if ok:
+            set_model_id(f"druck/{out}.gcode.3mf")
         print(out, "ok" if ok else f"FEHLER {r.returncode}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
 
 

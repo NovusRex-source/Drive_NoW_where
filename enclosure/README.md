@@ -86,13 +86,40 @@ Winkel mit Ausschnitt für den XT60E-F (Flansch 34 × 16 mm, 2 × M3 mit 27 mm A
 
 ## Drucken
 
+### Bambu Lab A1: fertige Druckdateien
+
+Im Ordner [`druck/`](druck/) liegen fertig geslicte Dateien für den A1 mit 0,4-mm-Düse, Generic PETG und Textured PEI Plate. Sie lassen sich in Bambu Studio öffnen oder in Bambu Handy direkt an den Drucker schicken.
+
+| Datei | Teile | Einstellungen | Zeit | PETG |
+|---|---|---|---|---|
+| `01_passplatte_test.gcode.3mf` | Passplatte | 3 Wände, 15 % | ca. 51 min | 22 g |
+| `02_gehaeuse.gcode.3mf` | Unterteil, Deckel | 4 Wände, 30 % | ca. 4 h 30 min | 122 g |
+| `03_montage.gcode.3mf` | Montageplatte, XT60-Halter, Klappe | 5 Wände, 40 % | ca. 5 h 35 min | 136 g |
+
+Alle: 0,2 mm Schicht, Gyroid, 5 Deck- und 4 Bodenschichten, keine Stützen.
+
+**Reihenfolge:** Zuerst die Passplatte drucken und die Module darauflegen. Passen die Löcher nicht, die Lochabstände in `gehaeuse.scad` korrigieren und neu exportieren, bevor das Gehäuse gedruckt wird.
+
+**Material:** PETG. Der A1 ist offen, ASA und ABS verziehen sich darauf. PLA wird in der Sonne weich.
+
+**Eigenes Filament:** Datei in Bambu Studio öffnen, Filament wechseln, neu slicen. Nach Änderungen an den STLs alles neu erzeugen:
+
+```bash
+cd enclosure
+python3 druck/make_3mf.py
+```
+
+Das Skript nimmt die A1-Profile aus der lokalen Bambu-Studio-Installation, ordnet die Teile auf dem Bett an und slict.
+
+### Andere Drucker
+
 | Einstellung | Wert |
 |---|---|
-| Material | PETG oder ASA (PLA wird in der Sonne weich) |
+| Material | PETG (ASA nur mit geschlossenem Drucker) |
 | Düse / Schicht | 0,4 mm / 0,2 mm |
 | Wände | 4 Perimeter, Montageplatte 5 |
 | Infill | 30 % Gyroid, Montageplatte 40 % |
-| Ausrichtung | Unterteil, Platte, Halter: Boden auf dem Bett. Deckel und Klappe: Aussenseite auf dem Bett, Zunge oben |
+| Ausrichtung | Wie in den STLs: Unterteil, Platte, Halter mit dem Boden auf dem Bett. Deckel und Klappe mit der Aussenseite auf dem Bett, Zunge oben |
 | Stützen | keine |
 
 ## Zubehör
