@@ -1,6 +1,6 @@
 {
     "error_string": "Success.",
-    "export_time": 1091,
+    "export_time": 1094,
     "plate_index": 0,
     "prepare_time": 67,
     "return_code": 0,
@@ -11,16 +11,16 @@
                 {
                     "filament_id": "GFL99",
                     "id": 1,
-                    "main_used_g": 137.3341827392578,
-                    "total_used_g": 137.3341827392578
+                    "main_used_g": 137.33676147460938,
+                    "total_used_g": 137.33676147460938
                 }
             ],
-            "generate_support_material_time": 79,
+            "generate_support_material_time": 89,
             "id": 1,
-            "infill_time": 5817,
+            "infill_time": 5827,
             "layer_filament_change": 0,
-            "main_predication": 17496.599609375,
-            "make_perimeters_time": 392,
+            "main_predication": 17476.828125,
+            "make_perimeters_time": 405,
             "obj_cached_cnt": 0,
             "objects": [
                 {
@@ -63,9 +63,9 @@
                     "triangle_count": 1220
                 }
             ],
-            "sliced_time": 8060,
-            "sliced_time_with_cache": 1360,
-            "total_predication": 17515.8671875,
+            "sliced_time": 8120,
+            "sliced_time_with_cache": 1343,
+            "total_predication": 17496.095703125,
             "triangle_count": 13928,
             "warning_message": ""
         }
