@@ -26,27 +26,29 @@
 | U2 | DC-DC-Wandler | LM2596HVS (Modul V249) | vorhanden | auf 5,1 V einstellen |
 | U3 | microSD-Leser | 3,3 V, SPI | vorhanden | High-Endurance-Karte, FAT32 |
 | U4 | GPS | Quescan G10A-F30 (u-blox UBX-M10050) | vorhanden | 38400 Baud ab Werk |
+| U5 | Strom-/Spannungsmesser | INA226-Modul, Shunt 10 mΩ, Schraubklemme | vorhanden | ersetzt den ADC-Spannungsteiler |
 | — | Sicherungskasten | 6-fach, Flachsicherungen 5–20 A | vorhanden | hinter Zündungsrelais |
 | — | Relais | 12 V, 30 A (Kfz, 4-polig) | zu kaufen | schaltet den Sicherungskasten |
 | — | Hauptsicherung | 20 A, Inline | zu kaufen | nah an der Batterie |
 | F1 | Inline-Sicherung | 2 A | zu kaufen | Dauerplus Boardcomputer |
 | F_XT | Inline-Sicherung | 10 A | zu kaufen | XT60-Ladeport |
-| TVS1 | TVS-Diode | 1.5KE24A | zu kaufen | **nicht** 1.5KE800CA |
+| TVS1 | TVS-Diode | 1.5KE24A | zu kaufen | die vorhandene 1.5KE800CA ist ungeeignet |
 | D1 | Schottky-Diode | SS54 | zu kaufen | Verpolschutz |
 | D2, D3 | Diode | 1N4148 | zu kaufen | |
 | Q1 | NPN-Transistor | BC547 | zu kaufen | |
 | Q2 | P-MOSFET | IRF9540N | zu kaufen | |
 | ZD1 | Zener | 15 V, 0,5 W | zu kaufen | Gate-Schutz Q2 |
-| ZD2, ZD3 | Zener | BZX55C3V3 | zu kaufen | ADC-Schutz |
+| ZD3 | Zener | BZX55C3V3 | zu kaufen | Schutz GPIO2 |
 | R1, R5 | Widerstand | 100 kΩ | zu kaufen | |
-| R2, R4, R7, R9 | Widerstand | 10 kΩ | zu kaufen | |
-| R3, R6, R8 | Widerstand | 47 kΩ | zu kaufen | 1 % für R6–R9 |
-| C1, C2 | Kondensator | 100 nF | zu kaufen | |
+| R2, R4, R9 | Widerstand | 10 kΩ | zu kaufen | |
+| R3, R8 | Widerstand | 47 kΩ | zu kaufen | |
+| C2 | Kondensator | 100 nF | zu kaufen | |
 | C5 | Elko | 470 µF / 10 V | zu kaufen | am 5V-Pin des ESP |
 | — | USB-C-PD-Steckdose | 12 V-Eingang, PD ≥ 30 W, wasserdicht | zu kaufen | an F2 |
 | — | XT60E-F / XT60E-M | Amass | vorhanden | Buchse am Motorrad |
 | — | Taster | Schließer, wasserdicht | zu kaufen | |
-| — | Gehäuse | IP65+, mit Druckausgleich | zu kaufen | |
+| — | Gehäuse | 3D-Druck, siehe [enclosure/](../enclosure/README.md) | offen | PETG oder ASA |
+| — | Lochrasterplatine | ca. 40 × 30 mm | zu kaufen | Eingangsschutz und Latch |
 | — | Kabel | FLRY 0,75 mm² / 1,5 mm² | zu kaufen | 1,5 mm² für XT60 |
 | — | Stecker | Superseal oder Deutsch DT | zu kaufen | |
 | — | Display (optional) | 1,3" OLED SH1106, I2C | offen | |
@@ -71,9 +73,15 @@ Werkzeug und Testhilfe: CH224K-Trigger (USB-C PD auf 9/12/20 V) als Labornetztei
 - Chip u-blox UBX-M10050, Firmware SPG 5.10, TCXO, eigener Flash.
 - GPS, Galileo, BeiDou, QZSS und SBAS. Genauigkeit 1,5 m CEP, Kaltstart etwa 23 s.
 - Versorgung 3,3–5 V. Hier mit 3,3 V betrieben, damit der TX-Pegel sicher bei 3,3 V liegt.
+- Stecker-Aufdruck `P V T R G E`: PPS, VCC, TX, RX, GND, vermutlich Enable. Belegung siehe [schaltplan.md](schaltplan.md).
 - Ab Werk: NMEA mit 38400 Baud. Die Firmware stellt um (siehe [firmware.md](firmware.md)).
 - Keramikantenne nach oben, kein Metall darüber.
 - Quelle (Händlerangaben, kein offizielles Datenblatt): <https://rcdrone.top/products/quescan-ubx-m10050-m10-gnss-module>
+
+### INA226
+- Misst Busspannung (bis 36 V) und Strom über den 10-mΩ-Shunt (bis 8,2 A).
+- I2C an GPIO8/9, Adresse 0x40, Pullups auf dem Modul.
+- Sitzt in `VBAT_SW` vor dem LM2596 und misst damit Spannung und Verbrauch des Boardcomputers.
 
 ### microSD-Leser
 - 3,3V-Variante ohne Pegelwandler, direkt an `+3V3`.

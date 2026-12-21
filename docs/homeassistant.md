@@ -77,7 +77,7 @@ automation:
 - Bucket bzw. Datenbank: `motorrad`
 - Measurement: `track`
 - Tags: `trip` (Dateiname)
-- Felder: `lat`, `lon`, `alt`, `speed_kmh`, `heading`, `sats`, `hdop`, `vbat`
+- Felder: `lat`, `lon`, `alt`, `speed_kmh`, `heading`, `sats`, `hdop`, `vbat`, `ibat`
 - Zeitstempel: `ts` aus der CSV
 
 Upload als Line Protocol per HTTP, in Blöcken zu 500 Zeilen.

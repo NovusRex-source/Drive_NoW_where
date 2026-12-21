@@ -9,7 +9,7 @@ Geplant: **PlatformIO** mit dem Arduino-Framework (ESP32-S3) und FreeRTOS-Tasks.
 | `gps` | 5 Hz | UBX-NAV-PVT lesen, Datenmodell aktualisieren |
 | `logger` | 1 Hz | Datenpunkt auf SD schreiben, alle 5 s `flush()` |
 | `ble` | 1 Hz | Live-Paket per Notify senden |
-| `power` | 10 Hz | Batteriespannung mitteln, Zündung erkennen, `PWR_HOLD` steuern |
+| `power` | 10 Hz | INA226 lesen, Zündung erkennen, `PWR_HOLD` steuern |
 | `uploader` | bei Bedarf | nach Zündung aus: WLAN, Upload, danach Abschalten |
 | `display` | 2 Hz | optional |
 
@@ -35,8 +35,8 @@ stateDiagram-v2
 Eine Datei pro Fahrt: `/trips/YYYY-MM-DD_HHMM.csv`
 
 ```
-ts,lat,lon,alt,speed_kmh,heading,sats,hdop,vbat
-2026-12-21T14:30:01Z,47.37690,8.54170,408.2,52.4,87.0,14,0.8,13.92
+ts,lat,lon,alt,speed_kmh,heading,sats,hdop,vbat,ibat
+2026-12-21T14:30:01Z,47.37690,8.54170,408.2,52.4,87.0,14,0.8,13.92,142
 ```
 
 Am Ende jeder Fahrt kommt eine Zusammenfassung dazu: `/trips/YYYY-MM-DD_HHMM.json`
@@ -77,9 +77,10 @@ Die Uhrzeit kommt aus NAV-PVT (UTC). Ohne GPS-Fix wird sie über NTP gesetzt, so
 
 ## Batteriespannung
 
-- ADC: `ADC_ATTEN_DB_12`, Kalibrierung mit `esp_adc_cali`.
-- `vbat = adc_mV * 5.7 / 1000 + U_D1`. Die Korrektur `U_D1` (ca. 0,3–0,5 V) einmal mit dem Multimeter ermitteln.
-- Gleitender Mittelwert über 1 s.
+- INA226 über I2C (Adresse 0x40), Mittelung im Chip auf 16 Werte, Wandlungszeit 1,1 ms.
+- `vbat = bus_V + U_D1`. Die Korrektur `U_D1` (ca. 0,3–0,5 V) einmal mit dem Multimeter ermitteln.
+- Strom des Boardcomputers wird mitgeloggt (`ibat` in mA).
+- Alert-Grenze für Unterspannung auf 12,0 V, Interrupt an GPIO1.
 
 | Zustand | Schwelle | Aktion |
 |---|---|---|

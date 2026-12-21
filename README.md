@@ -10,9 +10,15 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 | Backup | Jede Fahrt als CSV auf microSD (`/trips/`), hochgeladene Fahrten in `/uploaded/` |
 | Upload | Nach Zündung aus: WLAN suchen → MQTT (Zusammenfassung) + InfluxDB (Trackpunkte) → Home Assistant |
 | Live-Daten | BLE-GATT-Service mit Notify (1 Hz) |
-| Batterieüberwachung | Spannungsteiler an ADC1, Warnschwellen, Abschaltung bei Unterspannung |
+| Batterieüberwachung | INA226 (Spannung und Strom, I2C), Warnschwellen, Abschaltung bei Unterspannung |
 | USB-Laden | USB-C-PD-Steckdose (12 V-Eingang) über Sicherungskasten |
 | Batterie laden | XT60-Ladeport, direkt an der Batterie mit eigener Sicherung |
+
+## Bauteile
+
+![Bauteile](docs/img/bauteile.jpg)
+
+Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596HVS, CH224K (nur Testnetzteil), 1.5KE800CA (ungeeignet, wird durch 1.5KE24A ersetzt).
 
 ## Übersicht
 
@@ -24,7 +30,7 @@ flowchart LR
     FB -->|"F3–F6"| FREE["frei / Zubehör"]
     BAT -->|"Inline 2 A, Dauerplus"| PROT["Eingangsschutz<br/>TVS + Verpolschutz"]
     PROT --> LATCH["Power-Latch<br/>P-MOSFET"]
-    LATCH --> BUCK["LM2596HVS<br/>5,1 V"]
+    LATCH --> INA["INA226"] --> BUCK["LM2596HVS<br/>5,1 V"]
     BUCK --> ESP["ESP32-S3 Super Mini"]
     ESP <-->|"UART"| GPS["GPS G10A-F30"]
     ESP <-->|"SPI"| SD["microSD"]
@@ -42,6 +48,7 @@ flowchart LR
 | [docs/firmware.md](docs/firmware.md) | Software-Aufbau, Datenformat, GPS-Konfiguration, BLE |
 | [docs/homeassistant.md](docs/homeassistant.md) | MQTT-Topics, InfluxDB, Dashboards |
 | [docs/inbetriebnahme.md](docs/inbetriebnahme.md) | Aufbau- und Testreihenfolge, Einbau |
+| [enclosure/](enclosure/README.md) | 3D-druckbares Gehäuse (OpenSCAD, STL) |
 
 ## Status
 

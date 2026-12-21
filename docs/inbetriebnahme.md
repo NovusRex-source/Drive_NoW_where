@@ -22,7 +22,7 @@
 3. LM2596 an `VBAT_SW` anschließen, ESP anschließen.
 4. Latch-Test mit ESP: Zündung an, ESP startet, GPIO7 HIGH. Zündung aus, ESP läuft weiter. GPIO7 LOW, alles aus.
 5. Ruhestrom im ausgeschalteten Zustand messen. Ziel: unter 50 µA.
-6. Spannungsmessung bei 11, 12, 13, 14 und 15 V mit dem Multimeter vergleichen. `U_D1` in der Firmware eintragen.
+6. INA226 anschließen. Spannung bei 11, 12, 13, 14 und 15 V mit dem Multimeter vergleichen. `U_D1` in der Firmware eintragen. Strom mit einem Multimeter in Reihe gegenprüfen.
 7. Mit 20 V (CH224K) Überspannung testen. Die Messung muss sauber bleiben, der ESP darf nicht neu starten.
 
 ## 4. Upload
