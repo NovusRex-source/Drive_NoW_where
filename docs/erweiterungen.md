@@ -2,7 +2,44 @@
 
 Mögliche Erweiterungen. Die Grundversion (GPS-Logging, SD, BLE, Upload, Batterieüberwachung) läuft ohne sie. Jede lässt sich einzeln nachrüsten, ohne die anderen zu blockieren: Pins, Bus-Adressen und Strombedarf sind unten so verteilt, dass alle gleichzeitig möglich sind.
 
-## Pinplan
+## Ausbauplan
+
+| Stufe | Inhalt | Mikrocontroller | Gehäuse | Status |
+|---|---|---|---|---|
+| 0 Grundversion | GPS, SD, BLE, WLAN-Upload, Batterie | ESP32-S3 Super Mini | `variant="basis"` (117 × 80 × 28 innen) | im Bau |
+| 1 Komfort | E2 IMU, E5 Reifendruck, E6 Display, E7 Wartung | Super Mini (reicht) | basis, IMU auf freiem Boden links hinten | möglich |
+| 2 Vollausbau | zusätzlich E1 Laden, E3 Drehzahl, E4 Temperatur, E8 LTE-M | **ESP32-S3-DevKitC-1 N16R8** | `variant="ausbau"` (140 × 120 × 28 innen) | theoretisch |
+
+- **Stufe 1** braucht keine neuen Druckteile. Die IMU kommt auf den freien Boden links hinten in der Basis-Blackbox (ca. x 10, y 60), festgeschraubt oder mit dünnem, hartem Klebeband. Display und Reifendruck brauchen nichts in der Box.
+- **Stufe 2** braucht die grössere Blackbox und eine grössere Montageplatte (siehe [enclosure/README.md](../enclosure/README.md#variante-ausbau-theoretisch)). Die Masse von Modem, Lademodul, IMU und EXT-Platine sind geschätzt. Vor dem Druck alle Module messen und die Liste `modules_ausbau` in `gehaeuse.scad` anpassen.
+- **E1 vorziehen:** Das SW3518S-Lademodul lässt sich eventuell schon in die Basis-Blackbox setzen. Das entscheidet sich nach dem Messen. Passt es nicht, kommt es mit Stufe 2.
+- **Firmware:** Alle Pins stehen in einer Konfigurationsdatei. Der Wechsel vom Super Mini zum DevKitC-1 ist nur eine andere Pinliste, gleicher Chip, gleicher Code.
+
+## Mikrocontroller
+
+Der Super Mini hat wenige herausgeführte Pins. Mit Stufe 2 sind alle belegt, ohne Reserve. Optionen:
+
+| Board | Freie GPIO | Grösse | Bemerkung |
+|---|---|---|---|
+| ESP32-S3 Super Mini (jetzt) | ca. 16 | 18 × 23 mm | reicht für Stufe 0 und 1 |
+| **ESP32-S3-DevKitC-1 N16R8** | ca. 30 | 26 × 70 mm (mit Stiftleisten ca. 18 mm hoch) | **Empfehlung für Stufe 2.** Gleicher Chip, 16 MB Flash, 8 MB PSRAM (hilft bei TLS über LTE und Display-Puffer), USB-C für USB und UART |
+| Waveshare ESP32-S3-Zero | ca. 18 | 18 × 24 mm | kaum mehr Pins als der Super Mini, kein Gewinn |
+| LilyGO T-SIM7080G-S3 | wenige frei | ca. 70 × 30 mm | ESP32-S3 und SIM7080G auf einer Platine, spart das Modem-Modul. Pins und SD-Anschluss vor dem Kauf prüfen |
+| I2C-Port-Expander (MCP23017) | +16 | klein | nur für langsame Signale (Taster, LEDs), nicht für Drehzahl oder UART |
+
+**Pinplan DevKitC-1 N16R8 (Stufe 2):** Die Pins der Grundversion bleiben gleich, damit die Firmware nur ergänzt wird.
+
+| Pin | Funktion |
+|---|---|
+| GPIO1, 2, 4–13 | wie Super Mini (INA ALERT, IMU INT, Drehzahl, GPS, DS18B20, I2C, SD) |
+| GPIO17/18 | E8 Modem UART2 (GPIO43/44 sind am DevKit mit dem USB-UART-Wandler verbunden) |
+| GPIO14 | E8 Modem PWRKEY |
+| GPIO15 | E8 Modem Status |
+| GPIO16 | Summer (Sturz- und Spannungswarnung) |
+| GPIO21, 38–42, 47 | Reserve |
+| meiden | GPIO0, 3, 45, 46 (Strapping), 19/20 (USB), 35–37 (PSRAM bei N16R8), 48 bzw. 38 je nach Board-Version (RGB-LED) |
+
+## Pinplan Super Mini
 
 | Pin | Grundversion | Erweiterung |
 |---|---|---|

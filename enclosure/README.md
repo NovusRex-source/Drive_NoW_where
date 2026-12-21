@@ -84,6 +84,37 @@ Die Blackbox steht mit der Klappe zur Vorderkante der Platte. Die Rückwand mit 
 
 Winkel mit Ausschnitt für den XT60E-F (Flansch 34 × 16 mm, 2 × M3 mit 27 mm Abstand). Fuss mit 2 × M4, Lochabstand 20 mm. Er passt auf die Montageplatte oder einzeln an einen anderen Ort am Motorrad.
 
+## Variante Ausbau (theoretisch)
+
+![Ausbau Zusammenbau](img/ausbau/assembly.png)
+
+![Ausbau Draufsicht](img/ausbau/draufsicht.png)
+
+![Ausbau Rückwand](img/ausbau/rueckseite.png)
+
+Blackbox für Stufe 2 aus [docs/erweiterungen.md](../docs/erweiterungen.md): ESP32-S3-DevKitC-1, LTE-M-Modem, SW3518S-Lademodul, IMU und eine zweite Lochrasterplatine (EXT) für Drehzahl und Temperatur. Gleiche Bauweise wie die Basis, nur grösser.
+
+| | |
+|---|---|
+| Innenmass | 140 × 120 × 28 mm (Basis: 117 × 80 × 28) |
+| Aussen ohne Laschen | ca. 147 × 127 × 34 mm |
+| Klappe | Öffnung 48 × 12 mm für USB-C des DevKit und SD-Schlitz |
+| Rückwand, zusätzlich | 2. Kabelverschraubung M12 (Temperaturfühler, Drehzahl, Display), Loch 6,5 mm für SMA-Buchse der LTE-Antenne |
+| USB-C-Ladeport | rechts in der Rückwand, direkt am SW3518S |
+| Montageplatte | ca. 190 × 223 mm, passt auf den A1 |
+
+**Nicht drucken, bevor die Module gemessen sind.** DEVKIT, MODEM, SW3518, IMU und EXT sind Schätzwerte. Die STLs in `stl/ausbau/` zeigen nur, dass alles Platz hat.
+
+```
+openscad -D 'variant="ausbau"' -D 'part="base"'  -o stl/ausbau/gehaeuse_unterteil.stl gehaeuse.scad
+openscad -D 'variant="ausbau"' -D 'part="lid"'   -o stl/ausbau/gehaeuse_deckel.stl    gehaeuse.scad
+openscad -D 'variant="ausbau"' -D 'part="flap"'  -o stl/ausbau/gehaeuse_klappe.stl    gehaeuse.scad
+openscad -D 'variant="ausbau"' -D 'part="test"'  -o stl/ausbau/passplatte_test.stl    gehaeuse.scad
+openscad -D 'variant="ausbau"' -D 'part="plate"' -o stl/ausbau/montageplatte.stl      montageplatte.scad
+```
+
+Der XT60-Halter ist in beiden Varianten gleich.
+
 ## Drucken
 
 ### Bambu Lab A1: fertige Druckdateien

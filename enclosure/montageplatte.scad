@@ -4,10 +4,12 @@
 // Export:
 //   openscad -D 'part="plate"' -o stl/montageplatte.stl montageplatte.scad
 //   openscad -D 'part="xt60"'  -o stl/xt60_halter.stl  montageplatte.scad
+//   openscad -D 'variant="ausbau"' -D 'part="plate"' -o stl/ausbau/montageplatte.stl montageplatte.scad
 //
 // Alle Schrauben von oben, Muttern sitzen unten in Sechskant-Taschen (Platte liegt plan auf).
 
 part = "assembly";      // "plate", "xt60", "assembly"
+variant = "basis";      // "basis" oder "ausbau" (grössere Blackbox, siehe gehaeuse.scad)
 
 $fn = 48;
 
@@ -17,11 +19,11 @@ margin    = 8;
 corner_r  = 6;
 
 // ---------- Blackbox (Werte aus gehaeuse.scad) ----------
-box_w      = 123.4;     // out_w
-box_d      = 86.4;      // out_d
-box_tab_x  = [-7, 130.4];   // Lochmitten der Laschen relativ zur Gehäuseecke
-box_tab_y  = 43.2;
-box_ext    = [-14, -9, 151.4, 104.4];  // Umriss inkl. Laschen und Deckelaugen [x, y, w, d]
+box_w      = variant == "ausbau" ? 146.4 : 123.4;   // out_w
+box_d      = variant == "ausbau" ? 126.4 : 86.4;    // out_d
+box_tab_x  = [-7, box_w + 7];   // Lochmitten der Laschen relativ zur Gehäuseecke
+box_tab_y  = box_d / 2;
+box_ext    = [-14, -9, box_w + 28, box_d + 18];  // Umriss inkl. Laschen und Deckelaugen [x, y, w, d]
 box_boss_h = 6;         // Dome unter den Laschen (Platz für Gummischeiben)
 box_boss_d = 18;
 m6_hole    = 6.5;

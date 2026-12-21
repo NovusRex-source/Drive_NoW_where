@@ -7,14 +7,20 @@
 //   openscad -D 'part="flap"' -o stl/gehaeuse_klappe.stl    gehaeuse.scad
 //   openscad -D 'part="test"' -o stl/passplatte_test.stl    gehaeuse.scad
 //
+// Variante "ausbau" (theoretisch, Masse der Erweiterungsmodule geschätzt):
+//   openscad -D 'variant="ausbau"' -D 'part="base"' -o stl/ausbau/gehaeuse_unterteil.stl gehaeuse.scad
+//
 // Vorne:  Service-Klappe für microSD und USB-C des ESP32
 // Hinten: Wippschalter, Druckausgleich, Kabelverschraubung, USB-C-Ladeport (PD-Modul)
 
 part = "assembly";      // "base", "lid", "flap", "assembly", "test"
+variant = "basis";      // "basis": ESP32-S3 Super Mini, Grundversion
+                        // "ausbau": ESP32-S3 DevKitC-1, Modem, Lademodul, IMU, Sensoranschlüsse (siehe docs/erweiterungen.md)
+AUS = variant == "ausbau";
 
 // ---------- Gehäuse ----------
-inner_w   = 117;        // Innenmass X
-inner_d   = 80;         // Innenmass Y
+inner_w   = AUS ? 140 : 117;   // Innenmass X
+inner_d   = AUS ? 120 : 80;    // Innenmass Y
 inner_h   = 28;         // Innenhöhe Unterteil (Boden bis Dichtkante)
 wall      = 3.2;        // Wandstärke (Platz für Dichtnut)
 floor_t   = 2.5;        // Bodenstärke
@@ -59,13 +65,16 @@ switch_pan = 1.5;       // Wandstärke am Schalter
 switch_rec = [14, 19];  // innere Aussparung für die Rastnasen (X, Z)
 // USB-C-Ladeport: Ausschnitt für die Buchse des PD-Moduls (Stecker mit Umspritzung passt durch)
 usb_pd     = true;
-usb_pd_x   = 98;
-usb_pd_z   = 9;         // Mitte über Boden: Podest 5 + Platine 1,6 + halbe Buchse. Nach Kauf anpassen
+usb_pd_x   = AUS ? 126.5 : 98;
+usb_pd_z   = AUS ? 6 : 9;         // Mitte über Boden: Podest 5 + Platine 1,6 + halbe Buchse. Nach Kauf anpassen
 usb_pd_cut = [13, 7.5];
+// Zusätzliche runde Durchbrüche in der Rückwand [x, z, Durchmesser]
+// ausbau: 2. Kabelverschraubung M12 (Temperatur, Drehzahl, Display), SMA-Buchse LTE-Antenne
+extra_holes = AUS ? [[87, 14, 12.2], [107, 20, 6.5]] : [];
 
 // ---------- Vorderwand: Service-Klappe ----------
 flap        = true;
-flap_open   = [10, 4, 36, 12];   // Öffnung [x, z über Boden, Breite, Höhe]
+flap_open   = AUS ? [10, 4, 48, 12] : [10, 4, 36, 12];   // Öffnung [x, z über Boden, Breite, Höhe]
 flap_margin = 13;                // Rand des Klappenrahmens links/rechts
 flap_vmarg  = 6;                 // Rand oben/unten
 flap_pad    = 4;                 // Rahmen steht so weit vor der Wand vor
@@ -83,7 +92,7 @@ rim_h   = 3;            // Höhe der Taschen über Podest/Abstandshalter
 // Podest: Höhe des Abstandshalters. Ohne Löcher wird daraus ein volles Podest.
 // [Name, x, y, Breite, Tiefe, Bauhöhe, Farbe, Podest,
 //  [[Loch-x, Loch-y], ...], Vorbohrung, Aussparung ("left"/"right"/"front"/"back"), Aussparungsbreite]
-modules = [
+modules_basis = [
   // ESP32-S3 Super Mini: USB-C nach vorne zur Klappe, steht 2 mm über
   ["ESP32S3",  8,    2, 18.0, 23.0,  4, "DimGray",    6, [], 0, "front", 10],
   // microSD: Kartenschlitz nach vorne zur Klappe (Karte steht 2,5 mm über), Löcher M2
@@ -99,6 +108,27 @@ modules = [
   // USB-C-Lademodul SW3518S (Erweiterung E1), Platzhalter: Masse nach Lieferung anpassen (ca. 45-50 x 17 x 15)
   ["USB-PD",  82,   56, 32.0, 22.0,  8, "Purple",     5, [], 0, "back", 12],
 ];
+
+// Vollausbau, theoretisch: Masse der neuen Module geschätzt, nach Kauf messen
+modules_ausbau = [
+  // ESP32-S3-DevKitC-1 N16R8 auf Buchsenleisten, USB-C nach vorne zur Klappe
+  ["DEVKIT",   8,    2, 26.0, 70.0, 18, "DimGray",    0, [], 0, "front", 12],
+  ["SD",      40,  2.5, 18.0, 18.0,  3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 13],
+  ["INA226",  62,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8],
+  ["LM2596",  93,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 8],
+  ["SCHUTZ",   8,   78, 30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8],
+  ["GPS",     39,   26, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 8],
+  // IMU fest auf dem Boden (volles Podest, festschrauben oder kleben)
+  ["IMU",     71,   28, 16.0, 13.0,  3, "Gold",       2, [], 0, "left", 6],
+  // Lochraster Sensoranschlüsse: Optokoppler Drehzahl, DS18B20 mit 4,7 kOhm
+  ["EXT",     72,   51, 30.0, 20.0, 12, "Tan",        0, [], 0, "back", 8],
+  // LTE-M-Modem SIM7080G (Platine mit 5V-Eingang), U.FL zur SMA-Buchse
+  ["MODEM",   42,   75, 65.0, 31.0, 12, "Teal",       0, [], 0, "front", 12],
+  // USB-C-Lademodul SW3518S, Buchse durch die Rückwand
+  ["SW3518",  118,  68, 17.0, 50.0, 15, "Purple",     0, [], 0, "front", 8],
+];
+
+modules = AUS ? modules_ausbau : modules_basis;
 
 // ---------- Ableitungen ----------
 out_w  = inner_w + 2*wall;
@@ -233,6 +263,8 @@ module shell() {
       translate([-switch_w / 2, -1, -switch_h / 2]) cube([switch_w, wall + 2, switch_h]);
       translate([-switch_rec[0] / 2, -1, -switch_rec[1] / 2]) cube([switch_rec[0], 1 + wall - switch_pan, switch_rec[1]]);
     }
+    for (h = extra_holes)
+      translate([h[0] + wall, out_d - wall - 1, floor_t + h[1]]) rotate([-90, 0, 0]) cylinder(d = h[2], h = wall + 2);
     if (usb_pd) translate([usb_pd_x + wall, out_d - wall - 1, floor_t + usb_pd_z])
       rotate([-90, 0, 0]) linear_extrude(wall + 2)
         offset(r = 1.5) square([usb_pd_cut[0] - 3, usb_pd_cut[1] - 3], center = true);
@@ -299,7 +331,7 @@ module lid() {
       translate([p[0], p[1], -1]) cylinder(d = screw_d, h = lid_t + 2);
       translate([p[0], p[1], -1]) cylinder(d = screw_head, h = 1 + 1.2);
     }
-    g = modules[5];
+    g = modules[search(["GPS"], modules, 1, 0)[0]];
     translate([g[1] + wall + g[3] / 2, out_d - (g[2] + wall + g[4] / 2), -0.01])
       mirror([0, 1, 0]) linear_extrude(0.6)
         text("GPS", size = 6, halign = "center", valign = "center");
