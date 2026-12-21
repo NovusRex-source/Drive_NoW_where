@@ -44,11 +44,11 @@
 | R3, R8 | Widerstand | 47 kΩ | zu kaufen | |
 | C2 | Kondensator | 100 nF | zu kaufen | |
 | C5 | Elko | 470 µF / 10 V | zu kaufen | am 5V-Pin des ESP |
-| — | USB-C-PD-Steckdose | 12 V-Eingang, PD ≥ 30 W, wasserdicht | zu kaufen | an F2 |
+| — | USB-C-PD-Modul | 12 V → USB-C PD (z. B. SW3518S, IP6538), ca. 20 W | zu kaufen | in der Blackbox, versorgt über F2 |
 | — | XT60E-F / XT60H-M | Amass, vorkonfektioniert 12 AWG | vorhanden | Buchse am Motorrad, Stecker am Ladekabel |
 | S1 | Wippschalter | KCD11-101 (Snap-in 10 × 15 mm) | vorhanden | Hauptschalter Dauerplus, für < 1 A ausreichend |
 | — | Taster | Schließer, wasserdicht | zu kaufen | |
-| — | Gehäuse | 3D-Druck, siehe [enclosure/](../enclosure/README.md) | offen | PETG oder ASA |
+| — | Blackbox, Montageplatte, XT60-Halter | 3D-Druck, siehe [enclosure/](../enclosure/README.md) | offen | PETG oder ASA |
 | — | Lochrasterplatine | ca. 40 × 30 mm | zu kaufen | Eingangsschutz und Latch |
 | — | Kabel | FLRY 0,75 mm² / 1,5 mm² | zu kaufen | 1,5 mm² für XT60 |
 | — | Stecker | Superseal oder Deutsch DT | zu kaufen | |
@@ -68,7 +68,7 @@ Werkzeug und Testhilfe: CH224K-Trigger (USB-C PD auf 9/12/20 V) als Labornetztei
 - Eingang bis 60 V. Lastspitzen im 12V-Bordnetz hält er damit aus.
 - **Vor dem ersten Anschluss** mit dem Poti auf 5,1 V einstellen und mit dem Multimeter prüfen.
 - Ohne Kühlkörper dauerhaft etwa 2 A. Der Boardcomputer braucht unter 0,6 A.
-- Versorgt nur den Boardcomputer. Das Handy lädt über die separate USB-C-PD-Steckdose.
+- Versorgt nur den Boardcomputer. Das Handy lädt über das separate USB-C-PD-Modul an F2.
 
 ### GPS Quescan G10A-F30
 - Chip u-blox UBX-M10050, Firmware SPG 5.10, TCXO, eigener Flash.

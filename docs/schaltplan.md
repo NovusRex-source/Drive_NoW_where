@@ -189,7 +189,7 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 ```
  Batterie +12V ──[Hauptsicherung 20A]──► Relais 30/87 ──► Sicherungskasten (Eingang)
                                           │                    │
- Zündungsplus ──────────────────────────► Relais 86            ├─ F2 5A ──► USB-C-PD-Steckdose
+ Zündungsplus ──────────────────────────► Relais 86            ├─ F2 5A ──► USB-C-PD-Modul (Blackbox)
  GND ───────────────────────────────────► Relais 85            └─ F3–F6 frei
 
  Batterie +12V ──[Inline 10A]── 12 AWG ───► XT60E-F (Buchse am Motorrad) +
@@ -200,7 +200,8 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 - Der Sicherungskasten hängt hinter dem Zündungsrelais. Der Boardcomputer bekommt deshalb **eigenen Dauerplus** mit Inline-Sicherung 2 A. Sonst könnte er nach Zündung aus nicht mehr hochladen.
 - Der XT60-Ladeport geht direkt an die Batterie, mit eigener 10A-Sicherung und nicht über das Relais.
 - Am Motorrad sitzt die **Buchse (XT60E-F)**, das Ladekabel hat den Stecker (XT60E-M).
-- Die Buchse sitzt in der Rückwand des Gehäuses. Die Leitung geht durch die zweite Kabelverschraubung direkt zur Batterie. Sie ist elektrisch nicht mit dem Boardcomputer verbunden.
+- Die Buchse sitzt im XT60-Halter auf der Montageplatte. Die Leitung geht direkt zur Batterie und ist elektrisch nicht mit dem Boardcomputer verbunden.
+- Leitungsfarben und Querschnitte: siehe [verkabelung.md](verkabelung.md).
 
 ## 6. Netzliste
 

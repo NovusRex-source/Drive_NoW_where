@@ -1,49 +1,88 @@
-# Gehäuse (3D-Druck)
+# Blackbox, Montageplatte und XT60-Halter (3D-Druck)
 
-Parametrisches Gehäuse in OpenSCAD: [`gehaeuse.scad`](gehaeuse.scad). Fertige Druckdateien liegen in [`stl/`](stl/).
+Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in [`stl/`](stl/).
 
-![Zusammenbau](img/assembly.png)
+| Datei | Teile |
+|---|---|
+| [`gehaeuse.scad`](gehaeuse.scad) | Blackbox: Unterteil, Deckel, Service-Klappe, Passplatte |
+| [`montageplatte.scad`](montageplatte.scad) | Montageplatte, XT60-Halter |
+
+## Blackbox
+
+![Blackbox](img/assembly.png)
+
+| Vorderseite: Service-Klappe | Rückseite: Anschlüsse |
+|---|---|
+| ![Vorderseite](img/vorderseite.png) | ![Rückseite](img/rueckseite.png) |
 
 ![Draufsicht Unterteil](img/draufsicht.png)
 
-![Rückseite mit XT60](img/rueckseite.png)
+### Aufbau
 
-## Aufbau
-
-- **Unterteil** mit Taschen für jedes Modul, Beschriftung im Boden, Dichtnut im Rand.
-- **Deckel** mit Dichtzunge, vier M3-Schrauben in Gewindeeinsätzen.
-- **Befestigung:** zwei Laschen mit 6,5-mm-Loch für Gummipuffer (Silentblock M6) gegen Vibration.
-- **Links:** Kabelverschraubung M12x1,5 vorne (Dauerplus, Zündung, Masse als 3-adriges Kabel). Kabelverschraubung M16x1,5 hinten mit 2-Loch-Dichteinsatz für die zwei 12AWG-Leitungen des XT60. Zwei Einzeladern in einer normalen Verschraubung dichten nicht.
-- **Rechts:** Ausschnitt 10 × 15 mm für den Wippschalter KCD11 (Snap-in, Rahmen 15 × 21 mm). Die Wand ist dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen.
-- **Hinten:** Ausschnitt für den XT60E-F-Ladeport (Flansch 34 × 16 mm, Löcher 27 mm Abstand, M3 mit Mutter innen).
-- **Hinten:** Bohrung für ein Druckausgleichselement M12 gegen Kondenswasser.
-- **Optional:** Bohrung für einen Taster in der Vorderwand (`button = true`).
+- **Unterteil** mit Taschen und Schraubdomen für jedes Modul, Dichtnut im Rand.
+- **Deckel** mit Dichtzunge, 4 × M3 in Gewindeeinsätzen.
+- **Vorne: Service-Klappe** über dem Kartenschlitz der microSD und dem USB-C des ESP32. Die Klappe hat eine Dichtzunge, der Rahmen eine Dichtnut für 2-mm-Schnur. Befestigung mit 2 × M3 (Rändelschrauben gehen ohne Werkzeug).
+- **Hinten:**
+  - Wippschalter KCD11 (Ausschnitt 10 × 15 mm, Wand dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen)
+  - Druckausgleichselement M12
+  - Kabelverschraubung M12 für ein 4-adriges Kabel: Dauerplus, Zündung, USB-Plus von F2, Masse
+  - USB-C-Ladeport: Ausschnitt 13 × 7,5 mm für die Buchse des PD-Moduls. Der Stecker mit Umspritzung passt durch.
+- **Links/rechts:** Laschen mit 6,5-mm-Loch für M6 zur Montageplatte.
 
 | | Mass |
 |---|---|
-| Innenraum | 117 × 68 × 28 mm |
-| Aussen ohne Laschen | ca. 124 × 75 × 34 mm (mit Deckel) |
+| Innenraum | 117 × 80 × 28 mm |
+| Aussen ohne Laschen | ca. 124 × 87 × 34 mm, Klappenrahmen steht 4 mm vor |
 
-## Module und Taschen
+### Module
 
 | Modul | Mass B × T × H (mm) | Befestigung | Hinweis |
 |---|---|---|---|
-| Lochraster (Schutz + Latch) | 40 × 30 × 14 | Tasche | noch nicht gebaut, Mass geschätzt |
-| INA226 | 27 × 20 × 12 | 2 × M3 auf 2,5 mm Abstandshaltern | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm) |
-| LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3 mm Abstandshaltern | IN-Seite vorne, Poti von oben erreichbar |
-| ESP32-S3 Super Mini | 23 × 18 × 4 | Tasche | USB-C steht 2 mm über, Aussparung links. Updates per WLAN (OTA) |
-| microSD | 18 × 18 × 3 | 2 × M2 auf 2 mm Abstandshaltern | Karte steht 2,5 mm über, Aussparung rechts. Zum Wechseln Deckel öffnen |
+| ESP32-S3 Super Mini | 18 × 23 × 4 | Tasche auf 6-mm-Podest | USB-C zeigt zur Klappe |
+| microSD | 18 × 18 × 3 | 2 × M2 auf 6-mm-Domen | Kartenschlitz zeigt zur Klappe |
+| INA226 | 27 × 20 × 12 | 2 × M3 auf 2,5-mm-Domen | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm) |
+| LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3-mm-Domen | Poti von oben erreichbar |
+| Lochraster | 40 × 30 × 14 | Tasche | Eingangsschutz, Latch, Zündungsteiler. Mass geschätzt |
 | GPS G10A-F30 | 28 × 28 × 8 | Tasche | Antenne nach oben zum Deckel |
-| XT60E-F | Flansch 34 × 16 | 2 × M3 + Mutter | Rückwand, vorkonfektioniert mit 12 AWG |
-| Wippschalter KCD11-101 | Ausschnitt 10 × 15, Rahmen 15 × 21, Körper 8 × 13,5 | Snap-in | rechte Wand, Hauptschalter Dauerplus |
+| USB-C-PD-Modul | 32 × 22 × 8 | Tasche auf 5-mm-Podest | **Platzhalter**, siehe unten |
 
-Die Aussenmasse sind mit dem Messschieber gemessen. Die Lochpositionen stammen aus dem Foto und sind auf ca. ±0,5 mm genau. Die Schrauben für INA226, LM2596 und SD gehen als selbstschneidende Schrauben in Vorbohrungen (M3: 2,5 mm, M2: 1,7 mm).
+Die Aussenmasse sind gemessen. Die Lochpositionen stammen aus dem Foto (ca. ±0,5 mm).
 
-**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`, ca. 20 min). Sie enthält alle Taschen und Abstandshalter auf einer dünnen Platte. Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` anpassen und neu exportieren.
+**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` ändern und neu exportieren.
 
-Der CH224K ist nicht im Gehäuse vorgesehen, er bleibt Testnetzteil. Seine zwei grossen Löcher sind die Lötpunkte für VCC und GND, keine Befestigungslöcher.
+### USB-C-Ladeport
 
-Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unter dem Deckel angedrückt. Zusätzlich mit einem Punkt Heißkleber oder doppelseitigem Schaumklebeband sichern.
+Für das Handy braucht es ein **PD-Quellmodul** (12 V rein, USB-C PD raus), z. B. mit SW3518S oder IP6538. Das CH224K-Modul geht dafür nicht: Es ist ein Trigger und fordert selbst Spannung an, statt sie zu liefern.
+
+Nach dem Kauf in `gehaeuse.scad` anpassen:
+- Eintrag `USB-PD` in `modules` (Masse, Podesthöhe)
+- `usb_pd_x` und `usb_pd_z` (Lage der Buchse)
+
+Das Modul erzeugt beim Laden etwa 2 W Wärme in der geschlossenen Box. Bei Dauerbetrieb im Sommer die Temperatur prüfen.
+
+## Montageplatte
+
+![Montageplatte](img/montageplatte.png)
+
+![Montageplatte Draufsicht](img/montageplatte_draufsicht.png)
+
+Trägt die Blackbox, den Sicherungskasten und den XT60-Halter. Alle Schrauben kommen von oben, die Muttern sitzen unten in Sechskant-Taschen. So liegt die Platte plan auf.
+
+| | |
+|---|---|
+| Grösse | ca. 167 × 187 × 5 mm (passt auf ein 220er-Druckbett) |
+| Blackbox | 2 × M6 auf 6-mm-Domen. Gummischeiben zwischen Lasche und Dom dämpfen Vibration |
+| Sicherungskasten | 4 × M4. Mass 124 × 54 mm, Lochabstand 103 × 32 mm, **aus dem Foto geschätzt: nachmessen** (`fb_w`, `fb_d`, `fb_holes`) |
+| XT60-Halter | 2 × M4 |
+| Befestigung am Motorrad | 4 × Loch 6,5 mm in den Ecken (M6 oder Silentblock M6), 4 Schlitze für Schlauchschellen unter der Blackbox |
+
+Die Blackbox steht mit der Klappe zur Vorderkante der Platte. Die Rückwand mit Kabelverschraubung zeigt zum Sicherungskasten.
+
+## XT60-Halter
+
+![XT60-Halter](img/xt60_halter.png)
+
+Winkel mit Ausschnitt für den XT60E-F (Flansch 34 × 16 mm, 2 × M3 mit 27 mm Abstand). Fuss mit 2 × M4, Lochabstand 20 mm. Er passt auf die Montageplatte oder einzeln an einen anderen Ort am Motorrad.
 
 ## Drucken
 
@@ -51,36 +90,42 @@ Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unte
 |---|---|
 | Material | PETG oder ASA (PLA wird in der Sonne weich) |
 | Düse / Schicht | 0,4 mm / 0,2 mm |
-| Wände | 4 Perimeter |
-| Infill | 30 % Gyroid |
-| Ausrichtung | Unterteil: Boden auf dem Bett. Deckel: Aussenseite auf dem Bett, Zunge oben |
+| Wände | 4 Perimeter, Montageplatte 5 |
+| Infill | 30 % Gyroid, Montageplatte 40 % |
+| Ausrichtung | Unterteil, Platte, Halter: Boden auf dem Bett. Deckel und Klappe: Aussenseite auf dem Bett, Zunge oben |
 | Stützen | keine |
 
 ## Zubehör
 
-- 4× Gewindeeinsatz M3 (Bohrung 4,2 mm, Länge bis 6 mm)
-- 4× Zylinderschraube M3 × 8 (Deckel)
+Blackbox:
+- 6× Gewindeeinsatz M3 (Bohrung 4,2 mm, bis 6 mm lang): 4 Deckel, 2 Klappe
+- 4× Zylinderschraube M3 × 8 (Deckel), 2× Rändelschraube M3 × 8 (Klappe)
 - 4× selbstschneidende Schraube M3 × 6 (INA226, LM2596)
-- 2× selbstschneidende Schraube M2 × 5 (SD)
-- 2× Schraube M3 × 10 mit Mutter (XT60)
-- Dichtung: 2 mm Moosgummi-Rundschnur oder O-Ring-Schnur, ca. 400 mm
+- 2× selbstschneidende Schraube M2 × 8 (SD, 6-mm-Dome)
+- Dichtung: 2 mm Moosgummi-Rundschnur, ca. 550 mm
 - 1× Kabelverschraubung M12x1,5 (Kabel 3–6,5 mm)
-- 1× Kabelverschraubung M16x1,5 mit 2-Loch-Dichteinsatz (für 2 × ca. 4,5 mm)
 - 1× Druckausgleichselement M12x1,5
-- 2× Gummipuffer M6 (Silentblock)
-- Schaumstoffmatte 5 mm
+- Schaumstoffmatte 5 mm unter dem Deckel
+
+Montageplatte und XT60-Halter:
+- 2× Schraube M6 × 20 + Mutter + Gummischeibe (Blackbox)
+- 6× Schraube M4 × 12 + Mutter (Sicherungskasten, XT60-Halter)
+- 2× Schraube M3 × 10 + Mutter (XT60)
+- 4× M6 oder Silentblock M6 bzw. Schlauchschellen (Motorrad)
 
 ## Einbau
 
 - Deckel nach oben, damit die GPS-Antenne freie Sicht hat. Kein Metall über dem Deckel.
-- XT60 und KCD11 sind nicht wasserdicht: XT60 mit Schutzkappe, Schalter mit Spritzschutzkappe (für KCD1 erhältlich). Beide Seiten möglichst vom Spritzwasser weg einbauen.
+- XT60 und KCD11 sind nicht wasserdicht: XT60 mit Schutzkappe, Schalter mit Spritzschutzkappe. Rückwand möglichst vom Spritzwasser weg einbauen.
 - Weit weg von Zündspule, Zündkabel und Auspuff.
 
 ## Exportieren
 
 ```
-openscad -D 'part="base"' -o stl/gehaeuse_unterteil.stl gehaeuse.scad
-openscad -D 'part="lid"'  -o stl/gehaeuse_deckel.stl    gehaeuse.scad
-openscad -D 'part="test"' -o stl/passplatte_test.stl     gehaeuse.scad
-openscad -o img/assembly.png --imgsize=1400,1000 --camera=60,40,30,55,0,25,320 --colorscheme=Tomorrow gehaeuse.scad
+openscad -D 'part="base"'  -o stl/gehaeuse_unterteil.stl gehaeuse.scad
+openscad -D 'part="lid"'   -o stl/gehaeuse_deckel.stl    gehaeuse.scad
+openscad -D 'part="flap"'  -o stl/gehaeuse_klappe.stl    gehaeuse.scad
+openscad -D 'part="test"'  -o stl/passplatte_test.stl    gehaeuse.scad
+openscad -D 'part="plate"' -o stl/montageplatte.stl      montageplatte.scad
+openscad -D 'part="xt60"'  -o stl/xt60_halter.stl        montageplatte.scad
 ```

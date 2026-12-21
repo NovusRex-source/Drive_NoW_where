@@ -11,7 +11,7 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 | Upload | Nach Zündung aus: WLAN suchen → MQTT (Zusammenfassung) + InfluxDB (Trackpunkte) → Home Assistant |
 | Live-Daten | BLE-GATT-Service mit Notify (1 Hz) |
 | Batterieüberwachung | INA226 (Spannung und Strom, I2C), Warnschwellen, Abschaltung bei Unterspannung |
-| USB-Laden | USB-C-PD-Steckdose (12 V-Eingang) über Sicherungskasten |
+| USB-Laden | USB-C-PD-Modul in der Blackbox, versorgt über F2 im Sicherungskasten |
 | Batterie laden | XT60-Ladeport, direkt an der Batterie mit eigener Sicherung |
 
 ## Bauteile
@@ -26,7 +26,7 @@ Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596
 flowchart LR
     BAT["Batterie 12 V"] -->|"Hauptsicherung 20 A"| REL["Relais (Zündung)"]
     REL --> FB["Sicherungskasten 6x"]
-    FB -->|"F2"| USBC["USB-C-PD-Steckdose"]
+    FB -->|"F2"| USBC["USB-C-PD-Modul<br/>(in der Blackbox)"]
     FB -->|"F3–F6"| FREE["frei / Zubehör"]
     BAT -->|"Inline 2 A, Dauerplus"| PROT["Eingangsschutz<br/>TVS + Verpolschutz"]
     PROT --> LATCH["Power-Latch<br/>P-MOSFET"]
@@ -48,7 +48,8 @@ flowchart LR
 | [docs/firmware.md](docs/firmware.md) | Software-Aufbau, Datenformat, GPS-Konfiguration, BLE |
 | [docs/homeassistant.md](docs/homeassistant.md) | MQTT-Topics, InfluxDB, Dashboards |
 | [docs/inbetriebnahme.md](docs/inbetriebnahme.md) | Aufbau- und Testreihenfolge, Einbau |
-| [enclosure/](enclosure/README.md) | 3D-druckbares Gehäuse (OpenSCAD, STL) |
+| [docs/verkabelung.md](docs/verkabelung.md) | Verkabelungsskizzen Fahrzeug und Blackbox, Leitungsliste |
+| [enclosure/](enclosure/README.md) | 3D-Druck: Blackbox mit Service-Klappe, Montageplatte, XT60-Halter (OpenSCAD, STL) |
 
 ## Status
 
