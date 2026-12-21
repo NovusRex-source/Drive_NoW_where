@@ -1,0 +1,18 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Editor
+.vscode/
+.idea/
+
+# Zugangsdaten
+secrets.h
+secrets.ini
+*.env
+
+# KiCad
+*-backups/
+*.lck
+fp-info-cache

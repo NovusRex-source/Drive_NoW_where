@@ -1,0 +1,60 @@
+# Drive NoW where – Motorrad-Boardcomputer
+
+Boardcomputer für das Motorrad auf Basis eines **ESP32-S3 Super Mini**. Er zeichnet Fahrten per GPS auf, speichert sie auf einer SD-Karte, sendet Live-Daten über BLE an das Handy und lädt die Fahrten automatisch zu **Home Assistant** hoch, sobald WLAN verfügbar ist. Dazu überwacht er die Batteriespannung und stellt Lademöglichkeiten bereit (USB-C für das Handy, XT60 für die Bordbatterie).
+
+## Funktionen
+
+| Funktion | Umsetzung |
+|---|---|
+| Fahrtencomputer | GPS (Quescan G10A-F30, u-blox M10): Geschwindigkeit, Route, Zeit, Distanz, Fahrzeit; Datenmodell erweiterbar |
+| Backup | Jede Fahrt als CSV auf microSD (`/trips/`), hochgeladene Fahrten in `/uploaded/` |
+| Upload | Nach Zündung aus: WLAN suchen → MQTT (Zusammenfassung) + InfluxDB (Trackpunkte) → Home Assistant |
+| Live-Daten | BLE-GATT-Service mit Notify (1 Hz) |
+| Batterieüberwachung | Spannungsteiler an ADC1, Warnschwellen, Abschaltung bei Unterspannung |
+| USB-Laden | USB-C-PD-Steckdose (12 V-Eingang) über Sicherungskasten |
+| Batterie laden | XT60-Ladeport, direkt an der Batterie mit eigener Sicherung |
+
+## Übersicht
+
+```mermaid
+flowchart LR
+    BAT["Batterie 12 V"] -->|"Hauptsicherung 20 A"| REL["Relais (Zündung)"]
+    REL --> FB["Sicherungskasten 6x"]
+    FB -->|"F2"| USBC["USB-C-PD-Steckdose"]
+    FB -->|"F3–F6"| FREE["frei / Zubehör"]
+    BAT -->|"Inline 2 A, Dauerplus"| PROT["Eingangsschutz<br/>TVS + Verpolschutz"]
+    PROT --> LATCH["Power-Latch<br/>P-MOSFET"]
+    LATCH --> BUCK["LM2596HVS<br/>5,1 V"]
+    BUCK --> ESP["ESP32-S3 Super Mini"]
+    ESP <-->|"UART"| GPS["GPS G10A-F30"]
+    ESP <-->|"SPI"| SD["microSD"]
+    ESP -.->|"BLE"| PHONE["Handy"]
+    ESP -.->|"WLAN"| HA["Home Assistant"]
+    BAT -->|"Inline 10 A"| XT60["XT60-Ladeport"]
+```
+
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [docs/schaltplan.md](docs/schaltplan.md) | Schaltplan, Teilschaltungen, Pinbelegung, Netzliste |
+| [docs/hardware.md](docs/hardware.md) | Stückliste, Hinweise zu den einzelnen Bauteilen |
+| [docs/firmware.md](docs/firmware.md) | Software-Aufbau, Datenformat, GPS-Konfiguration, BLE |
+| [docs/homeassistant.md](docs/homeassistant.md) | MQTT-Topics, InfluxDB, Dashboards |
+| [docs/inbetriebnahme.md](docs/inbetriebnahme.md) | Aufbau- und Testreihenfolge, Einbau |
+
+## Status
+
+- [ ] Breadboard: ESP + GPS + SD, CSV-Logging
+- [ ] BLE Live-Daten
+- [ ] Stromversorgung: Eingangsschutz, Latch, Spannungsmessung (am Labornetzteil)
+- [ ] Upload: WLAN, MQTT, InfluxDB, HA-Dashboard
+- [ ] Einbau: Gehäuse, Kabelbaum, Sicherungskasten, Ladeports
+- [ ] Erweiterungen: Display, IMU (Schräglage), Temperatur, Drehzahl
+
+## Sicherheit
+
+- Den LM2596 **vor** dem Anschluss des ESP auf 5,1 V einstellen. Ab Werk liegt am Ausgang oft fast die Eingangsspannung an.
+- Jede Leitung ab Batterie-Plus wird nah an der Batterie abgesichert.
+- Den ESP nicht gleichzeitig über USB-C (PC) und den 5V-Pin versorgen. Der Super Mini hat am 5V-Pin meist keine Schutzdiode.
+- Arbeiten am Bordnetz nur mit abgeklemmtem Minuspol.

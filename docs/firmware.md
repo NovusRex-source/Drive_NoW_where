@@ -1,0 +1,121 @@
+# Firmware
+
+Geplant: **PlatformIO** mit dem Arduino-Framework (ESP32-S3) und FreeRTOS-Tasks. Der Code kommt nach `firmware/`.
+
+## Tasks
+
+| Task | Takt | Aufgabe |
+|---|---|---|
+| `gps` | 5 Hz | UBX-NAV-PVT lesen, Datenmodell aktualisieren |
+| `logger` | 1 Hz | Datenpunkt auf SD schreiben, alle 5 s `flush()` |
+| `ble` | 1 Hz | Live-Paket per Notify senden |
+| `power` | 10 Hz | Batteriespannung mitteln, Zündung erkennen, `PWR_HOLD` steuern |
+| `uploader` | bei Bedarf | nach Zündung aus: WLAN, Upload, danach Abschalten |
+| `display` | 2 Hz | optional |
+
+Alle Tasks teilen sich ein zentrales Datenmodell (`struct`, per Mutex geschützt). Ein neuer Sensor bekommt dort ein neues Feld. Logger, BLE und Upload übernehmen es.
+
+## Ablauf
+
+```mermaid
+stateDiagram-v2
+    [*] --> Boot: Zündung an
+    Boot --> Fahrt: PWR_HOLD = HIGH, Fahrt-Datei anlegen
+    Fahrt --> Nachlauf: Zündung aus
+    Nachlauf --> Fahrt: Zündung wieder an
+    Nachlauf --> Upload: WLAN gefunden
+    Nachlauf --> Aus: kein WLAN nach 10 min
+    Upload --> Aus: fertig oder Fehler
+    Fahrt --> Aus: Batterie < 12,2 V und Zündung aus
+    Aus --> [*]: PWR_HOLD = LOW
+```
+
+## Datenformat auf SD
+
+Eine Datei pro Fahrt: `/trips/YYYY-MM-DD_HHMM.csv`
+
+```
+ts,lat,lon,alt,speed_kmh,heading,sats,hdop,vbat
+2026-12-21T14:30:01Z,47.37690,8.54170,408.2,52.4,87.0,14,0.8,13.92
+```
+
+Am Ende jeder Fahrt kommt eine Zusammenfassung dazu: `/trips/YYYY-MM-DD_HHMM.json`
+
+```json
+{
+  "start": "2026-12-21T14:30:01Z",
+  "end": "2026-12-21T15:12:44Z",
+  "distance_km": 38.4,
+  "duration_s": 2563,
+  "moving_s": 2210,
+  "avg_kmh": 62.5,
+  "max_kmh": 118.0,
+  "vbat_min": 12.41,
+  "vbat_max": 14.38,
+  "vbat_crank_min": 10.9,
+  "start_pos": [47.3769, 8.5417],
+  "end_pos": [47.4980, 8.7241]
+}
+```
+
+Nach einem bestätigten Upload werden beide Dateien nach `/uploaded/` verschoben. Was noch in `/trips/` liegt, ist noch nicht hochgeladen.
+
+Etwa 200 KB pro Stunde, also Speicher für Jahre.
+
+## GPS-Konfiguration (G10A-F30)
+
+Mit der Bibliothek `SparkFun u-blox GNSS v3` bei jedem Start:
+
+1. Mit 38400 Baud verbinden.
+2. UART1 auf 115200 Baud stellen und neu verbinden.
+3. Messrate auf 5 Hz stellen.
+4. NMEA ausschalten, UBX-NAV-PVT einschalten.
+5. Dynamikmodell auf „Bike“ (`dynModel 10`) stellen, falls die Firmware es anbietet. Sonst „Automotive“ (`4`).
+6. Konfiguration im Flash speichern.
+
+Die Uhrzeit kommt aus NAV-PVT (UTC). Ohne GPS-Fix wird sie über NTP gesetzt, sobald WLAN da ist.
+
+## Batteriespannung
+
+- ADC: `ADC_ATTEN_DB_12`, Kalibrierung mit `esp_adc_cali`.
+- `vbat = adc_mV * 5.7 / 1000 + U_D1`. Die Korrektur `U_D1` (ca. 0,3–0,5 V) einmal mit dem Multimeter ermitteln.
+- Gleitender Mittelwert über 1 s.
+
+| Zustand | Schwelle | Aktion |
+|---|---|---|
+| Motor aus | < 12,2 V | Warnung, Boardcomputer schaltet ab |
+| Motor an | < 13,2 V | Warnung: Ladung zu gering |
+| Motor an | > 14,8 V | Warnung: Regler defekt |
+| Anlassen | Minimum speichern | `vbat_crank_min` als Zustand der Batterie |
+
+## BLE
+
+Eigener GATT-Service:
+
+| Element | UUID | Eigenschaften |
+|---|---|---|
+| Service | `84c3b60a-6344-449c-92c1-7f0421716c84` | |
+| Live-Daten | `70fa2dab-9d03-4f2f-8fd7-25d43eef8963` | Read, Notify (1 Hz) |
+| Befehle | `45c34b0e-786d-4129-a802-825f777d6250` | Write (nur gekoppelte Geräte) |
+
+Live-Paket (little endian, 24 Byte):
+
+| Offset | Typ | Feld | Einheit |
+|---|---|---|---|
+| 0 | `uint32` | Unix-Zeit | s |
+| 4 | `int32` | Breite | 1e-7 ° |
+| 8 | `int32` | Länge | 1e-7 ° |
+| 12 | `uint16` | Geschwindigkeit | 0,1 km/h |
+| 14 | `uint16` | Batteriespannung | mV |
+| 16 | `uint32` | Fahrt-Distanz | m |
+| 20 | `uint16` | Fahrzeit | s |
+| 22 | `uint8` | Satelliten | |
+| 23 | `uint8` | Status-Bits | Bit 0 Fix, Bit 1 Zündung, Bit 2 Warnung |
+
+Befehle (ASCII): `RESET_TRIP`, `WIFI <ssid> <pass>`, `UPLOAD_NOW`.
+
+Zum Testen: nRF Connect. Später eine Web-Bluetooth-Seite oder eigene App.
+
+## Zugangsdaten
+
+WLAN, MQTT und InfluxDB-Token liegen im NVS des ESP, nicht im Code und nicht im Repository.
