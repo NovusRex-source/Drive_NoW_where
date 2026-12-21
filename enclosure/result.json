@@ -1,7 +1,73 @@
 {
     "error_string": "Success.",
-    "export_time": 0,
+    "export_time": 1091,
     "plate_index": 0,
-    "prepare_time": 2,
-    "return_code": 0
+    "prepare_time": 67,
+    "return_code": 0,
+    "sliced_plates": [
+        {
+            "filament_change_times": 0,
+            "filaments": [
+                {
+                    "filament_id": "GFL99",
+                    "id": 1,
+                    "main_used_g": 137.3341827392578,
+                    "total_used_g": 137.3341827392578
+                }
+            ],
+            "generate_support_material_time": 79,
+            "id": 1,
+            "infill_time": 5817,
+            "layer_filament_change": 0,
+            "main_predication": 17496.599609375,
+            "make_perimeters_time": 392,
+            "obj_cached_cnt": 0,
+            "objects": [
+                {
+                    "bbox": {
+                        "depth": 40.000003814697266,
+                        "height": 32.0,
+                        "width": 23.999998092651367,
+                        "x": 200.19998168945313,
+                        "y": 194.1999969482422,
+                        "z": 0.0
+                    },
+                    "id": 68,
+                    "name": "xt60_halter.stl",
+                    "triangle_count": 836
+                },
+                {
+                    "bbox": {
+                        "depth": 183.39999389648438,
+                        "height": 11.0,
+                        "width": 167.39999389648438,
+                        "x": 31.800020217895508,
+                        "y": 50.79999923706055,
+                        "z": 0.0
+                    },
+                    "id": 57,
+                    "name": "montageplatte.stl",
+                    "triangle_count": 11872
+                },
+                {
+                    "bbox": {
+                        "depth": 28.0,
+                        "height": 4.0,
+                        "width": 62.0,
+                        "x": 96.92501068115234,
+                        "y": 21.800029754638672,
+                        "z": 0.0
+                    },
+                    "id": 79,
+                    "name": "gehaeuse_klappe.stl",
+                    "triangle_count": 1220
+                }
+            ],
+            "sliced_time": 8060,
+            "sliced_time_with_cache": 1360,
+            "total_predication": 17515.8671875,
+            "triangle_count": 13928,
+            "warning_message": ""
+        }
+    ]
 }

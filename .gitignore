@@ -16,3 +16,6 @@ secrets.ini
 *-backups/
 *.lck
 fp-info-cache
+
+# PLA-Testdrucke (lokal erzeugen: python3 druck/make_3mf.py pla)
+enclosure/druck/pla/

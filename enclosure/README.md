@@ -109,6 +109,8 @@ cd enclosure
 python3 druck/make_3mf.py
 ```
 
+Für einen Testdruck in PLA erzeugt `python3 druck/make_3mf.py pla` dieselben Dateien mit Generic PLA in `druck/pla/` (nicht im Repo).
+
 Das Skript nimmt die A1-Profile aus der lokalen Bambu-Studio-Installation, ordnet die Teile auf dem Bett an und slict.
 
 ### Andere Drucker

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Erzeugt druckfertige Bambu-Studio-Projekte (3MF) für den Bambu Lab A1.
 
-Aufruf aus enclosure/:  python3 druck/make_3mf.py
+Aufruf aus enclosure/:  python3 druck/make_3mf.py        (PETG, druck/)
+                        python3 druck/make_3mf.py pla    (PLA-Testdruck, druck/pla/)
 Braucht Bambu Studio (CLI) mit den mitgelieferten BBL-Profilen.
 """
 import json, os, subprocess, sys, tempfile, glob, zipfile, shutil
@@ -67,7 +68,10 @@ def main():
         sys.exit("BBL-Profile von Bambu Studio nicht gefunden")
     tmp = tempfile.mkdtemp()
     machine = flatten("machine", MACHINE)
-    filament = flatten("filament", FILAMENT)
+    pla = len(sys.argv) > 1 and sys.argv[1].lower() == "pla"
+    filament = flatten("filament", "Generic PLA @BBL A1" if pla else FILAMENT)
+    outdir = "druck/pla" if pla else "druck"
+    os.makedirs(outdir, exist_ok=True)
     machine["curr_bed_type"] = BED
     json.dump(machine, open(f"{tmp}/machine.json", "w"))
     json.dump(filament, open(f"{tmp}/filament.json", "w"))
@@ -83,11 +87,11 @@ def main():
         cmd = ["bambu-studio", "--arrange", "1", "--orient", "0", "--slice", "0",
                "--load-settings", f"{tmp}/machine.json;{tmp}/process.json",
                "--load-filaments", f"{tmp}/filament.json",
-               "--export-3mf", f"druck/{out}.gcode.3mf", *stls]
+               "--export-3mf", f"{outdir}/{out}.gcode.3mf", *stls]
         r = subprocess.run(cmd, capture_output=True, text=True)
-        ok = os.path.exists(f"druck/{out}.gcode.3mf") and r.returncode == 0
+        ok = os.path.exists(f"{outdir}/{out}.gcode.3mf") and r.returncode == 0
         if ok:
-            set_model_id(f"druck/{out}.gcode.3mf")
+            set_model_id(f"{outdir}/{out}.gcode.3mf")
         print(out, "ok" if ok else f"FEHLER {r.returncode}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
 
 
