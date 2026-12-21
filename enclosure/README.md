@@ -6,12 +6,15 @@ Parametrisches Gehäuse in OpenSCAD: [`gehaeuse.scad`](gehaeuse.scad). Fertige D
 
 ![Draufsicht Unterteil](img/draufsicht.png)
 
+![Rückseite mit XT60](img/rueckseite.png)
+
 ## Aufbau
 
 - **Unterteil** mit Taschen für jedes Modul, Beschriftung im Boden, Dichtnut im Rand.
 - **Deckel** mit Dichtzunge, vier M3-Schrauben in Gewindeeinsätzen.
 - **Befestigung:** zwei Laschen mit 6,5-mm-Loch für Gummipuffer (Silentblock M6) gegen Vibration.
-- **Links:** Bohrung für eine Kabelverschraubung M12x1,5 (Dauerplus, Zündung, Masse).
+- **Links:** zwei Bohrungen für Kabelverschraubungen M12x1,5. Vorne: Dauerplus, Zündung, Masse. Hinten: XT60-Ladekabel zur Batterie.
+- **Hinten:** Ausschnitt für den XT60E-F-Ladeport (Flansch 34 × 16 mm, Löcher 27 mm Abstand, M3 mit Mutter innen).
 - **Rechts:** Bohrung für ein Druckausgleichselement M12 gegen Kondenswasser.
 - **Optional:** Bohrung für einen Taster in der Vorderwand (`button = true`).
 
@@ -22,16 +25,21 @@ Parametrisches Gehäuse in OpenSCAD: [`gehaeuse.scad`](gehaeuse.scad). Fertige D
 
 ## Module und Taschen
 
-| Modul | Mass (B × T) | Hinweis |
-|---|---|---|
-| Lochraster (Schutz + Latch) | 40 × 30 | TVS, D1, Q1, Q2 und Widerstände |
-| INA226 | 27 × 22 | inklusive Schraubklemme |
-| LM2596HVS | 21,3 × 43,2 | hochkant, Poti von oben erreichbar |
-| ESP32-S3 Super Mini | 22,6 × 18,2 | Firmware-Updates per WLAN (OTA), daher keine USB-Öffnung |
-| microSD | 20,8 × 18,4 | Karte zum Wechseln Deckel öffnen |
-| GPS G10A-F30 | 28,3 × 28,0 | Antenne nach oben zum Deckel |
+| Modul | Mass B × T × H (mm) | Befestigung | Hinweis |
+|---|---|---|---|
+| Lochraster (Schutz + Latch) | 40 × 30 × 14 | Tasche | noch nicht gebaut, Mass geschätzt |
+| INA226 | 27 × 20 × 12 | 2 × M3 auf 2,5 mm Abstandshaltern | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm) |
+| LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3 mm Abstandshaltern | IN-Seite vorne, Poti von oben erreichbar |
+| ESP32-S3 Super Mini | 23 × 18 × 4 | Tasche | USB-C steht 2 mm über, Aussparung links. Updates per WLAN (OTA) |
+| microSD | 18 × 18 × 3 | 2 × M2 auf 2 mm Abstandshaltern | Karte steht 2,5 mm über, Aussparung rechts. Zum Wechseln Deckel öffnen |
+| GPS G10A-F30 | 28 × 28 × 8 | Tasche | Antenne nach oben zum Deckel |
+| XT60E-F | Flansch 34 × 16 | 2 × M3 + Mutter | Rückwand |
 
-Die Masse stammen aus einem Foto auf der Schneidematte (ca. ±0,5 mm). **Vor dem Druck mit dem Messschieber nachmessen** und in der Liste `modules` in `gehaeuse.scad` anpassen. Jede Tasche hat 0,4 mm Spiel pro Seite.
+Die Aussenmasse sind mit dem Messschieber gemessen. Die Lochpositionen stammen aus dem Foto und sind auf ca. ±0,5 mm genau. Die Schrauben für INA226, LM2596 und SD gehen als selbstschneidende Schrauben in Vorbohrungen (M3: 2,5 mm, M2: 1,7 mm).
+
+**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`, ca. 20 min). Sie enthält alle Taschen und Abstandshalter auf einer dünnen Platte. Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` anpassen und neu exportieren.
+
+Der CH224K ist nicht im Gehäuse vorgesehen, er bleibt Testnetzteil. Seine zwei grossen Löcher sind die Lötpunkte für VCC und GND, keine Befestigungslöcher.
 
 Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unter dem Deckel angedrückt. Zusätzlich mit einem Punkt Heißkleber oder doppelseitigem Schaumklebeband sichern.
 
@@ -49,9 +57,12 @@ Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unte
 ## Zubehör
 
 - 4× Gewindeeinsatz M3 (Bohrung 4,2 mm, Länge bis 6 mm)
-- 4× Zylinderschraube M3 × 8
+- 4× Zylinderschraube M3 × 8 (Deckel)
+- 4× selbstschneidende Schraube M3 × 6 (INA226, LM2596)
+- 2× selbstschneidende Schraube M2 × 5 (SD)
+- 2× Schraube M3 × 10 mit Mutter (XT60)
 - Dichtung: 2 mm Moosgummi-Rundschnur oder O-Ring-Schnur, ca. 400 mm
-- 1× Kabelverschraubung M12x1,5 (Kabel 3–6,5 mm)
+- 2× Kabelverschraubung M12x1,5 (Kabel 3–6,5 mm)
 - 1× Druckausgleichselement M12x1,5
 - 2× Gummipuffer M6 (Silentblock)
 - Schaumstoffmatte 5 mm
@@ -59,6 +70,7 @@ Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unte
 ## Einbau
 
 - Deckel nach oben, damit die GPS-Antenne freie Sicht hat. Kein Metall über dem Deckel.
+- Der XT60 ist nicht wasserdicht: Schutzkappe aufstecken, Rückwand möglichst vom Spritzwasser weg einbauen.
 - Weit weg von Zündspule, Zündkabel und Auspuff.
 
 ## Exportieren
@@ -66,5 +78,6 @@ Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unte
 ```
 openscad -D 'part="base"' -o stl/gehaeuse_unterteil.stl gehaeuse.scad
 openscad -D 'part="lid"'  -o stl/gehaeuse_deckel.stl    gehaeuse.scad
+openscad -D 'part="test"' -o stl/passplatte_test.stl     gehaeuse.scad
 openscad -o img/assembly.png --imgsize=1400,1000 --camera=60,40,30,55,0,25,320 --colorscheme=Tomorrow gehaeuse.scad
 ```

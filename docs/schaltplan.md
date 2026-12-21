@@ -197,6 +197,7 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 - Der Sicherungskasten hängt hinter dem Zündungsrelais. Der Boardcomputer bekommt deshalb **eigenen Dauerplus** mit Inline-Sicherung 2 A. Sonst könnte er nach Zündung aus nicht mehr hochladen.
 - Der XT60-Ladeport geht direkt an die Batterie, mit eigener 10A-Sicherung und nicht über das Relais.
 - Am Motorrad sitzt die **Buchse (XT60E-F)**, das Ladekabel hat den Stecker (XT60E-M).
+- Die Buchse sitzt in der Rückwand des Gehäuses. Die Leitung geht durch die zweite Kabelverschraubung direkt zur Batterie. Sie ist elektrisch nicht mit dem Boardcomputer verbunden.
 
 ## 6. Netzliste
 
