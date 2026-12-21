@@ -15,12 +15,12 @@
 
 ## 3. Stromversorgung (Labornetzteil oder CH224K auf 12 V)
 
-**Den LM2596 zuerst ohne Last auf 5,4 V einstellen.** Erst danach den ESP anschließen. Ab Werk liegt am Ausgang oft fast die volle Eingangsspannung an.
+**Den LM2596 zuerst ohne Last auf 5,1 V einstellen.** Erst danach den ESP anschließen. Ab Werk liegt am Ausgang oft fast die volle Eingangsspannung an.
 
-1. Eingangsschutz aufbauen: S1, TVS, D1. Verpolung mit Strombegrenzung testen: Es darf kein Strom zum LM2596 fliessen.
-2. INA226 und LM2596 anschliessen. Am LM2596-Ausgang 5,4 V prüfen, nach D4 ca. 5,1 V.
-3. ESP mit D4 und C5 anschliessen. Spannung an, ESP startet.
-4. USB-C am ESP zusätzlich anstecken: Es darf kein Strom vom Bordnetz in den PC fliessen (USB-Spannung am PC-Ende messen).
+1. S1 und D1 aufbauen. Verpolung mit Strombegrenzung testen: Es darf kein Strom zum LM2596 fliessen.
+2. INA226 und LM2596 anschliessen. Am LM2596-Ausgang 5,1 V prüfen.
+3. ESP anschliessen. Spannung an, ESP startet. USB-C dabei nicht angesteckt lassen.
+4. WLAN-Upload mit voller Sendeleistung testen. Startet der ESP neu, C5 (470 µF) nachrüsten.
 5. Harte Abschaltung testen: Während des Loggens Spannung wegnehmen. Nach dem Neustart muss die Fahrt vollständig bis auf die letzten Sekunden in der CSV stehen.
 6. INA226 prüfen. Spannung bei 11, 12, 13, 14 und 15 V mit dem Multimeter vergleichen. `U_D1` in der Firmware eintragen. Strom mit einem Multimeter in Reihe gegenprüfen.
 7. Mit 20 V (CH224K) Überspannung testen. Die Messung muss sauber bleiben, der ESP darf nicht neu starten.

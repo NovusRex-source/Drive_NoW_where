@@ -27,18 +27,16 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 | Ref | Bauteil | Wert / Typ | Status | Hinweis |
 |---|---|---|---|---|
 | U1 | Mikrocontroller | ESP32-S3 Super Mini | vorhanden | |
-| U2 | DC-DC-Wandler | LM2596HVS (Modul V249) | vorhanden | auf 5,4 V einstellen |
+| U2 | DC-DC-Wandler | LM2596HVS (Modul V249) | vorhanden | auf 5,1 V einstellen |
 | U3 | microSD-Leser | 3,3 V, SPI | vorhanden | |
 | — | microSD-Karte | High Endurance | vorhanden | FAT32 |
 | U4 | GPS | Quescan G10A-F30 (u-blox UBX-M10050) | vorhanden | 38400 Baud ab Werk |
 | U5 | Strom-/Spannungsmesser | INA226-Modul, Shunt 10 mΩ | vorhanden | |
-| TVS1 | TVS-Diode | 1.5KE24A | **zu kaufen** | die vorhandene 1.5KE180CA ist ungeeignet |
-| D1 | Schottky-Diode | SS54 | **zu kaufen** | Verpolschutz |
-| D4 | Schottky-Diode | SS34 | **zu kaufen** | 5V-Pin des ESP |
-| C5 | Elko | 470 µF / 10 V | **zu kaufen** | am 5V-Pin des ESP |
-| — | Lochrasterplatine | ca. 30 × 20 mm | vorhanden | Eingangsschutz |
+| D1 | Diode ≥ 1 A | SS54, 1N5819, 1N5822 oder 1N4007 | **zu kaufen** | Verpolschutz. Die vorhandene 1.5KE180CA geht dafür nicht |
+| C5 | Elko | 470 µF / 10 V | optional | nur wenn der ESP beim WLAN-Senden neu startet |
+| — | Lochrasterplatine | ca. 30 × 20 mm | vorhanden | D1 und Masse-Stern |
 | S1 | Wippschalter | KCD11-101 (Snap-in 10 × 15 mm) | vorhanden | Hauptschalter Blackbox |
-| — | Spritzschutzkappe | für KCD1 | **zu kaufen** | |
+| — | Spritzschutzkappe | für KCD1 | je nach Einbauort | nur bei Spritzwasser |
 | — | USB-C-PD-Modul | 12 V → USB-C PD (z. B. SW3518S, IP6538), ca. 20 W | optional | nur zum Handyladen, an F2 |
 | — | Display | 1,3" OLED SH1106, I2C | optional | |
 
@@ -53,7 +51,7 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 | F_XT | Inline-Sicherung | Inline-Halter mit 10 A | vorhanden | XT60-Ladeport |
 | — | XT60E-F / XT60H-M | Amass, vorkonfektioniert 12 AWG | vorhanden | |
 | — | Schutzkappe XT60 | | vorhanden | |
-| — | Ferritkern | zum Aufklipsen | **zu kaufen** | auf das Kabel zur Blackbox |
+| — | Ferritkern | zum Aufklipsen | bei Bedarf | nur bei Neustarts oder GPS-Aussetzern während der Fahrt |
 | — | Kerzenstecker / Zündkerze | entstört 5 kΩ / „R“-Kerze | **prüfen** | evtl. schon verbaut |
 | — | Kabel | FLRY 2,5 mm², FLRY 0,75 mm², 4 × 0,75 mm², Litze 0,14–0,25 mm² | vorhanden | |
 | — | Ringkabelschuhe, Schrumpfschlauch | | vorhanden | |
@@ -77,11 +75,11 @@ Werkzeug und Testhilfe: CH224K-Trigger (USB-C PD auf 9/12/20 V) als Labornetztei
 - BLE 5 und WLAN 2,4 GHz.
 - ADC nur auf ADC1 (GPIO1–10) verwenden. ADC2 ist blockiert, solange WLAN aktiv ist.
 - Strapping-Pins 0, 3, 45 und 46 frei lassen.
-- Am 5V-Pin ist meist keine Schutzdiode. Deshalb sitzt D4 (SS34) zwischen LM2596 und 5V-Pin. Dann darf USB-C jederzeit angesteckt werden.
+- Am 5V-Pin ist meist keine Schutzdiode. USB-C nur bei ausgeschalteter Zündung anstecken. Im Betrieb wird über BLE konfiguriert und per WLAN (OTA) aktualisiert.
 
 ### LM2596HVS (V249)
 - Eingang bis 60 V. Lastspitzen im 12V-Bordnetz hält er damit aus.
-- **Vor dem ersten Anschluss** mit dem Poti auf 5,4 V einstellen und mit dem Multimeter prüfen. Nach D4 kommen ca. 5,1 V am ESP an.
+- **Vor dem ersten Anschluss** mit dem Poti auf 5,1 V einstellen und mit dem Multimeter prüfen.
 - Ohne Kühlkörper dauerhaft etwa 2 A. Der Boardcomputer braucht unter 0,6 A.
 - Versorgt nur den Boardcomputer. Das Handy lädt über das separate USB-C-PD-Modul an F2.
 
@@ -103,10 +101,10 @@ Werkzeug und Testhilfe: CH224K-Trigger (USB-C PD auf 9/12/20 V) als Labornetztei
 - 3,3V-Variante ohne Pegelwandler, direkt an `+3V3`.
 - Karte: High-Endurance (vibrations- und schreibfest), FAT32.
 
-### TVS-Diode
-- **1.5KE24A**: Sperrspannung 20,5 V, klemmt bei etwa 33 V.
-- Die vorhandene 1.5KE180CA bricht erst bei etwa 180 V durch und schützt im 12V-Bordnetz nichts.
-- Die unidirektionale Ausführung leitet bei Verpolung, dann löst F1 im Sicherungskasten aus.
+### Spannungsspitzen
+- Keine TVS-Diode vorgesehen: moderner Regler im Umrüstsatz, die Batterie puffert, LM2596HVS bis 60 V.
+- Empfindlichstes Teil ist der INA226 (bis 36 V). Bei Ausfällen nach einem Reglerdefekt eine 1.5KE24A nachrüsten.
+- Die vorhandene 1.5KE180CA taugt weder als Schutz (bricht erst bei etwa 180 V durch) noch als Verpolschutz (bidirektional).
 
 ### CH224K
 - Der CH224K ist ein PD-**Trigger** (Verbraucher). Er liefert dem Handy kein Schnellladen.

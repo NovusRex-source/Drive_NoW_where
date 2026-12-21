@@ -42,7 +42,7 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 | microSD | 18 × 18 × 3 | 2 × M2 auf 6-mm-Domen | Kartenschlitz zeigt zur Klappe |
 | INA226 | 27 × 20 × 12 | 2 × M3 auf 2,5-mm-Domen | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm) |
 | LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3-mm-Domen | Poti von oben erreichbar |
-| Lochraster | 30 × 20 × 14 | Tasche | Eingangsschutz (TVS, SS54), dazu SS34 und C5. Mass geschätzt |
+| Lochraster | 30 × 20 × 14 | Tasche | Verpolschutz D1, Masse-Stern. Mass geschätzt |
 | GPS G10A-F30 | 28 × 28 × 8 | Tasche | Antenne nach oben zum Deckel |
 | USB-C-PD-Modul | 32 × 22 × 8 | Tasche auf 5-mm-Podest | **Platzhalter**, siehe unten |
 

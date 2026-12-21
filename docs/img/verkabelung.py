@@ -198,7 +198,7 @@ def blackbox():
     s.pin(330, 170, "")
 
     # Lochraster
-    s.box(400, 100, 200, 140, "Lochraster", "#fff8e1", ["Eingangsschutz", "TVS 1.5KE24A, D1 SS54"])
+    s.box(400, 100, 200, 140, "Lochraster", "#fff8e1", ["Verpolschutz D1", "Masse-Stern"])
     s.pin(400, 170, "+12V_S1", "left")
     s.pin(400, 220, "GND", "left")
     s.pin(600, 170, "+12V_PROT", "right")
@@ -212,7 +212,7 @@ def blackbox():
         s.pin(730 + i * 32, 230, n, "bottom", 10)
 
     # LM2596
-    s.box(960, 60, 170, 160, "LM2596HVS", "#e3f2fd", ["auf 5,4 V einstellen!"])
+    s.box(960, 60, 170, 160, "LM2596HVS", "#e3f2fd", ["auf 5,1 V einstellen!"])
     s.pin(960, 130, "IN+", "left")
     s.pin(960, 190, "IN−", "left")
     s.pin(1130, 130, "OUT+", "right")
@@ -261,12 +261,7 @@ def blackbox():
     s.ground(945, 245)
     s.wire([(1130, 190), (1150, 190), (1150, 205)], C["gnd"], 2)
     s.ground(1150, 205)
-    s.wire([(1130, 130), (1180, 130), (1180, 300)], C["v5"], 2.5, "5,4 V", 1, 0, dx=6, anchor="start")
-    # D4 SS34 (Anode oben, Kathode unten)
-    s.add('<polygon points="1170,300 1190,300 1180,318" fill="#455a64"/>')
-    s.add('<line x1="1168" y1="319" x2="1192" y2="319" stroke="#455a64" stroke-width="3"/>')
-    s.text(1198, 314, "D4 SS34", 10, color="#455a64")
-    s.wire([(1180, 319), (1180, 330), (890, 330), (890, 440), (920, 440)], C["v5"], 2.5, "+5,1 V", 1, -6)
+    s.wire([(1130, 130), (1180, 130), (1180, 330), (890, 330), (890, 440), (920, 440)], C["v5"], 2.5, "+5,1 V", 2, -6)
     # Elko
     s.dot(890, 380, C["v5"])
     s.wire([(890, 380), (860, 380)], C["v5"], 2)
@@ -274,7 +269,7 @@ def blackbox():
     s.add('<path d="M842,368 Q836,380 842,392" fill="none" stroke="#455a64" stroke-width="3"/>')
     s.wire([(838, 380), (825, 380), (825, 395)], C["gnd"], 2)
     s.ground(825, 395)
-    s.text(852, 360, "C5 470 µF", 10, "middle", color="#455a64")
+    s.text(852, 360, "C5 470 µF (optional)", 10, "middle", color="#455a64")
 
     # ESP-Versorgung
     s.flag(920, 470, "GND", C["gnd"])
@@ -296,7 +291,7 @@ def blackbox():
         s.wire([(1140, y1), (1200, y2)], C["sig"], 1.8)
 
     s.text(40, 760, "Hinweise:", 12, weight="bold")
-    s.text(40, 780, "• Alle Massen sternförmig an einem Punkt zusammenführen (Masse-Stern an der Kabelverschraubung). USB-C des ESP zeigt zur Service-Klappe.", 11)
+    s.text(40, 780, "• Alle Massen sternförmig an einem Punkt zusammenführen (Masse-Stern an der Kabelverschraubung). USB-C des ESP nur bei Zündung aus anstecken.", 11)
     s.text(40, 798, "• I2C-Pullups sind auf dem INA226-Modul. Display oder weitere Sensoren kommen parallel an SDA/SCL.", 11)
     s.text(40, 816, "• Pinbelegung der INA226-Schraubklemme und GPS-Pin E vor dem Anschliessen am Aufdruck prüfen.", 11)
 

@@ -92,7 +92,7 @@ modules = [
   ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8],
   // LM2596HVS: IN-Seite vorne, Löcher diagonal
   ["LM2596",  94,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 8],
-  // Lochraster: Eingangsschutz (TVS, SS54), SS34, C5
+  // Lochraster: Verpolschutz D1, Masse-Stern
   ["SCHUTZ",   6,  33,   30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8],
   // GPS G10A-F30: Antenne nach oben
   ["GPS",     50,   28, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 8],

@@ -31,11 +31,10 @@ Die Leitungen zur Blackbox laufen als ein 4-adriges Kabel (4 × 0,75 mm²) durch
 |---|---|---|
 | Verschraubung Plus F1 | S1 | 0,75 mm² rot |
 | S1 | Lochraster +12V_S1 | 0,75 mm² rot |
-| Lochraster +12V_PROT | INA226 IN+ | 0,75 mm² rot |
+| Lochraster +12V_PROT (nach D1) | INA226 IN+ | 0,75 mm² rot |
 | INA226 IN− | LM2596 IN+ | 0,75 mm² rot |
 | INA226 VBUS | INA226 IN− | Brücke, falls getrennt |
-| LM2596 OUT+ (5,4 V) | D4 SS34 Anode | 0,5 mm² rot |
-| D4 SS34 Kathode | ESP 5V (+ C5 470 µF) | 0,5 mm² rot |
+| LM2596 OUT+ (5,1 V) | ESP 5V (C5 optional) | 0,5 mm² rot |
 | ESP 3V3 | GPS V, SD VCC, INA226 VCC | 0,25 mm² |
 | Verschraubung USB-Plus F2 | PD-Modul IN+ (optional) | 0,75 mm² violett |
 | alle GND | Masse-Stern an der Verschraubung | 0,5 mm² schwarz |

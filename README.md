@@ -18,7 +18,7 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 
 ![Bauteile](docs/img/bauteile.jpg)
 
-Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596HVS, CH224K (nur Testnetzteil), 1.5KE180CA (ungeeignet, wird durch 1.5KE24A ersetzt).
+Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596HVS, CH224K (nur Testnetzteil), 1.5KE180CA (wird nicht verwendet).
 
 ## Übersicht
 
@@ -28,9 +28,9 @@ flowchart LR
     REL --> FB["Sicherungskasten 6x"]
     FB -->|"F2"| USBC["USB-C-PD-Modul<br/>(in der Blackbox)"]
     FB -->|"F3–F6"| FREE["frei / Zubehör"]
-    FB -->|"F1"| PROT["Eingangsschutz<br/>S1, TVS, SS54"]
-    PROT --> INA["INA226"] --> BUCK["LM2596HVS<br/>5,4 V"]
-    BUCK -->|"SS34"| ESP["ESP32-S3 Super Mini"]
+    FB -->|"F1"| PROT["S1 + Verpolschutz D1"]
+    PROT --> INA["INA226"] --> BUCK["LM2596HVS<br/>5,1 V"]
+    BUCK --> ESP["ESP32-S3 Super Mini"]
     ESP <-->|"UART"| GPS["GPS G10A-F30"]
     ESP <-->|"SPI"| SD["microSD"]
     ESP -.->|"BLE"| PHONE["Handy"]
@@ -54,14 +54,14 @@ flowchart LR
 
 - [ ] Breadboard: ESP + GPS + SD, CSV-Logging
 - [ ] BLE Live-Daten
-- [ ] Stromversorgung: Eingangsschutz, Spannungsmessung, 5V mit SS34 (am Labornetzteil)
+- [ ] Stromversorgung: Verpolschutz, Spannungsmessung, 5 V (am Labornetzteil)
 - [ ] Upload: WLAN, MQTT, InfluxDB, HA-Dashboard
 - [ ] Einbau: Gehäuse, Kabelbaum, Sicherungskasten, Ladeports
 - [ ] Erweiterungen: Display, IMU (Schräglage), Temperatur, Drehzahl
 
 ## Sicherheit
 
-- Den LM2596 **vor** dem Anschluss des ESP auf 5,4 V einstellen. Ab Werk liegt am Ausgang oft fast die Eingangsspannung an.
+- Den LM2596 **vor** dem Anschluss des ESP auf 5,1 V einstellen. Ab Werk liegt am Ausgang oft fast die Eingangsspannung an.
 - Jede Leitung ab Batterie-Plus wird nah an der Batterie abgesichert.
-- Die SS34 zwischen LM2596 und 5V-Pin nicht weglassen. Ohne sie arbeiten Bordnetz und USB-C gegeneinander, sobald beide angeschlossen sind.
+- Den USB-C des ESP nur bei ausgeschalteter Zündung anstecken. Der Super Mini hat am 5V-Pin keine Diode.
 - Arbeiten am Bordnetz nur mit abgeklemmtem Minuspol.

@@ -16,12 +16,10 @@ flowchart TB
 
     subgraph POWER["Versorgung Blackbox"]
         S1["S1 KCD11"]
-        TVS["TVS 1.5KE24A"]
         D1["Verpolschutz SS54"]
         INA["INA226<br/>Spannung + Strom"]
-        BUCK["LM2596HVS → 5,4 V"]
-        D4["SS34"]
-        C5["470 µF / 10 V"]
+        BUCK["LM2596HVS → 5,1 V"]
+        C5["470 µF / 10 V (optional)"]
     end
 
     subgraph LOGIC["Logik"]
@@ -34,8 +32,8 @@ flowchart TB
     PD["USB-C-PD-Modul (optional)"]
 
     BAT --> REL --> FB
-    FB -->|"F1 5 A"| S1 --> TVS --> D1 -->|"+12V_PROT"| INA -->|"VBAT_MEAS"| BUCK --> D4 -->|"+5V"| ESP
-    D4 --- C5
+    FB -->|"F1 5 A"| S1 --> D1 -->|"+12V_PROT"| INA -->|"VBAT_MEAS"| BUCK -->|"+5V"| ESP
+    BUCK --- C5
     FB -->|"F2 5 A"| PD
     INA <-->|"I2C GPIO8/9, ALERT GPIO1"| ESP
     ESP -->|"+3V3"| GPS
@@ -46,31 +44,23 @@ flowchart TB
     ESP <-->|"I2C GPIO8/9"| DISP
 ```
 
-## 2. Eingangsschutz
+## 2. Verpolschutz
 
-Sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm) in der Blackbox.
+D1 sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm), die auch als Masse-Stern dient.
 
 ```
  Sicherungskasten F1 (5 A, nur bei Zündung an)
      │
    [S1]     Wippschalter KCD11 (Hauptschalter, Rückwand Blackbox)
      │
-     ●──────────────┐
-     │              │
-     │           ┌──┴──┐
-     │           │ TVS │ 1.5KE24A, Kathode (Ring) an +12V_S1
-     │           └──┬──┘
-     │              │
-     │             GND
-     │
-    ─▼─  D1 SS54 (Anode oben, Kathode unten)
+    ─▼─  D1 (Anode oben, Kathode/Ring unten)
     ─┬─
      │
      ●────────────────────────────────── +12V_PROT  ──► INA226 IN+
 ```
 
-- **TVS 1.5KE24A** klemmt Spannungsspitzen bei etwa 33 V. Der LM2596HVS hält bis 60 V aus.
-- **D1 SS54** schützt bei Verpolung. Die TVS leitet dann zusätzlich, und F1 löst aus.
+- **D1** sperrt bei Verpolung. Jede Gleichrichterdiode ab 1 A passt: SS54, 1N5819, 1N5822 oder 1N4007.
+- Eine TVS-Diode gegen Spannungsspitzen ist nicht vorgesehen. Die Lichtmaschine des Umrüstsatzes hat einen modernen Regler, und die Batterie puffert. Der LM2596HVS verträgt bis 60 V, der INA226 bis 36 V. Wird nachgerüstet: 1.5KE24A zwischen `+12V_S1` und GND, Ring an `+12V_S1`.
 
 ## 3. Spannungs- und Strommessung (INA226)
 
@@ -93,22 +83,22 @@ Sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm) in der Blackbox.
 ## 4. 5V-Versorgung des ESP
 
 ```
- LM2596 OUT+ (5,4 V) ──►|── D4 SS34 ──●── ESP 5V-Pin
-                                       │
-                                    [C5 470 µF]
-                                       │
- LM2596 OUT− ──────────────────────────●── ESP GND
+ LM2596 OUT+ (5,1 V) ──────────●── ESP 5V-Pin
+                               │
+                            [C5 470 µF]  optional
+                               │
+ LM2596 OUT− ──────────────────●── ESP GND
 ```
 
-- **LM2596 auf 5,4 V einstellen.** Nach der SS34 (ca. 0,3 V Spannungsfall) kommen etwa 5,1 V am ESP an.
-- D4 verhindert, dass Bordnetz und USB-C gegeneinander arbeiten. So darf der ESP-USB-C hinter der Service-Klappe jederzeit angesteckt werden, auch bei eingeschalteter Zündung.
-- Am Schreibtisch läuft die Blackbox nur über den USB-C des ESP: ESP, GPS, SD und INA226 haben Strom. Der INA226 misst dann 0 V, die Firmware erkennt daran den USB-Betrieb.
+- **LM2596 auf 5,1 V einstellen**, bevor der ESP angeschlossen wird.
+- C5 nur einbauen, wenn der ESP beim Senden über WLAN neu startet. Der LM2596 hat schon 220 µF am Ausgang.
+- Konfiguration über BLE, Firmware-Updates per WLAN (OTA). **Den USB-C des ESP nur bei ausgeschalteter Zündung anstecken.** Sonst arbeiten LM2596 und USB gegeneinander, weil der Super Mini am 5V-Pin keine Diode hat.
 
 ## 5. ESP32-S3 Super Mini: Anschlüsse
 
 | ESP-Pin | Netz | Gegenstelle | Hinweis |
 |---|---|---|---|
-| 5V | `+5V` | D4 Kathode, C5 | |
+| 5V | `+5V` | LM2596 OUT+, C5 | |
 | GND | `GND` | LM2596 OUT−, alle Module | |
 | 3V3 | `+3V3` | GPS VCC, SD VCC, INA226 VCC | Bordregler des Super Mini |
 | GPIO1 | `INA_ALERT` | INA226 ALER | Interrupt, interner Pullup |
@@ -164,16 +154,15 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 | `+12V_SW` | Relais 87, Sicherungskasten + Bolzen |
 | `IGN` | Zündschloss Ausgang, Relais 86 |
 | `+12V_F1` | Sicherungskasten F1, S1 |
-| `+12V_S1` | S1, TVS Kathode, D1 Anode |
+| `+12V_S1` | S1, D1 Anode |
 | `+12V_PROT` | D1 Kathode, INA226 IN+ |
 | `VBAT_MEAS` | INA226 IN−/VBUS, LM2596 IN+ |
-| `+5V_BUCK` | LM2596 OUT+, D4 Anode |
-| `+5V` | D4 Kathode, C5, ESP 5V |
+| `+5V` | LM2596 OUT+, C5, ESP 5V |
 | `+3V3` | ESP 3V3, GPS VCC, SD VCC, INA226 VCC |
 | `INA_ALERT` | INA226 ALER, ESP GPIO1 |
 | `I2C_SDA` / `I2C_SCL` | INA226, ESP GPIO8 / GPIO9 |
 | `+12V_F2` | Sicherungskasten F2, USB-C-PD-Modul IN+ |
-| `GND` | Batterie −, Masseschiene, Relais 85, TVS Anode, INA226 GND, LM2596 IN−/OUT−, C5, alle Module |
+| `GND` | Batterie −, Masseschiene, Relais 85, INA226 GND, LM2596 IN−/OUT−, C5, alle Module |
 
 ## 8. Später
 
