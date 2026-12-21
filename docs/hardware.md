@@ -1,5 +1,23 @@
 # Hardware
 
+## Fahrzeug: Condor A350
+
+- Einzylinder, Bordnetz auf 12 V umgerüstet, elektronische Zündung nachgerüstet.
+- **Lichtmaschine:** Die Leistung ist begrenzt und im Leerlauf gering. Den USB-C-Port deshalb auf etwa 18–20 W begrenzen, bis die Leistung des Umrüstsatzes bekannt ist. Die Summe aller Verbraucher muss unter der Dauerleistung der Lichtmaschine liegen.
+- **Batterie:** vermutlich klein. Ruhestrom des Boardcomputers im ausgeschalteten Zustand unter 50 µA halten.
+- **Vibration:** Ein Einzylinder rüttelt stark. Gehäuse elastisch lagern, Steckverbindungen sichern, SD-Karte mit Kapton-Band gegen Herausrutschen sichern, Module verlöten statt stecken.
+- **Störungen durch die Zündung:** Elektronische Zündungen erzeugen starke Störspitzen.
+  - Zündkerzenstecker und Zündkerze mit Entstörwiderstand (5 kΩ bzw. „R“-Kerze) verwenden.
+  - Boardcomputer und GPS-Leitung weit weg von Zündspule und Zündkabel verlegen.
+  - Versorgung als verdrillte Leitung führen, Ferrit auf die Versorgungsleitung am Gehäuse.
+- **Zündungssignal `IGN_ON`:** vom geschalteten Ausgang des Zündschlosses abgreifen, nicht von Zündspule oder Zündmodul.
+
+### Offen
+
+- Welcher Zündungs- und Lichtmaschinen-Umrüstsatz ist verbaut? Davon hängen Ladeleistung, Reglerspannung und das Drehzahlsignal ab.
+- Batterietyp und Kapazität (Blei, AGM oder LiFePO4).
+- Einbauort des Gehäuses.
+
 ## Stückliste
 
 | Ref | Bauteil | Wert / Typ | Status | Hinweis |

@@ -97,6 +97,8 @@ Die Zündung schaltet den Boardcomputer ein. Danach hält der ESP den Strom selb
                               (Zündungsplus)        (ESP GPIO7)
 ```
 
+`IGN_ON` kommt vom geschalteten Ausgang des Zündschlosses, nicht von Zündspule oder Zündmodul.
+
 Funktion:
 - Zündung an: Strom über D2 und R3 in die Basis von Q1. Q1 zieht das Gate von Q2 über R2 nach unten, und Q2 leitet.
 - Der ESP startet und setzt GPIO7 auf HIGH. Jetzt hält der ESP Q1 über D3 und R4 selbst an.

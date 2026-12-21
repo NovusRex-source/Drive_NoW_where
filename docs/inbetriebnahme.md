@@ -45,10 +45,12 @@
 7. Masse direkt an der Batterie oder einem sauberen Massepunkt.
 8. Stecker zusätzlich sichern, Platine mit Schutzlack überziehen, XT60 mit Schutzkappe und Kontaktfett.
 9. Minuspol wieder anklemmen, Ruhestrom an der Batterie messen.
+10. Störtest bei laufendem Motor: Der ESP darf nicht neu starten, das GPS muss den Fix halten, die Spannungsmessung muss ruhig bleiben. Sonst Entstörstecker, Ferrit und Leitungsführung prüfen.
+11. Ladebilanz prüfen: Spannung bei Fahrt mit Licht und USB-Last messen. Sie muss über 13,2 V bleiben.
 
 ## 6. Erweiterungen
 
 - Display 1,3" OLED an I2C (GPIO8/9)
 - IMU für Schräglage (z. B. ICM-42688 oder MPU6050) an I2C
 - Temperatur und Luftfeuchte (BME280) an I2C
-- Drehzahl über den Zündimpuls (Optokoppler an einen freien GPIO)
+- Drehzahl über das Geber-Signal der elektronischen Zündung (Optokoppler an einen freien GPIO). Nicht an der Primärseite der Zündspule abgreifen: Dort treten Spitzen von mehreren hundert Volt auf.

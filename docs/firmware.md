@@ -84,7 +84,7 @@ Die Uhrzeit kommt aus NAV-PVT (UTC). Ohne GPS-Fix wird sie über NTP gesetzt, so
 | Zustand | Schwelle | Aktion |
 |---|---|---|
 | Motor aus | < 12,2 V | Warnung, Boardcomputer schaltet ab |
-| Motor an | < 13,2 V | Warnung: Ladung zu gering |
+| Motor an, > 30 km/h seit 60 s | < 13,2 V | Warnung: Ladung zu gering (im Leerlauf lädt die Lichtmaschine kaum, daher nur bei Fahrt) |
 | Motor an | > 14,8 V | Warnung: Regler defekt |
 | Anlassen | Minimum speichern | `vbat_crank_min` als Zustand der Batterie |
 

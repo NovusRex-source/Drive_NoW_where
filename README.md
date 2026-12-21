@@ -1,6 +1,6 @@
 # Drive NoW where – Motorrad-Boardcomputer
 
-Boardcomputer für das Motorrad auf Basis eines **ESP32-S3 Super Mini**. Er zeichnet Fahrten per GPS auf, speichert sie auf einer SD-Karte, sendet Live-Daten über BLE an das Handy und lädt die Fahrten automatisch zu **Home Assistant** hoch, sobald WLAN verfügbar ist. Dazu überwacht er die Batteriespannung und stellt Lademöglichkeiten bereit (USB-C für das Handy, XT60 für die Bordbatterie).
+Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer Zündung) auf Basis eines **ESP32-S3 Super Mini**. Er zeichnet Fahrten per GPS auf, speichert sie auf einer SD-Karte, sendet Live-Daten über BLE an das Handy und lädt die Fahrten automatisch zu **Home Assistant** hoch, sobald WLAN verfügbar ist. Dazu überwacht er die Batteriespannung und stellt Lademöglichkeiten bereit (USB-C für das Handy, XT60 für die Bordbatterie).
 
 ## Funktionen
 
