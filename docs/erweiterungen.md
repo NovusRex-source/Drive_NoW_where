@@ -1,19 +1,40 @@
 # Erweiterungen
 
-Die Grundversion (GPS-Logging, SD, BLE, Upload, Batterieüberwachung) läuft ohne diese Erweiterungen. Jede Erweiterung lässt sich einzeln nachrüsten.
+Mögliche Erweiterungen. Die Grundversion (GPS-Logging, SD, BLE, Upload, Batterieüberwachung) läuft ohne sie. Jede lässt sich einzeln nachrüsten, ohne die anderen zu blockieren: Pins, Bus-Adressen und Strombedarf sind unten so verteilt, dass alle gleichzeitig möglich sind.
 
-Freie Pins am ESP32-S3 Super Mini: **GPIO2, GPIO4, GPIO7**. Der I2C-Bus (GPIO8/9) ist für weitere Sensoren offen.
+## Pinplan
+
+| Pin | Grundversion | Erweiterung |
+|---|---|---|
+| GPIO1 | INA226 ALERT | – |
+| GPIO2 | frei | E2 IMU INT1 |
+| GPIO4 | frei | E3 Drehzahl (Optokoppler) |
+| GPIO5/6 | GPS UART1 | – |
+| GPIO7 | frei | E4 DS18B20 (1-Wire) |
+| GPIO8/9 | I2C (INA226) | E2 IMU, E6 Display am selben Bus |
+| GPIO10–13 | SD (SPI) | – |
+| GPIO43/44 | frei (Konsole läuft über USB-CDC) | E8 Modem UART |
+
+Damit sind alle herausgeführten freien Pins belegt. Für weitere Sensoren bleibt der I2C-Bus.
+
+**I2C-Adressen:** INA226 0x40, IMU 0x6A (LSM6DSx) oder 0x68 (BMI270), Display 0x3C. Keine Überschneidung.
+
+**Strom aus `+5V` (LM2596, max. ca. 2 A dauerhaft):** Grundversion ca. 0,2 A, IMU, Display und DS18B20 zusammen unter 0,05 A, Modem SIM7080G Spitzen ca. 0,5 A. Passt. Ein Cat-1-Modem (bis 2 A Spitze) braucht einen eigenen Wandler.
+
+**Platz:** IMU und DS18B20-Anschluss passen noch in die Blackbox. Modem und SW3518S-Lademodul brauchen eine angepasste Tasche, das Modem eventuell ein höheres Gehäuse. Display und Temperaturfühler sitzen aussen und kommen über die Reserveadern bzw. eine zweite Kabelverschraubung.
+
+## Übersicht
 
 | Nr. | Erweiterung | Hardware | Pins | Status |
 |---|---|---|---|---|
-| E1 | USB-C-Schnellladen | SW3518S-Modul | – | geplant, Modul wird bestellt |
-| E2 | Sturzerkennung und Schräglage | IMU (Beschleunigung + Gyro) | I2C, GPIO2 (INT) | Vorschlag |
-| E3 | Drehzahl | Optokoppler am Geber der Zündung | GPIO4 | Idee |
-| E4 | Temperatur | DS18B20 (Luft, Motor) | GPIO7 (1-Wire) | Idee |
-| E5 | Reifendruck | BLE-Reifendrucksensoren (Ventilkappen) | – (BLE) | Idee |
-| E6 | Display | 1,3" OLED SH1106 | I2C | Idee |
-| E7 | Wartung und Reichweite | nur Software | – | Idee |
-| E8 | Mobilfunk (LTE-M) | SIM7080G-Modul + IoT-SIM | UART: GPIO43/44, PWRKEY: GPIO4 | Vorschlag |
+| E1 | USB-C-Schnellladen | SW3518S-Modul | – | möglich, Modul wird bestellt |
+| E2 | Sturzerkennung und Schräglage | IMU (Beschleunigung + Gyro) | I2C, GPIO2 (INT) | möglich |
+| E3 | Drehzahl | Optokoppler am Geber der Zündung | GPIO4 | möglich |
+| E4 | Temperatur | DS18B20 (Luft, Motor) | GPIO7 (1-Wire) | möglich |
+| E5 | Reifendruck | BLE-Reifendrucksensoren (Ventilkappen) | – (BLE) | möglich |
+| E6 | Display | 1,3" OLED SH1106 | I2C | möglich |
+| E7 | Wartung und Reichweite | nur Software | – | möglich |
+| E8 | Mobilfunk (LTE-M) | SIM7080G-Modul + IoT-SIM | UART: GPIO43/44 | möglich |
 
 ## E1: USB-C-Schnellladen (SW3518S)
 
@@ -51,7 +72,7 @@ Damit überträgt die Blackbox unterwegs selbst, ohne WLAN und ohne Handy: Live-
 - **Modul:** SIM7080G (LTE-M/NB-IoT) als fertige Platine mit 5V-Eingang, z. B. von Waveshare. Alternative mit breiterer Netzabdeckung: A7670E (LTE Cat-1), braucht aber mehr Strom.
 - **SIM:** IoT-SIM mit Datenvolumen, die LTE-M im Schweizer Netz unterstützt. Bedarf: Position alle 30 s während der Fahrt sind ca. 100 Byte, also wenige MB im Monat.
 - **Versorgung:** aus `+5V` des LM2596. Sendespitzen ca. 0,5 A (SIM7080G) bzw. bis 2 A (Cat-1). Für Cat-1 einen eigenen Wandler vorsehen, sonst bricht die Spannung am ESP ein.
-- **Pins:** UART an GPIO43/44 (frei, weil der ESP über USB-CDC loggt), PWRKEY an GPIO4. E3 (Drehzahl) weicht dann auf GPIO2 oder GPIO7 aus.
+- **Pins:** UART an GPIO43/44 (frei, weil der ESP über USB-CDC loggt). Kein PWRKEY-Pin: Das Modul startet über die Auto-Power-On-Brücke der Platine selbst, Neustart per AT-Befehl.
 - **Antenne:** LTE-Antenne mit U.FL. Im Kunststoffgehäuse geht es, aussen montiert ist der Empfang besser. Abstand zur GPS-Antenne halten.
 - **Ziel in Home Assistant:** HA ist von aussen meist nur über Nabu Casa oder einen Reverse Proxy erreichbar. Einfachster Weg: HTTPS-Webhook über die Nabu-Casa-URL. MQTT direkt braucht einen von aussen erreichbaren Broker (TLS, eigener Benutzer).
 - **Firmware:** WLAN bleibt bevorzugt für den Upload der ganzen Fahrt. LTE überträgt nur Live-Daten und Ereignisse, damit das Datenvolumen klein bleibt.
