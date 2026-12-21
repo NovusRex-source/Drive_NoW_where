@@ -13,6 +13,7 @@ Freie Pins am ESP32-S3 Super Mini: **GPIO2, GPIO4, GPIO7**. Der I2C-Bus (GPIO8/9
 | E5 | Reifendruck | BLE-Reifendrucksensoren (Ventilkappen) | – (BLE) | Idee |
 | E6 | Display | 1,3" OLED SH1106 | I2C | Idee |
 | E7 | Wartung und Reichweite | nur Software | – | Idee |
+| E8 | Mobilfunk (LTE-M) | SIM7080G-Modul + IoT-SIM | UART: GPIO43/44, PWRKEY: GPIO4 | Vorschlag |
 
 ## E1: USB-C-Schnellladen (SW3518S)
 
@@ -41,6 +42,20 @@ Freie Pins am ESP32-S3 Super Mini: **GPIO2, GPIO4, GPIO7**. Der I2C-Bus (GPIO8/9
 
   Ein Schlagloch allein (kurzer Stoss) oder der Seitenständer (ca. 10–15°) lösen so nicht aus. Umfallen im Stand wird über Punkt 2 und 3 ohne Stoss als „umgefallen“ gemeldet.
 - **Meldung:** Status-Bit und eigenes BLE-Ereignis ans Handy, Eintrag in der Fahrt, MQTT-Ereignis beim nächsten WLAN. **Grenze:** Ohne Mobilfunk kann die Blackbox unterwegs selbst niemanden alarmieren. Dafür braucht es eine Handy-App, die das BLE-Ereignis weitergibt, oder später ein LTE-M-Modul (z. B. SIM7080G).
+
+## E8: Mobilfunk (LTE-M)
+
+Damit überträgt die Blackbox unterwegs selbst, ohne WLAN und ohne Handy: Live-Position, Fahrtende, Sturzmeldung (E2).
+
+- **Netz:** In der Schweiz sind 2G und 3G abgeschaltet. SIM800L und ähnliche 2G-Module funktionieren nicht mehr. Nötig ist LTE-M (Cat-M1) oder LTE Cat-1. LTE-M gibt es bei Swisscom und Sunrise.
+- **Modul:** SIM7080G (LTE-M/NB-IoT) als fertige Platine mit 5V-Eingang, z. B. von Waveshare. Alternative mit breiterer Netzabdeckung: A7670E (LTE Cat-1), braucht aber mehr Strom.
+- **SIM:** IoT-SIM mit Datenvolumen, die LTE-M im Schweizer Netz unterstützt. Bedarf: Position alle 30 s während der Fahrt sind ca. 100 Byte, also wenige MB im Monat.
+- **Versorgung:** aus `+5V` des LM2596. Sendespitzen ca. 0,5 A (SIM7080G) bzw. bis 2 A (Cat-1). Für Cat-1 einen eigenen Wandler vorsehen, sonst bricht die Spannung am ESP ein.
+- **Pins:** UART an GPIO43/44 (frei, weil der ESP über USB-CDC loggt), PWRKEY an GPIO4. E3 (Drehzahl) weicht dann auf GPIO2 oder GPIO7 aus.
+- **Antenne:** LTE-Antenne mit U.FL. Im Kunststoffgehäuse geht es, aussen montiert ist der Empfang besser. Abstand zur GPS-Antenne halten.
+- **Ziel in Home Assistant:** HA ist von aussen meist nur über Nabu Casa oder einen Reverse Proxy erreichbar. Einfachster Weg: HTTPS-Webhook über die Nabu-Casa-URL. MQTT direkt braucht einen von aussen erreichbaren Broker (TLS, eigener Benutzer).
+- **Firmware:** WLAN bleibt bevorzugt für den Upload der ganzen Fahrt. LTE überträgt nur Live-Daten und Ereignisse, damit das Datenvolumen klein bleibt.
+- **Grenze:** Läuft nur, solange der Zündschlüssel steckt. Eine Diebstahlortung im Stand bräuchte Dauerplus mit Deep Sleep.
 
 ## E3–E7: Ideen
 
