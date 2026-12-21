@@ -4,18 +4,19 @@
 
 - Einzylinder, Bordnetz auf 12 V umgerüstet, elektronische Zündung nachgerüstet.
 - **Lichtmaschine:** Die Leistung ist begrenzt und im Leerlauf gering. Den USB-C-Port deshalb auf etwa 18–20 W begrenzen, bis die Leistung des Umrüstsatzes bekannt ist. Die Summe aller Verbraucher muss unter der Dauerleistung der Lichtmaschine liegen.
-- **Batterie:** vermutlich klein. Der Boardcomputer hängt deshalb nur an der Zündung und zieht ausgeschaltet keinen Strom.
+- **Batterie:** 8 Ah. Der Boardcomputer hängt deshalb am Zündschloss („Schlüssel steckt“) und zieht mit abgezogenem Schlüssel keinen Strom. Im Winter hängt das Motorrad am Ladegerät.
+- **Bordnetz:** Der Sicherungskasten ist der Verteiler des ganzen Motorrads (Zündung, Licht, Hupe). Das Zündschloss sitzt im Scheinwerfer: Schlüssel steckt = Hupe und Bremslicht, links + Standlicht, rechts + Scheinwerfer.
 - **Vibration:** Ein Einzylinder rüttelt stark. Gehäuse elastisch lagern, Steckverbindungen sichern, SD-Karte mit Kapton-Band gegen Herausrutschen sichern, Module verlöten statt stecken.
 - **Störungen durch die Zündung:** Elektronische Zündungen erzeugen starke Störspitzen.
   - Zündkerzenstecker und Zündkerze mit Entstörwiderstand (5 kΩ bzw. „R“-Kerze) verwenden.
   - Boardcomputer und GPS-Leitung weit weg von Zündspule und Zündkabel verlegen.
   - Versorgung als verdrillte Leitung führen, Ferrit auf die Versorgungsleitung am Gehäuse.
-- **Relais-Steuerung:** vom geschalteten Ausgang des Zündschlosses abgreifen, nicht von Zündspule oder Zündmodul.
+- **Abgriff für die Blackbox:** am Ausgang „Schlüssel steckt“ des Zündschlosses, nicht an Zündspule oder Zündmodul.
 
 ### Offen
 
 - Welcher Zündungs- und Lichtmaschinen-Umrüstsatz ist verbaut? Davon hängen Ladeleistung, Reglerspannung und das Drehzahlsignal ab.
-- Batterietyp und Kapazität (Blei, AGM oder LiFePO4).
+- Batterietyp (Blei, AGM oder LiFePO4), Kapazität 8 Ah.
 - Einbauort des Gehäuses.
 
 ## Stückliste
@@ -37,17 +38,16 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 | — | Lochrasterplatine | ca. 30 × 20 mm | vorhanden | D1 und Masse-Stern |
 | S1 | Wippschalter | KCD11-101 (Snap-in 10 × 15 mm) | vorhanden | Hauptschalter Blackbox |
 | — | Spritzschutzkappe | für KCD1 | je nach Einbauort | nur bei Spritzwasser |
-| — | USB-C-PD-Modul | 12 V → USB-C PD (z. B. SW3518S, IP6538), ca. 20 W | optional | nur zum Handyladen, an F2 |
+| — | USB-C-PD-Modul | 12 V → USB-C PD (z. B. SW3518S, IP6538), ca. 20 W | optional | nur zum Handyladen, nach S1 und D5 |
+| D5 | Doppel-Schottky | TSF20H150C (2 × 10 A, 150 V) | vorhanden | Verpolschutz PD-Modul, nur wenn das PD-Modul eingebaut wird |
 | — | Display | 1,3" OLED SH1106, I2C | optional | |
 
 ### Bordnetz
 
 | Ref | Bauteil | Wert / Typ | Status | Hinweis |
 |---|---|---|---|---|
-| — | Sicherungskasten | 6-fach, 120 × 50 mm, Plus-Bolzen + Masseschiene | vorhanden | hinter Zündungsrelais |
-| F1, F2 | Flachsicherung | 5 A | vorhanden | Blackbox, USB-C-PD |
-| — | Relais | 12 V / 30 A, Kfz, 4-polig, mit Steckersockel | **zu kaufen** | schaltet den Sicherungskasten |
-| — | Hauptsicherung | Inline-Halter mit 20 A | vorhanden | nah an der Batterie |
+| — | Sicherungskasten | 6-fach, 120 × 50 mm, Plus-Bolzen + Masseschiene | vorhanden | Verteiler des Motorrads (Bestand), nur Masse der Blackbox |
+| F_BB | Inline-Sicherung | vorhandener Inline-Halter (ex 20 A) mit Flachsicherung 5 A | vorhanden | Abgriff am Zündschloss für die Blackbox |
 | F_XT | Inline-Sicherung | Inline-Halter mit 10 A | vorhanden | XT60-Ladeport |
 | — | XT60E-F / XT60H-M | Amass, vorkonfektioniert 12 AWG | vorhanden | |
 | — | Schutzkappe XT60 | | vorhanden | |
@@ -75,13 +75,13 @@ Werkzeug und Testhilfe: CH224K-Trigger (USB-C PD auf 9/12/20 V) als Labornetztei
 - BLE 5 und WLAN 2,4 GHz.
 - ADC nur auf ADC1 (GPIO1–10) verwenden. ADC2 ist blockiert, solange WLAN aktiv ist.
 - Strapping-Pins 0, 3, 45 und 46 frei lassen.
-- Am 5V-Pin ist meist keine Schutzdiode. USB-C nur bei ausgeschalteter Zündung anstecken. Im Betrieb wird über BLE konfiguriert und per WLAN (OTA) aktualisiert.
+- Am 5V-Pin ist meist keine Schutzdiode. USB-C nur bei abgezogenem Zündschlüssel anstecken. Im Betrieb wird über BLE konfiguriert und per WLAN (OTA) aktualisiert.
 
 ### LM2596HVS (V249)
 - Eingang bis 60 V. Lastspitzen im 12V-Bordnetz hält er damit aus.
 - **Vor dem ersten Anschluss** mit dem Poti auf 5,1 V einstellen und mit dem Multimeter prüfen.
 - Ohne Kühlkörper dauerhaft etwa 2 A. Der Boardcomputer braucht unter 0,6 A.
-- Versorgt nur den Boardcomputer. Das Handy lädt über das separate USB-C-PD-Modul an F2.
+- Versorgt nur den Boardcomputer. Das Handy lädt über das separate USB-C-PD-Modul (nach S1 und D5).
 
 ### GPS Quescan G10A-F30
 - Chip u-blox UBX-M10050, Firmware SPG 5.10, TCXO, eigener Flash.

@@ -36,11 +36,11 @@
 
 **Vor allen Arbeiten den Minuspol der Batterie abklemmen.**
 
-1. Hauptsicherung 20 A und Relais für den Sicherungskasten setzen. Relais-Spule an den Ausgang des Zündschlosses.
-2. Blackbox an F1 (5 A) des Sicherungskastens.
+1. Am Zündschloss die Leitung „Schlüssel steckt“ suchen: Mit gestecktem Schlüssel 12 V, abgezogen 0 V, und Hupe und Bremslicht hängen daran.
+2. Dort abgreifen, direkt am Abgriff Inline-Sicherung 5 A, dann Ader 1 zur Blackbox. Ader 2 (Masse) an die Masseschiene des Sicherungskastens.
 3. XT60E-F-Ladeport mit Inline-Sicherung 10 A direkt an der Batterie, 1,5 mm².
 4. Montageplatte mit Blackbox, Sicherungskasten und XT60-Halter montieren. Verkabelung nach [verkabelung.md](verkabelung.md).
-   USB-Plus für das PD-Modul kommt von F2.
+   Das PD-Modul hängt in der Blackbox nach S1 über D5 (TSF20H150C).
 5. Gehäuse fern von Motor und Auspuff montieren. Platine mit Schaumstoff gegen Vibration lagern.
 6. GPS-Antenne mit freier Sicht nach oben, kein Metall darüber.
 7. Masse direkt an der Batterie oder einem sauberen Massepunkt.

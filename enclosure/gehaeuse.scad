@@ -41,7 +41,7 @@ tab_t     = 4;
 tab_hole  = 6.5;
 
 // ---------- Rückwand ----------
-// Kabelverschraubung M12x1,5: 4-adriges Kabel (Plus F1, USB-Plus F2, Masse, Reserve)
+// Kabelverschraubung M12x1,5: 4-adriges Kabel (Plus Zündschloss, Masse, 2x Reserve)
 gland_d   = 12.2;
 gland_x   = 65;
 gland_z   = 14;

@@ -1,6 +1,6 @@
 # Schaltplan
 
-Der Boardcomputer läuft nur bei eingeschalteter Zündung. Er bekommt seinen Strom vom Sicherungskasten, der hinter dem Zündungsrelais hängt. Zündung aus heisst: alles aus, kein Ruhestrom.
+Der Boardcomputer läuft, solange der Zündschlüssel steckt. Er bekommt seinen Strom vom Ausgang „Schlüssel steckt“ des Zündschlosses, an dem auch Hupe und Bremslicht hängen. Schlüssel abgezogen heisst: Blackbox aus, kein Ruhestrom. Der Schlüssel ist der Unterbrecher, ein Relais gibt es nicht.
 
 Die Netznamen (z. B. `+12V_PROT`) verbinden die Teilschaltungen. Eine vollständige Netzliste steht am Ende.
 
@@ -10,13 +10,14 @@ Die Netznamen (z. B. `+12V_PROT`) verbinden die Teilschaltungen. Eine vollständ
 flowchart TB
     subgraph BORDNETZ["Bordnetz"]
         BAT["Batterie +12 V"]
-        REL["Zündungsrelais"]
-        FB["Sicherungskasten"]
+        FB["Sicherungskasten (Bestand)<br/>Zündung, Licht, Hupe"]
+        KEY["Zündschloss<br/>Schlüssel steckt"]
     end
 
     subgraph POWER["Versorgung Blackbox"]
         S1["S1 KCD11"]
-        D1["Verpolschutz SS54"]
+        F5["Inline 5 A"]
+        D1["Verpolschutz 1N4007"]
         INA["INA226<br/>Spannung + Strom"]
         BUCK["LM2596HVS → 5,1 V"]
         C5["470 µF / 10 V (optional)"]
@@ -31,10 +32,10 @@ flowchart TB
 
     PD["USB-C-PD-Modul (optional)"]
 
-    BAT --> REL --> FB
-    FB -->|"F1 5 A"| S1 --> D1 -->|"+12V_PROT"| INA -->|"VBAT_MEAS"| BUCK -->|"+5V"| ESP
+    BAT --- FB --- KEY
+    KEY --> F5 --> S1 --> D1 -->|"+12V_PROT"| INA -->|"VBAT_MEAS"| BUCK -->|"+5V"| ESP
     BUCK --- C5
-    FB -->|"F2 5 A"| PD
+    S1 -->|"D5 TSF20H150C"| PD
     INA <-->|"I2C GPIO8/9, ALERT GPIO1"| ESP
     ESP -->|"+3V3"| GPS
     ESP -->|"+3V3"| SD
@@ -49,7 +50,7 @@ flowchart TB
 D1 sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm), die auch als Masse-Stern dient.
 
 ```
- Sicherungskasten F1 (5 A, nur bei Zündung an)
+ Zündschloss „Schlüssel steckt“ ── Inline 5 A
      │
    [S1]     Wippschalter KCD11 (Hauptschalter, Rückwand Blackbox)
      │
@@ -92,7 +93,7 @@ D1 sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm), die auch als Mas
 
 - **LM2596 auf 5,1 V einstellen**, bevor der ESP angeschlossen wird.
 - C5 nur einbauen, wenn der ESP beim Senden über WLAN neu startet. Der LM2596 hat schon 220 µF am Ausgang.
-- Konfiguration über BLE, Firmware-Updates per WLAN (OTA). **Den USB-C des ESP nur bei ausgeschalteter Zündung anstecken.** Sonst arbeiten LM2596 und USB gegeneinander, weil der Super Mini am 5V-Pin keine Diode hat.
+- Konfiguration über BLE, Firmware-Updates per WLAN (OTA). **Den USB-C des ESP nur bei abgezogenem Zündschlüssel anstecken.** Sonst arbeiten LM2596 und USB gegeneinander, weil der Super Mini am 5V-Pin keine Diode hat.
 
 ## 5. ESP32-S3 Super Mini: Anschlüsse
 
@@ -131,18 +132,24 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 ## 6. Bordnetz, USB-C und XT60
 
 ```
- Batterie +12V ──[Hauptsicherung 20A]──► Relais 30/87 ──► Sicherungskasten + Bolzen
-                                          │                    │
- Zündschloss (Ausgang) ─────────────────► Relais 86            ├─ F1 5A ──► Blackbox (Boardcomputer)
- GND ───────────────────────────────────► Relais 85            ├─ F2 5A ──► Blackbox (USB-C-PD-Modul, optional)
-                                                               └─ F3–F6 frei
+ Batterie +12V ── Bordnetz (Bestand: Hauptsicherung, Sicherungskasten) ── Zündschloss
+                                                                              │
+                                     Schlüssel steckt (Hupe, Bremslicht) ◄────┤
+                                              │                               ├─ links:  + Standlicht, Rücklicht
+                                              │                               └─ rechts: + Scheinwerfer, Rücklicht
+                                              └──[Inline 5A]── Ader 1 ──► Blackbox Plus ── S1 ─┬─ D1 ──► Boardcomputer
+                                                                                               └─ D5 ──► USB-C-PD-Modul (optional)
+ Blackbox Masse ── Ader 2 ──► Masseschiene Sicherungskasten
 
  Batterie +12V ──[Inline 10A]── 12 AWG ───► XT60E-F +
  Batterie  GND ──────────────── 12 AWG ───► XT60E-F −
 ```
 
-- Der Sicherungskasten hat einen gemeinsamen Plus-Eingang (Gewindebolzen +), sechs abgesicherte Ausgänge und eine Masseschiene (Gewindebolzen −). Die Masse der Verbraucher kommt an die Masseschiene, der Bolzen − mit 2,5 mm² an Batterie −.
-- Der ganze Sicherungskasten ist nur bei Zündung an unter Strom. Ausgeschaltet zieht nichts Strom aus der Batterie.
+- Das Zündschloss sitzt im Scheinwerfer. Ab „Schlüssel steckt“ haben Hupe und Bremslicht Strom, in den Stellungen links und rechts kommt das Licht dazu. Die Blackbox hängt an „Schlüssel steckt“ und läuft deshalb in allen drei Stellungen.
+- Der Sicherungskasten ist der bestehende Verteiler des Motorrads (Zündung, Licht, Hupe). Die Blackbox hängt nicht an ihm, nur ihre Masse geht an seine Masseschiene.
+- **Abgriff:** an der Leitung „Schlüssel steckt“ des Zündschlosses (oder an der Hupen-/Bremslicht-Zuleitung davor), mit eigener Inline-Sicherung 5 A direkt am Abgriff.
+- **Belastung des Zündschlosses:** Blackbox ca. 0,3 A, mit Handyladen ca. 2,8 A zusätzlich zu Hupe und Bremslicht. Werden die alten Kontakte warm, das PD-Modul über ein kleines Relais schalten.
+- **D5 TSF20H150C** (Doppel-Schottky, eine Anode + gemeinsame Kathode in der Mitte) schützt das PD-Modul bei Verpolung. D1 (1N4007, 1 A) wäre für den Ladestrom zu schwach.
 - Der XT60-Ladeport geht direkt an die Batterie, mit eigener 10A-Sicherung. Die Buchse sitzt im XT60-Halter auf der Montageplatte.
 - Leitungsfarben und Querschnitte: siehe [verkabelung.md](verkabelung.md).
 
@@ -150,19 +157,18 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 
 | Netz | Verbindet |
 |---|---|
-| `+12V_BAT` | Batterie +, Hauptsicherung, Relais 30, XT60-Sicherung |
-| `+12V_SW` | Relais 87, Sicherungskasten + Bolzen |
-| `IGN` | Zündschloss Ausgang, Relais 86 |
-| `+12V_F1` | Sicherungskasten F1, S1 |
-| `+12V_S1` | S1, D1 Anode |
+| `+12V_BAT` | Batterie +, Bordnetz (Bestand), XT60-Sicherung |
+| `KEY` | Zündschloss „Schlüssel steckt“, Hupe, Bremslicht, Inline 5 A |
+| `+12V_IN` | Inline 5 A, Ader 1, S1 |
+| `+12V_S1` | S1, D1 Anode, D5 Anode |
 | `+12V_PROT` | D1 Kathode, INA226 IN+ |
 | `VBAT_MEAS` | INA226 IN−/VBUS, LM2596 IN+ |
 | `+5V` | LM2596 OUT+, C5, ESP 5V |
 | `+3V3` | ESP 3V3, GPS VCC, SD VCC, INA226 VCC |
 | `INA_ALERT` | INA226 ALER, ESP GPIO1 |
 | `I2C_SDA` / `I2C_SCL` | INA226, ESP GPIO8 / GPIO9 |
-| `+12V_F2` | Sicherungskasten F2, USB-C-PD-Modul IN+ |
-| `GND` | Batterie −, Masseschiene, Relais 85, INA226 GND, LM2596 IN−/OUT−, C5, alle Module |
+| `+12V_USB` | D5 Kathode, USB-C-PD-Modul IN+ |
+| `GND` | Batterie −, Masseschiene, Ader 2, INA226 GND, LM2596 IN−/OUT−, C5, alle Module |
 
 ## 8. Später
 

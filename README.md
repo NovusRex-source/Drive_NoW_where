@@ -11,7 +11,7 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 | Upload | Bei laufender Zündung in Reichweite des WLANs: MQTT (Zusammenfassung) + InfluxDB (Trackpunkte) → Home Assistant |
 | Live-Daten | BLE-GATT-Service mit Notify (1 Hz) |
 | Batterieüberwachung | INA226 (Spannung und Strom, I2C), Warnschwellen, Abschaltung bei Unterspannung |
-| USB-Laden | USB-C-PD-Modul in der Blackbox, versorgt über F2 im Sicherungskasten |
+| USB-Laden | USB-C-PD-Modul in der Blackbox, läuft wie die Blackbox, solange der Schlüssel steckt |
 | Batterie laden | XT60-Ladeport, direkt an der Batterie mit eigener Sicherung |
 
 ## Bauteile
@@ -24,11 +24,11 @@ Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596
 
 ```mermaid
 flowchart LR
-    BAT["Batterie 12 V"] -->|"Hauptsicherung 20 A"| REL["Relais (Zündung)"]
-    REL --> FB["Sicherungskasten 6x"]
-    FB -->|"F2"| USBC["USB-C-PD-Modul<br/>(in der Blackbox)"]
-    FB -->|"F3–F6"| FREE["frei / Zubehör"]
-    FB -->|"F1"| PROT["S1 + Verpolschutz D1"]
+    BAT["Batterie 12 V"] --> FB["Sicherungskasten (Bestand)<br/>Zündung, Licht, Hupe"]
+    FB --> KEY["Zündschloss"]
+    KEY -->|"Schlüssel steckt, Inline 5 A"| S1["S1 in der Blackbox"]
+    S1 -->|"D5"| USBC["USB-C-PD-Modul<br/>(in der Blackbox)"]
+    S1 --> PROT["Verpolschutz D1"]
     PROT --> INA["INA226"] --> BUCK["LM2596HVS<br/>5,1 V"]
     BUCK --> ESP["ESP32-S3 Super Mini"]
     ESP <-->|"UART"| GPS["GPS G10A-F30"]
@@ -63,5 +63,5 @@ flowchart LR
 
 - Den LM2596 **vor** dem Anschluss des ESP auf 5,1 V einstellen. Ab Werk liegt am Ausgang oft fast die Eingangsspannung an.
 - Jede Leitung ab Batterie-Plus wird nah an der Batterie abgesichert.
-- Den USB-C des ESP nur bei ausgeschalteter Zündung anstecken. Der Super Mini hat am 5V-Pin keine Diode.
+- Den USB-C des ESP nur bei abgezogenem Zündschlüssel anstecken. Der Super Mini hat am 5V-Pin keine Diode.
 - Arbeiten am Bordnetz nur mit abgeklemmtem Minuspol.

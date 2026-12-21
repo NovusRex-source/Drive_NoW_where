@@ -25,7 +25,7 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 - **Hinten:**
   - Wippschalter KCD11 (Ausschnitt 10 × 15 mm, Wand dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen)
   - Druckausgleichselement M12
-  - Kabelverschraubung M12 für ein 4-adriges Kabel: Plus von F1, USB-Plus von F2, Masse (eine Ader Reserve)
+  - Kabelverschraubung M12 für ein 4-adriges Kabel: Plus vom Zündschloss, Masse, zwei Adern Reserve
   - USB-C-Ladeport: Ausschnitt 13 × 7,5 mm für die Buchse des PD-Moduls. Der Stecker mit Umspritzung passt durch.
 - **Links/rechts:** Laschen mit 6,5-mm-Loch für M6 zur Montageplatte.
 
