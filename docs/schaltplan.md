@@ -53,7 +53,7 @@ D1 sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm), die auch als Mas
      │
    [S1]     Wippschalter KCD11 (Hauptschalter, Rückwand Blackbox)
      │
-    ─▼─  D1 (Anode oben, Kathode/Ring unten)
+    ─▼─  D1 1N4007 (Anode oben, Kathode/Ring unten)
     ─┬─
      │
      ●────────────────────────────────── +12V_PROT  ──► INA226 IN+
@@ -77,7 +77,7 @@ D1 sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm), die auch als Mas
 - Die Belegung der Schraubklemme steht auf der Platinenunterseite oder neben der Klemme. Vor dem Anschluss prüfen.
 - I2C-Adresse 0x40 (A0 und A1 offen bzw. GND). Pullups (10k) sind auf dem Modul.
 - Messbereich: Bus bis 36 V, Strom bis 8,2 A, Auflösung 0,25 mA.
-- Der Wert liegt um den Spannungsfall von D1 (ca. 0,3–0,5 V) unter der Batteriespannung und wird in der Firmware korrigiert.
+- Der Wert liegt um den Spannungsfall von D1 (1N4007: ca. 0,7–0,9 V) unter der Batteriespannung und wird in der Firmware korrigiert.
 - `ALER` meldet Unterspannung per Interrupt an GPIO1.
 
 ## 4. 5V-Versorgung des ESP

@@ -86,7 +86,7 @@ Die Uhrzeit kommt aus NAV-PVT (UTC). Ohne GPS-Fix wird sie über NTP gesetzt, so
 ## Batteriespannung
 
 - INA226 über I2C (Adresse 0x40), Mittelung im Chip auf 16 Werte, Wandlungszeit 1,1 ms.
-- `vbat = bus_V + U_D1`. Die Korrektur `U_D1` (ca. 0,3–0,5 V) einmal mit dem Multimeter ermitteln.
+- `vbat = bus_V + U_D1`. Die Korrektur `U_D1` (1N4007: ca. 0,7–0,9 V) einmal mit dem Multimeter ermitteln.
 - Strom des Boardcomputers wird mitgeloggt (`ibat` in mA).
 - Alert-Grenze für Unterspannung auf 12,0 V, Interrupt an GPIO1.
 

@@ -32,7 +32,7 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 | — | microSD-Karte | High Endurance | vorhanden | FAT32 |
 | U4 | GPS | Quescan G10A-F30 (u-blox UBX-M10050) | vorhanden | 38400 Baud ab Werk |
 | U5 | Strom-/Spannungsmesser | INA226-Modul, Shunt 10 mΩ | vorhanden | |
-| D1 | Diode ≥ 1 A | SS54, 1N5819, 1N5822 oder 1N4007 | **zu kaufen** | Verpolschutz. Die vorhandene 1.5KE180CA geht dafür nicht |
+| D1 | Diode | 1N4007 (1 A, 1000 V) | vorhanden | Verpolschutz, Ring (Kathode) Richtung INA226 |
 | C5 | Elko | 470 µF / 10 V | optional | nur wenn der ESP beim WLAN-Senden neu startet |
 | — | Lochrasterplatine | ca. 30 × 20 mm | vorhanden | D1 und Masse-Stern |
 | S1 | Wippschalter | KCD11-101 (Snap-in 10 × 15 mm) | vorhanden | Hauptschalter Blackbox |
