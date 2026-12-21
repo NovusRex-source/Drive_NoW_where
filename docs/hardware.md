@@ -27,7 +27,7 @@
 | U3 | microSD-Leser | 3,3 V, SPI | vorhanden | High-Endurance-Karte, FAT32 |
 | U4 | GPS | Quescan G10A-F30 (u-blox UBX-M10050) | vorhanden | 38400 Baud ab Werk |
 | U5 | Strom-/Spannungsmesser | INA226-Modul, Shunt 10 mΩ, Schraubklemme | vorhanden | ersetzt den ADC-Spannungsteiler |
-| — | Sicherungskasten | 6-fach, Flachsicherungen 5–20 A | vorhanden | hinter Zündungsrelais |
+| — | Sicherungskasten | 6-fach, Flachsicherungen 5–20 A, Plus-Bolzen + Masseschiene | vorhanden | hinter Zündungsrelais |
 | — | Relais | 12 V, 30 A (Kfz, 4-polig) | zu kaufen | schaltet den Sicherungskasten |
 | — | Hauptsicherung | 20 A, Inline | zu kaufen | nah an der Batterie |
 | F1 | Inline-Sicherung | 2 A | zu kaufen | Dauerplus Boardcomputer |
@@ -45,7 +45,8 @@
 | C2 | Kondensator | 100 nF | zu kaufen | |
 | C5 | Elko | 470 µF / 10 V | zu kaufen | am 5V-Pin des ESP |
 | — | USB-C-PD-Steckdose | 12 V-Eingang, PD ≥ 30 W, wasserdicht | zu kaufen | an F2 |
-| — | XT60E-F / XT60E-M | Amass | vorhanden | Buchse am Motorrad |
+| — | XT60E-F / XT60H-M | Amass, vorkonfektioniert 12 AWG | vorhanden | Buchse am Motorrad, Stecker am Ladekabel |
+| S1 | Wippschalter | KCD11-101 (Snap-in 10 × 15 mm) | vorhanden | Hauptschalter Dauerplus, für < 1 A ausreichend |
 | — | Taster | Schließer, wasserdicht | zu kaufen | |
 | — | Gehäuse | 3D-Druck, siehe [enclosure/](../enclosure/README.md) | offen | PETG oder ASA |
 | — | Lochrasterplatine | ca. 40 × 30 mm | zu kaufen | Eingangsschutz und Latch |

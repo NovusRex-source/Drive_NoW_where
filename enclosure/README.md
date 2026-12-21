@@ -13,9 +13,10 @@ Parametrisches Gehäuse in OpenSCAD: [`gehaeuse.scad`](gehaeuse.scad). Fertige D
 - **Unterteil** mit Taschen für jedes Modul, Beschriftung im Boden, Dichtnut im Rand.
 - **Deckel** mit Dichtzunge, vier M3-Schrauben in Gewindeeinsätzen.
 - **Befestigung:** zwei Laschen mit 6,5-mm-Loch für Gummipuffer (Silentblock M6) gegen Vibration.
-- **Links:** zwei Bohrungen für Kabelverschraubungen M12x1,5. Vorne: Dauerplus, Zündung, Masse. Hinten: XT60-Ladekabel zur Batterie.
+- **Links:** Kabelverschraubung M12x1,5 vorne (Dauerplus, Zündung, Masse als 3-adriges Kabel). Kabelverschraubung M16x1,5 hinten mit 2-Loch-Dichteinsatz für die zwei 12AWG-Leitungen des XT60. Zwei Einzeladern in einer normalen Verschraubung dichten nicht.
+- **Rechts:** Ausschnitt 10 × 15 mm für den Wippschalter KCD11 (Snap-in, Rahmen 15 × 21 mm). Die Wand ist dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen.
 - **Hinten:** Ausschnitt für den XT60E-F-Ladeport (Flansch 34 × 16 mm, Löcher 27 mm Abstand, M3 mit Mutter innen).
-- **Rechts:** Bohrung für ein Druckausgleichselement M12 gegen Kondenswasser.
+- **Hinten:** Bohrung für ein Druckausgleichselement M12 gegen Kondenswasser.
 - **Optional:** Bohrung für einen Taster in der Vorderwand (`button = true`).
 
 | | Mass |
@@ -33,7 +34,8 @@ Parametrisches Gehäuse in OpenSCAD: [`gehaeuse.scad`](gehaeuse.scad). Fertige D
 | ESP32-S3 Super Mini | 23 × 18 × 4 | Tasche | USB-C steht 2 mm über, Aussparung links. Updates per WLAN (OTA) |
 | microSD | 18 × 18 × 3 | 2 × M2 auf 2 mm Abstandshaltern | Karte steht 2,5 mm über, Aussparung rechts. Zum Wechseln Deckel öffnen |
 | GPS G10A-F30 | 28 × 28 × 8 | Tasche | Antenne nach oben zum Deckel |
-| XT60E-F | Flansch 34 × 16 | 2 × M3 + Mutter | Rückwand |
+| XT60E-F | Flansch 34 × 16 | 2 × M3 + Mutter | Rückwand, vorkonfektioniert mit 12 AWG |
+| Wippschalter KCD11-101 | Ausschnitt 10 × 15, Rahmen 15 × 21, Körper 8 × 13,5 | Snap-in | rechte Wand, Hauptschalter Dauerplus |
 
 Die Aussenmasse sind mit dem Messschieber gemessen. Die Lochpositionen stammen aus dem Foto und sind auf ca. ±0,5 mm genau. Die Schrauben für INA226, LM2596 und SD gehen als selbstschneidende Schrauben in Vorbohrungen (M3: 2,5 mm, M2: 1,7 mm).
 
@@ -62,7 +64,8 @@ Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unte
 - 2× selbstschneidende Schraube M2 × 5 (SD)
 - 2× Schraube M3 × 10 mit Mutter (XT60)
 - Dichtung: 2 mm Moosgummi-Rundschnur oder O-Ring-Schnur, ca. 400 mm
-- 2× Kabelverschraubung M12x1,5 (Kabel 3–6,5 mm)
+- 1× Kabelverschraubung M12x1,5 (Kabel 3–6,5 mm)
+- 1× Kabelverschraubung M16x1,5 mit 2-Loch-Dichteinsatz (für 2 × ca. 4,5 mm)
 - 1× Druckausgleichselement M12x1,5
 - 2× Gummipuffer M6 (Silentblock)
 - Schaumstoffmatte 5 mm
@@ -70,7 +73,7 @@ Die Module liegen in den Taschen und werden mit einer 5 mm Schaumstoffmatte unte
 ## Einbau
 
 - Deckel nach oben, damit die GPS-Antenne freie Sicht hat. Kein Metall über dem Deckel.
-- Der XT60 ist nicht wasserdicht: Schutzkappe aufstecken, Rückwand möglichst vom Spritzwasser weg einbauen.
+- XT60 und KCD11 sind nicht wasserdicht: XT60 mit Schutzkappe, Schalter mit Spritzschutzkappe (für KCD1 erhältlich). Beide Seiten möglichst vom Spritzwasser weg einbauen.
 - Weit weg von Zündspule, Zündkabel und Auspuff.
 
 ## Exportieren

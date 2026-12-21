@@ -59,6 +59,8 @@ Die Zündung schaltet den Boardcomputer ein. Danach hält der ESP den Strom selb
      │
    [F1 2A]  Inline-Flachsicherung, nah an der Batterie
      │
+   [S1]     Wippschalter KCD11 (Hauptschalter, im Gehäuse)
+     │
      ├──────────────┐
      │              │
      │           ┌──┴──┐
@@ -190,10 +192,11 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
  Zündungsplus ──────────────────────────► Relais 86            ├─ F2 5A ──► USB-C-PD-Steckdose
  GND ───────────────────────────────────► Relais 85            └─ F3–F6 frei
 
- Batterie +12V ──[Inline 10A]── 1,5 mm² ──► XT60E-F (Buchse am Motorrad) +
- Batterie  GND ──────────────── 1,5 mm² ──► XT60E-F                       −
+ Batterie +12V ──[Inline 10A]── 12 AWG ───► XT60E-F (Buchse am Motorrad) +
+ Batterie  GND ──────────────── 12 AWG ───► XT60E-F                       −
 ```
 
+- Der Sicherungskasten hat einen gemeinsamen Plus-Eingang (Gewindebolzen +), sechs abgesicherte Ausgänge und eine Masseschiene mit sechs Anschlüssen (Gewindebolzen −). Die Masse der Verbraucher kommt an die Masseschiene, der Bolzen − mit 2,5 mm² an Batterie −.
 - Der Sicherungskasten hängt hinter dem Zündungsrelais. Der Boardcomputer bekommt deshalb **eigenen Dauerplus** mit Inline-Sicherung 2 A. Sonst könnte er nach Zündung aus nicht mehr hochladen.
 - Der XT60-Ladeport geht direkt an die Batterie, mit eigener 10A-Sicherung und nicht über das Relais.
 - Am Motorrad sitzt die **Buchse (XT60E-F)**, das Ladekabel hat den Stecker (XT60E-M).
@@ -204,7 +207,8 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 | Netz | Verbindet |
 |---|---|
 | `+12V_BAT` | Batterie +, F1, Hauptsicherung, Relais 30, XT60-Sicherung |
-| `+12V_F1` | F1, TVS Kathode, D1 Anode |
+| `+12V_F1` | F1, S1 |
+| `+12V_S1` | S1, TVS Kathode, D1 Anode |
 | `+12V_PROT` | D1 Kathode, Q2 Source, R1, ZD1 Kathode |
 | `Q2_GATE` | Q2 Gate, R1, R2, ZD1 Anode |
 | `Q1_C` | Q1 Collector, R2 |

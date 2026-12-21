@@ -42,11 +42,22 @@ tab_hole  = 6.5;
 gland_d   = 12.2;       // M12x1,5 Kabelverschraubung (Strom, Zündung, Masse)
 gland_y   = 18;
 gland_z   = 14;
-gland2    = true;       // zweite M12 für das XT60-Ladekabel (2 × 1,5 mm²) zur Batterie
+gland2    = true;       // M16 mit 2-Loch-Dichteinsatz für das XT60-Kabel (2 × 12 AWG) zur Batterie
+gland2_d  = 16.2;
 gland2_y  = 48;
-vent_d    = 12.2;       // M12 Druckausgleichselement
-vent_y    = 58;
+vent_d    = 12.2;       // M12 Druckausgleichselement (Rückwand)
+vent_x    = 100;
 vent_z    = 20;
+
+// Wippschalter KCD11 (Snap-in) in der rechten Wand: Hauptschalter Dauerplus
+// Ausschnitt 10 × 15 mm, Rahmen aussen 15 × 21 mm. Die Rastnasen brauchen eine dünne Wand.
+switch     = true;
+switch_y   = 54;        // Mitte, Innenmass
+switch_z   = 15;        // Mitte über Boden
+switch_w   = 10.1;      // Ausschnitt quer (Y)
+switch_h   = 15.1;      // Ausschnitt hoch (Z)
+switch_pan = 1.5;       // Wandstärke am Schalter
+switch_rec = [14, 19];  // innere Aussparung für die Rastnasen (Y, Z)
 // XT60E-F (Buchse) in der Rückwand: Flansch 34 × 16, Löcher 27 mm Abstand
 xt60       = true;
 xt60_x     = 30;        // Mitte, Innenmass
@@ -200,14 +211,19 @@ module shell() {
     translate([-1, gland_y + wall, floor_t + gland_z]) rotate([0, 90, 0]) cylinder(d = gland_d, h = wall + 2);
     // zweite Kabelverschraubung links
     if (gland2)
-      translate([-1, gland2_y + wall, floor_t + gland_z]) rotate([0, 90, 0]) cylinder(d = gland_d, h = wall + 2);
+      translate([-1, gland2_y + wall, floor_t + gland_z]) rotate([0, 90, 0]) cylinder(d = gland2_d, h = wall + 2);
     // XT60-Ladeport hinten
     if (xt60) translate([xt60_x + wall, out_d - wall - 1, floor_t + xt60_z]) {
       translate([-xt60_cut_w / 2, 0, -xt60_cut_h / 2]) cube([xt60_cut_w, wall + 2, xt60_cut_h]);
       for (sx = [-1, 1]) translate([sx * xt60_pitch / 2, 0, 0]) rotate([-90, 0, 0]) cylinder(d = xt60_hole, h = wall + 2);
     }
-    // Druckausgleich rechts
-    translate([out_w - wall - 1, vent_y + wall, floor_t + vent_z]) rotate([0, 90, 0]) cylinder(d = vent_d, h = wall + 2);
+    // Druckausgleich hinten
+    translate([vent_x + wall, out_d - wall - 1, floor_t + vent_z]) rotate([-90, 0, 0]) cylinder(d = vent_d, h = wall + 2);
+    // Wippschalter rechts
+    if (switch) translate([out_w - wall, switch_y + wall, floor_t + switch_z]) {
+      translate([-1, -switch_w / 2, -switch_h / 2]) cube([wall + 2, switch_w, switch_h]);
+      translate([-1, -switch_rec[0] / 2, -switch_rec[1] / 2]) cube([1 + wall - switch_pan, switch_rec[0], switch_rec[1]]);
+    }
     // Taster vorne
     if (button)
       translate([button_x + wall, -1, floor_t + button_z]) rotate([-90, 0, 0]) cylinder(d = button_d, h = wall + 2);
