@@ -18,6 +18,27 @@ Die Skizzen werden mit [`img/verkabelung.py`](img/verkabelung.py) erzeugt: `pyth
 
 Das bestehende Bordnetz (Hauptsicherung, Sicherungskasten mit Zündung, Licht und Hupe, Zündschloss) bleibt unverändert. Zur Blackbox läuft ein 4-adriges Kabel (4 × 0,75 mm²) durch die M12-Kabelverschraubung: Plus, Masse und zwei Reserveadern. Mit abgezogenem Schlüssel ist die Blackbox stromlos.
 
+## Bestand Bordnetz (Ist-Zustand)
+
+Stand 22.12.2026. Diese Liste beschreibt, was heute am Motorrad verbaut ist. Für die Condor A350 nach dem 12-V-Umbau gibt es keinen fertigen Schaltplan. Die Einträge werden deshalb nach und nach durchgemessen und hier nachgetragen. Das Durchmessen folgt, sobald ein funktionierendes Multimeter da ist.
+
+![Heck mit Verteiler und Regler](img/fortschritt/bestand_heck.jpg)
+
+| Bauteil | Was verbaut ist | Bekannt | Offen |
+|---|---|---|---|
+| Grundlage | Condor A350, Ducati-350-Einzylinder, von 6 V auf 12 V umgebaut | – | Original-Schaltplan aus der Armee-Dokumentation besorgen |
+| Regler/Gleichrichter | Electrex World RR163 („6 Volt / 12 Volt Regulator Rectifier“) | Blaues Kabel ganz = 6 V, blaues Kabel durchtrennt = 12 V, braunes Kabel = optionale Ladekontrolllampe | Prüfen, ob das blaue Kabel durchtrennt ist; Ladespannung bei 3000/min messen (Soll 14,0–14,5 V) |
+| Lichtmaschine | Kabel gelb zum Regler | – | Zwei oder drei gelbe Adern? |
+| Zündung | elektronische Zündung, nachgerüstet | vermutlich ein Electrex-World-Kit für Ducati-Einzylinder (nicht bestätigt) | Typ und Anleitung der Zündbox, Anschlüsse |
+| Verteiler | Klemmenleiste „FJ6/JHD 接线盒“ (Anschlussdose), zwei Reihen Schraubklemmen | No-Name-Teil, keine Unterlagen | Welche Klemme hat welches Kabel? Wo sitzen die Sicherungen? |
+| Zündschloss | Stellungen siehe oben (Abgriff „Schlüssel steckt“) | – | Kabelfarben hinter dem Schloss |
+
+![Verteiler FJ6/JHD](img/fortschritt/bestand_verteiler.jpg)
+
+![Regler RR163](img/fortschritt/bestand_regler_rr163.jpg)
+
+**Vorgehen:** Klemme für Klemme die Kabelfarbe, die Gegenstelle und die Spannung bei Zündung aus, Zündung ein und laufendem Motor messen. Die Ergebnisse kommen in eine Tabelle. Daraus entsteht eine Skizze des gesamten Bordnetzes, wie oben für die Blackbox.
+
 ## Blackbox innen
 
 ![Verkabelung Blackbox](img/verkabelung_blackbox.svg)

@@ -42,6 +42,7 @@ flowchart LR
 
 | Dokument | Inhalt |
 |---|---|
+| [docs/fortschritt.md](docs/fortschritt.md) | Projekttagebuch: Stand, Passproben, Entscheidungen mit Bildern |
 | [docs/schaltplan.md](docs/schaltplan.md) | Schaltplan, Teilschaltungen, Pinbelegung, Netzliste |
 | [docs/hardware.md](docs/hardware.md) | Stückliste, Hinweise zu den einzelnen Bauteilen |
 | [docs/firmware.md](docs/firmware.md) | Software-Aufbau, Datenformat, GPS-Konfiguration, BLE |
