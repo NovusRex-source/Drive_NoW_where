@@ -92,24 +92,30 @@ rim_h   = 3;            // Höhe der Taschen über Podest/Abstandshalter
 // Podest: Höhe des Abstandshalters. Ohne Löcher wird daraus ein volles Podest.
 // [Name, x, y, Breite, Tiefe, Bauhöhe, Farbe, Podest,
 //  [[Loch-x, Loch-y], ...], Vorbohrung, Aussparung ("left"/"right"/"front"/"back"), Aussparungsbreite,
-//  optional: weitere Aussparungen [[Seite, Breite], ...], optional: Randhöhe über Podest (Standard rim_h)]
+//  optional: weitere Aussparungen [[Seite, Breite, (Mitte ab Platinenecke)], ...], optional: Randhöhe über Podest (Standard rim_h)]
 modules_basis = [
   // ESP32-S3 Super Mini: USB-C nach vorne zur Klappe, steht 2 mm über
-  ["ESP32S3",  8,    2, 18.0, 23.0,  4, "DimGray",    6, [], 0, "front", 10],
+  // rechts liegt die SD-Tasche, vorne die Wand: Kabel gehen nach hinten und links weg
+  ["ESP32S3",  8,    2, 18.0, 23.0,  4, "DimGray",    6, [], 0, "front", 10,
+   [["back", 12], ["left", 12]]],
   // microSD: Kartenschlitz nach vorne zur Klappe (Karte steht 2,5 mm über), Löcher M2
-  ["SD",      29.5, 2.5, 18.0, 18.0, 3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 14.5],
+  ["SD",      29.5, 2.5, 18.0, 18.0, 3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 14.5,
+   [["back", 12]]],
   // INA226: Schraubklemme rechts, Löcher Mitte-Mitte ca. 15,2 (aussen 18)
   // Stiftleiste links, Schraubklemme rechts: Aussparungen für die Kabel
   ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8,
-   [["left", 14], ["right", 18]]],
+   [["left", 14], ["right", 18], ["back", 8, 4]]],
   // LM2596HVS: IN-Seite vorne, Löcher diagonal
   // IN+/IN- vorne, OUT+/OUT- hinten an den Ecken: breite Aussparungen vorne und hinten
+  // Vorne und rechts liegt die Wand an: Kabel zu IN+ und OUT+ über Aussparungen links
   ["LM2596",  94,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 17,
-   [["back", 17]]],
-  // Lochraster: Verpolschutz D1, Masse-Stern
-  ["SCHUTZ",   6,  33,   30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8],
+   [["back", 17], ["left", 8, 6], ["left", 8, 38]]],
+  // Lochraster: Verpolschutz D1, Masse-Stern. Hinten S1 und Masse, rechts +12V_PROT
+  ["SCHUTZ",   6,  33,   30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8,
+   [["back", 12], ["right", 8, 12]]],
   // GPS G10A-F30: Antenne nach oben
-  ["GPS",     50,   28, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 10, [], 6],
+  // GPS 4 mm weiter hinten als zuerst: Platz für den Stecker vorne
+  ["GPS",     50,   32, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 10, [], 6],
 ];
 
 // Ausbau, theoretisch: wie basis, 23 mm breiter. Masse der neuen Module geschätzt, nach Kauf messen
@@ -141,6 +147,9 @@ pad_h = fo_h + 2*flap_vmarg;
 flap_screws = [[fo_x - flap_screw, fo_z + fo_h/2], [fo_x + fo_w + flap_screw, fo_z + fo_h/2]];
 
 $fn = 48;
+
+// Kabelwege der Basis (erzeugt von verdrahtung.py, dort auch geprüft)
+include <verdrahtung.scad>
 
 module rrect(w, d, h, r) {
   translate([r, r, 0]) linear_extrude(h)
@@ -188,11 +197,15 @@ module tabs() {
   }
 }
 
-module notch(side, nw, ow, od, h) {
-  if (side == "front") translate([ow/2 - nw/2, -1, -1]) cube([nw, rim_t + 2, h + 2]);
-  if (side == "back")  translate([ow/2 - nw/2, od - rim_t - 1, -1]) cube([nw, rim_t + 2, h + 2]);
-  if (side == "left")  translate([-1, od/2 - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
-  if (side == "right") translate([ow - rim_t - 1, od/2 - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
+// pos: Mitte der Aussparung ab Platinenecke (undef = Seitenmitte)
+module notch(side, nw, ow, od, h, pos) {
+  o = clear + rim_t;
+  cx = is_undef(pos) ? ow/2 : o + pos;
+  cy = is_undef(pos) ? od/2 : o + pos;
+  if (side == "front") translate([cx - nw/2, -1, -1]) cube([nw, rim_t + 2, h + 2]);
+  if (side == "back")  translate([cx - nw/2, od - rim_t - 1, -1]) cube([nw, rim_t + 2, h + 2]);
+  if (side == "left")  translate([-1, cy - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
+  if (side == "right") translate([ow - rim_t - 1, cy - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
 }
 
 module pocket(m) {
@@ -206,7 +219,7 @@ module pocket(m) {
     cube([ow, od, h]);
     translate([rim_t, rim_t, -1]) cube([w + 2*clear, d + 2*clear, h + 2]);
     notch(m[10], m[11], ow, od, h);
-    for (n = extra) notch(n[0], n[1], ow, od, h);
+    for (n = extra) notch(n[0], n[1], ow, od, h, len(n) > 2 ? n[2] : undef);
   }
   if (so > 0 && len(m[8]) == 0)
     // volles Podest
@@ -223,7 +236,7 @@ module pilots(m) {
 
 module label(m) {
   translate([m[1] + wall + m[3] / 2, m[2] + wall + m[4] / 2, floor_t - 0.6])
-    linear_extrude(1) text(m[0], size = 3.2, halign = "center", valign = "center");
+    linear_extrude(1) text(m[0], size = min(3.2, (m[3] - 3) / (0.72 * len(m[0]))), halign = "center", valign = "center");
 }
 
 // Rahmen der Service-Klappe vor der Vorderwand
@@ -321,6 +334,24 @@ module test_plate() {
     for (m = modules)
       if (m[7] > 0 && len(m[8]) == 0) translate([0, 0, m[7]]) label(m);
       else label(m);
+    // Verdrahtung als Rillen mit Beschriftung (nur Basis)
+    if (!AUS) wiring_engrave();
+  }
+}
+
+module wiring_engrave() {
+  translate([wall, wall, floor_t - 0.6]) {
+    for (rt = wiring_routes) {
+      pts = rt[1];
+      for (i = [0 : len(pts) - 2])
+        hull() {
+          translate(pts[i])     cylinder(d = wiring_groove, h = 1, $fn = 12);
+          translate(pts[i + 1]) cylinder(d = wiring_groove, h = 1, $fn = 12);
+        }
+    }
+    for (lb = wiring_labels)
+      translate([lb[1], lb[2], 0]) rotate(lb[3]) linear_extrude(1)
+        text(lb[0], size = lb[4], halign = "center", valign = "center");
   }
 }
 

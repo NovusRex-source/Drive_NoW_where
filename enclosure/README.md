@@ -48,6 +48,33 @@ Die Aussenmasse sind gemessen. Die Lochpositionen stammen aus dem Foto (ca. ±0,
 
 **Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Der Name jedes Moduls ist in seine Tasche eingraviert. Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` ändern und neu exportieren.
 
+### Kabelwege
+
+![Passplatte mit Kabelwegen](img/passplatte.png)
+
+Die Passplatte zeigt die Verdrahtung als Rillen im Boden. Jede Leitung verlässt ihre Tasche durch eine Aussparung und läuft in freien Kanälen zwischen den Taschen. Das Skript `verdrahtung.py` prüft das und schreibt `verdrahtung.scad`:
+
+```bash
+cd enclosure
+python3 verdrahtung.py
+```
+
+Geprüft wird: Kein Kabelweg läuft durch eine fremde Tasche, jeder Endpunkt an einer Tasche liegt in einer Aussparung, parallele Leitungen haben Abstand, Beschriftungen liegen frei. Aktuell: 9 Leitungen, 0 Fehler, 2 Kreuzungen (+5V kreuzt +12V_PROT und die Signalleitungen).
+
+| Rille | Von → Nach | Adern |
+|---|---|---|
+| 12V ZUENDSCHLOSS | Kabelverschraubung → S1 | Plus vom Zündschloss |
+| +12V S1 | S1 → Lochraster (D1) | |
+| GND | Kabelverschraubung → Lochraster (Masse-Stern) | Masse |
+| 12V PROT | Lochraster → INA226 IN+ (Schraubklemme) | hinter dem GPS herum |
+| VBAT | INA226 IN− → LM2596 IN+ | |
+| +5V | LM2596 OUT+ → ESP 5V | |
+| SPI | ESP → microSD | CS, MOSI, SCK, MISO, 3V3, GND |
+| I2C | ESP → INA226 Stiftleiste | SDA, SCL, ALERT, 3V3, GND |
+| UART | ESP → GPS-Stecker | TX, RX, 3V3, GND |
+
+Die Masse vom Masse-Stern zu LM2596 (IN−/OUT−) und den Modulen läuft mit den jeweiligen Leitungen mit und ist nicht eigens eingezeichnet. Die Rillen gibt es nur in der Passplatte der Basis-Variante, nicht im Gehäuse.
+
 ### USB-C-Ladeport
 
 Die Basis-Variante hat keinen Ladeport mehr. Das SW3518S-Lademodul (Erweiterung E1) sitzt in der [Ausbau-Variante](#variante-ausbau-theoretisch). Das violette „Usb-Pwr“-Modul mit den DIP-Schaltern ist ein PD-Trigger (wie der CH224K): Es fordert am USB-C-Netzteil 5–20 V an und dient nur als Labornetzteil am Tisch. Ins Gehäuse kommt es nicht.
@@ -116,7 +143,7 @@ Im Ordner [`druck/`](druck/) liegen fertig geslicte Dateien für den A1 mit 0,4-
 
 | Datei | Teile | Einstellungen | Zeit | PETG |
 |---|---|---|---|---|
-| `01_passplatte_test.gcode.3mf` | Passplatte | 3 Wände, 15 % | ca. 48 min | 20 g |
+| `01_passplatte_test.gcode.3mf` | Passplatte | 3 Wände, 15 % | ca. 52 min | 19 g |
 | `02_gehaeuse.gcode.3mf` | Unterteil, Deckel | 4 Wände, 30 % | ca. 4 h 20 min | 120 g |
 | `03_montage.gcode.3mf` | Montageplatte, XT60-Halter, Klappe | 5 Wände, 40 % | ca. 5 h 35 min | 136 g |
 
