@@ -48,7 +48,7 @@ flowchart LR
 | [docs/homeassistant.md](docs/homeassistant.md) | MQTT-Topics, InfluxDB, Dashboards |
 | [docs/inbetriebnahme.md](docs/inbetriebnahme.md) | Aufbau- und Testreihenfolge, Einbau |
 | [docs/verkabelung.md](docs/verkabelung.md) | Verkabelungsskizzen Fahrzeug und Blackbox, Leitungsliste |
-| [docs/erweiterungen.md](docs/erweiterungen.md) | USB-C-Laden, Sturzerkennung, Mobilfunk, Drehzahl, Temperatur, Reifendruck und weitere Ideen |
+| [docs/erweiterungen.md](docs/erweiterungen.md) | Ausbauplan: USB-C-Laden, Sturzerkennung, Drehzahl, Temperatur, Display, Handy-Hotspot, Tankinhalt, Reifendruck |
 | [enclosure/](enclosure/README.md) | 3D-Druck: Blackbox mit Service-Klappe, Montageplatte, XT60-Halter (OpenSCAD, STL) |
 
 ## Status
@@ -58,7 +58,7 @@ flowchart LR
 - [ ] Stromversorgung: Verpolschutz, Spannungsmessung, 5 V (am Labornetzteil)
 - [ ] Upload: WLAN, MQTT, InfluxDB, HA-Dashboard
 - [ ] Einbau: Gehäuse, Kabelbaum, Sicherungskasten, Ladeports
-- [ ] Erweiterungen ([Liste](docs/erweiterungen.md)): USB-C-Laden (SW3518S), IMU (Sturz, Schräglage), LTE-M, Drehzahl, Temperatur, Reifendruck, Display
+- [ ] Erweiterungen ([Liste](docs/erweiterungen.md)): Stufe 1: USB-C-Laden, IMU (Sturz, Schräglage), Drehzahl, Temperatur, Display, Hotspot, Tankinhalt; später Reifendruck
 
 ## Sicherheit
 

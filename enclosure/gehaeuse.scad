@@ -14,13 +14,13 @@
 // Hinten: Wippschalter, Druckausgleich, Kabelverschraubung, USB-C-Ladeport (PD-Modul)
 
 part = "assembly";      // "base", "lid", "flap", "assembly", "test"
-variant = "basis";      // "basis": ESP32-S3 Super Mini, Grundversion
-                        // "ausbau": ESP32-S3 DevKitC-1, Modem, Lademodul, IMU, Sensoranschlüsse (siehe docs/erweiterungen.md)
+variant = "basis";      // "basis": Grundversion
+                        // "ausbau": zusätzlich Lademodul, IMU, Sensoranschlüsse (siehe docs/erweiterungen.md)
 AUS = variant == "ausbau";
 
 // ---------- Gehäuse ----------
 inner_w   = AUS ? 140 : 117;   // Innenmass X
-inner_d   = AUS ? 120 : 80;    // Innenmass Y
+inner_d   = 80;                // Innenmass Y
 inner_h   = 28;         // Innenhöhe Unterteil (Boden bis Dichtkante)
 wall      = 3.2;        // Wandstärke (Platz für Dichtnut)
 floor_t   = 2.5;        // Bodenstärke
@@ -65,16 +65,16 @@ switch_pan = 1.5;       // Wandstärke am Schalter
 switch_rec = [14, 19];  // innere Aussparung für die Rastnasen (X, Z)
 // USB-C-Ladeport: Ausschnitt für die Buchse des PD-Moduls (Stecker mit Umspritzung passt durch)
 usb_pd     = true;
-usb_pd_x   = AUS ? 126.5 : 98;
+usb_pd_x   = AUS ? 127.5 : 98;
 usb_pd_z   = AUS ? 6 : 9;         // Mitte über Boden: Podest 5 + Platine 1,6 + halbe Buchse. Nach Kauf anpassen
 usb_pd_cut = [13, 7.5];
 // Zusätzliche runde Durchbrüche in der Rückwand [x, z, Durchmesser]
-// ausbau: 2. Kabelverschraubung M12 (Temperatur, Drehzahl, Display), SMA-Buchse LTE-Antenne
-extra_holes = AUS ? [[87, 14, 12.2], [107, 20, 6.5]] : [];
+// ausbau: 2. Kabelverschraubung M12 (Temperatur, Drehzahl, Display)
+extra_holes = AUS ? [[87, 14, 12.2]] : [];
 
 // ---------- Vorderwand: Service-Klappe ----------
 flap        = true;
-flap_open   = AUS ? [10, 4, 48, 12] : [10, 4, 36, 12];   // Öffnung [x, z über Boden, Breite, Höhe]
+flap_open   = [10, 4, 36, 12];   // Öffnung [x, z über Boden, Breite, Höhe]
 flap_margin = 13;                // Rand des Klappenrahmens links/rechts
 flap_vmarg  = 6;                 // Rand oben/unten
 flap_pad    = 4;                 // Rahmen steht so weit vor der Wand vor
@@ -109,24 +109,17 @@ modules_basis = [
   ["USB-PD",  82,   56, 32.0, 22.0,  8, "Purple",     5, [], 0, "back", 12],
 ];
 
-// Vollausbau, theoretisch: Masse der neuen Module geschätzt, nach Kauf messen
-modules_ausbau = [
-  // ESP32-S3-DevKitC-1 N16R8 auf Buchsenleisten, USB-C nach vorne zur Klappe
-  ["DEVKIT",   8,    2, 26.0, 70.0, 18, "DimGray",    0, [], 0, "front", 12],
-  ["SD",      40,  2.5, 18.0, 18.0,  3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 13],
-  ["INA226",  62,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8],
-  ["LM2596",  93,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 8],
-  ["SCHUTZ",   8,   78, 30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8],
-  ["GPS",     39,   26, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 8],
-  // IMU fest auf dem Boden (volles Podest, festschrauben oder kleben)
-  ["IMU",     71,   28, 16.0, 13.0,  3, "Gold",       2, [], 0, "left", 6],
-  // Lochraster Sensoranschlüsse: Optokoppler Drehzahl, DS18B20 mit 4,7 kOhm
-  ["EXT",     72,   51, 30.0, 20.0, 12, "Tan",        0, [], 0, "back", 8],
-  // LTE-M-Modem SIM7080G (Platine mit 5V-Eingang), U.FL zur SMA-Buchse
-  ["MODEM",   42,   75, 65.0, 31.0, 12, "Teal",       0, [], 0, "front", 12],
+// Ausbau, theoretisch: wie basis, 23 mm breiter. Masse der neuen Module geschätzt, nach Kauf messen
+modules_ausbau = concat(modules_basis_ohne_pd(), [
+  // IMU (MPU6050 GY-521) fest auf dem Boden (volles Podest, festschrauben oder kleben)
+  ["IMU",     10,   58, 21.0, 16.0,  3, "Gold",       2, [], 0, "right", 6],
+  // Lochraster Sensoranschlüsse: PC817 Drehzahl, DS18B20 mit 4,7 kOhm
+  ["EXT",     82,   50, 30.0, 20.0, 12, "Tan",        0, [], 0, "left", 8],
   // USB-C-Lademodul SW3518S, Buchse durch die Rückwand
-  ["SW3518",  118,  68, 17.0, 50.0, 15, "Purple",     0, [], 0, "front", 8],
-];
+  ["SW3518",  119,  28, 17.0, 50.0, 15, "Purple",     0, [], 0, "back", 12],
+]);
+
+function modules_basis_ohne_pd() = [for (m = modules_basis) if (m[0] != "USB-PD") m];
 
 modules = AUS ? modules_ausbau : modules_basis;
 

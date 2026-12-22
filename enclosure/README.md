@@ -92,18 +92,18 @@ Winkel mit Ausschnitt für den XT60E-F (Flansch 34 × 16 mm, 2 × M3 mit 27 mm A
 
 ![Ausbau Rückwand](img/ausbau/rueckseite.png)
 
-Blackbox für Stufe 2 aus [docs/erweiterungen.md](../docs/erweiterungen.md): ESP32-S3-DevKitC-1, LTE-M-Modem, SW3518S-Lademodul, IMU und eine zweite Lochrasterplatine (EXT) für Drehzahl und Temperatur. Gleiche Bauweise wie die Basis, nur grösser.
+Blackbox für Stufe 1 aus [docs/erweiterungen.md](../docs/erweiterungen.md): wie die Basis, aber 23 mm breiter. Rechts sitzt das SW3518S-Lademodul, dazu kommen Taschen für die IMU (GY-521) und eine zweite Lochrasterplatine (EXT) mit PC817 und dem DS18B20-Anschluss. Mikrocontroller bleibt der Super Mini.
 
 | | |
 |---|---|
-| Innenmass | 140 × 120 × 28 mm (Basis: 117 × 80 × 28) |
-| Aussen ohne Laschen | ca. 147 × 127 × 34 mm |
-| Klappe | Öffnung 48 × 12 mm für USB-C des DevKit und SD-Schlitz |
-| Rückwand, zusätzlich | 2. Kabelverschraubung M12 (Temperaturfühler, Drehzahl, Display), Loch 6,5 mm für SMA-Buchse der LTE-Antenne |
+| Innenmass | 140 × 80 × 28 mm (Basis: 117 × 80 × 28) |
+| Aussen ohne Laschen | ca. 147 × 87 × 34 mm |
+| Klappe | wie Basis |
+| Rückwand, zusätzlich | 2. Kabelverschraubung M12 für Display, Temperaturfühler und Drehzahl |
 | USB-C-Ladeport | rechts in der Rückwand, direkt am SW3518S |
-| Montageplatte | ca. 190 × 223 mm, passt auf den A1 |
+| Montageplatte | ca. 190 × 183 mm |
 
-**Nicht drucken, bevor die Module gemessen sind.** DEVKIT, MODEM, SW3518, IMU und EXT sind Schätzwerte. Die STLs in `stl/ausbau/` zeigen nur, dass alles Platz hat.
+**Nicht drucken, bevor die Module gemessen sind.** SW3518, IMU und EXT sind Schätzwerte. Die STLs in `stl/ausbau/` zeigen nur, dass alles Platz hat.
 
 ```
 openscad -D 'variant="ausbau"' -D 'part="base"'  -o stl/ausbau/gehaeuse_unterteil.stl gehaeuse.scad
@@ -112,6 +112,7 @@ openscad -D 'variant="ausbau"' -D 'part="flap"'  -o stl/ausbau/gehaeuse_klappe.s
 openscad -D 'variant="ausbau"' -D 'part="test"'  -o stl/ausbau/passplatte_test.stl    gehaeuse.scad
 openscad -D 'variant="ausbau"' -D 'part="plate"' -o stl/ausbau/montageplatte.stl      montageplatte.scad
 ```
+
 
 Der XT60-Halter ist in beiden Varianten gleich.
 
