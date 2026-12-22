@@ -85,6 +85,9 @@ flap_groove = [2.5, 2.2];        // Abstand der Nut zur Öffnung, Nutbreite
 // ---------- Module ----------
 clear   = 0.4;          // Spiel je Seite in der Tasche
 rim_t   = 1.2;          // Wandstärke der Taschen
+// Nach Passprobe 2: diese Taschen innen 0,5 mm enger (0,25 je Seite), Aussenmass bleibt
+tight   = ["SD", "INA226", "LM2596", "GPS"];
+tight_d = 0.25;
 rim_h   = 3;            // Höhe der Taschen über Podest/Abstandshalter
 
 // Aussenmasse gemessen, Lochpositionen aus dem Foto (ca. ±0,5 mm).
@@ -214,10 +217,11 @@ module pocket(m) {
   extra = len(m) > 12 ? m[12] : [];
   rh = len(m) > 13 ? m[13] : rim_h;
   ow = w + 2*(clear + rim_t); od = d + 2*(clear + rim_t); h = rh + so;
+  t = len([for (n = tight) if (n == m[0]) 1]) > 0 ? tight_d : 0;
   translate([x - clear - rim_t, y - clear - rim_t, floor_t])
   difference() {
     cube([ow, od, h]);
-    translate([rim_t, rim_t, -1]) cube([w + 2*clear, d + 2*clear, h + 2]);
+    translate([rim_t + t, rim_t + t, -1]) cube([w + 2*clear - 2*t, d + 2*clear - 2*t, h + 2]);
     notch(m[10], m[11], ow, od, h);
     for (n = extra) notch(n[0], n[1], ow, od, h, len(n) > 2 ? n[2] : undef);
   }

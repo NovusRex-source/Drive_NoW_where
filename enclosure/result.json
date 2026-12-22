@@ -1,6 +1,6 @@
 {
     "error_string": "Success.",
-    "export_time": 1101,
+    "export_time": 1065,
     "plate_index": 0,
     "prepare_time": 67,
     "return_code": 0,
@@ -15,12 +15,12 @@
                     "total_used_g": 137.32833862304688
                 }
             ],
-            "generate_support_material_time": 96,
+            "generate_support_material_time": 79,
             "id": 1,
-            "infill_time": 5704,
+            "infill_time": 5632,
             "layer_filament_change": 0,
-            "main_predication": 17480.484375,
-            "make_perimeters_time": 370,
+            "main_predication": 17481.310546875,
+            "make_perimeters_time": 374,
             "obj_cached_cnt": 0,
             "objects": [
                 {
@@ -63,9 +63,9 @@
                     "triangle_count": 1220
                 }
             ],
-            "sliced_time": 7856,
-            "sliced_time_with_cache": 1270,
-            "total_predication": 17499.751953125,
+            "sliced_time": 7759,
+            "sliced_time_with_cache": 1265,
+            "total_predication": 17500.578125,
             "triangle_count": 13928,
             "warning_message": ""
         }
