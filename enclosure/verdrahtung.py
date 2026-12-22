@@ -19,10 +19,10 @@ CHAR_W = 0.72         # Zeichenbreite / Schriftgrösse (Liberation Sans, grob)
 
 # Leitungen: Name, Punkte. Endpunkte an einer Tasche müssen in einer Aussparung liegen.
 ROUTES = [
-    ("12V Zuendschloss", [(65, 80), (65, 77.5), (22, 77.5), (22, 80)]),
+    ("12V Zuendschloss", [(39, 80), (39, 77.5), (22, 77.5), (22, 80)]),
     ("+12V_S1",          [(18, 80), (18, 54.6)]),
-    ("GND",              [(68, 80), (68, 72.5), (25, 72.5), (25, 54.6)]),
-    ("+12V_PROT",        [(37.6, 45), (43, 45), (43, 64), (84, 64), (84, 14), (78.6, 14)]),
+    ("GND",              [(45, 80), (45, 72.5), (25, 72.5), (25, 54.6)]),
+    ("+12V_PROT",        [(37.6, 45), (43, 45), (43, 25), (84, 25), (84, 14), (78.6, 14)]),
     ("VBAT",             [(78.6, 8), (92.4, 8)]),
     ("+5V",              [(92.4, 40), (88, 40), (88, 29.6), (12, 29.6), (12, 26.6)]),
     ("SIG",              [(20, 26.6), (20, 27.6), (64, 27.6), (64, 30.4)]),
@@ -31,18 +31,17 @@ ROUTES = [
 ]
 # Beschriftung: Text, Mitte x, Mitte y, Drehung, Schriftgrösse
 LABELS = [
-    ("12V ZUENDSCHLOSS", 45, 75, 0, 2.4),
-    ("GND", 47, 70.2, 0, 2.4),
+    ("12V ZUENDSCHLOSS", 32, 75, 0, 2.0),
+    ("GND", 35, 70, 0, 2.4),
     ("+12V S1", 11, 66, 0, 2.2),
-    ("12V PROT", 63, 67, 0, 2.4),
+    ("12V PROT", 45.9, 38, 90, 2.2),
     ("VBAT", 85.5, 4.5, 0, 2.2),
     ("+5V", 90.3, 34, 90, 2.2),
     ("SPI", 32, 24.8, 0, 2.2),
-    ("I2C", 59, 25.4, 0, 2.2),
-    ("UART", 71, 25.4, 0, 2.2),
+    ("SIG", 5.5, 29, 0, 1.8),   # Signalbündel: SPI zur SD, I2C zum INA226, UART zum GPS
 ]
 # Durchbrüche Rückwand (Innenseite y = 80): Kabel enden dort
-BACK = {"S1": (20, 10.1), "Druckausgleich": (42, 12.2), "Verschraubung": (65, 12.2)}
+BACK = {"S1": (20, 10.1), "Verschraubung": (42, 12.2), "Druckausgleich": (65, 12.2)}
 
 
 def parse_modules(path="gehaeuse.scad"):

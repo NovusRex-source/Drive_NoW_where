@@ -49,11 +49,11 @@ tab_hole  = 6.5;
 // ---------- Rückwand ----------
 // Kabelverschraubung M12x1,5: 4-adriges Kabel (Plus Zündschloss, Masse, 2x Reserve)
 gland_d   = 12.2;
-gland_x   = 65;
+gland_x   = 42;            // neben dem Schalter: kurze Wege zu S1 und Masse-Stern
 gland_z   = 14;
 // Druckausgleichselement M12x1,5
 vent_d    = 12.2;
-vent_x    = 42;
+vent_x    = 65;
 vent_z    = 18;
 // Wippschalter KCD11 (Snap-in): Ausschnitt 10 × 15, Rahmen 15 × 21. Rastnasen brauchen dünne Wand.
 switch     = true;
@@ -62,7 +62,7 @@ switch_z   = 15;
 switch_w   = 10.1;      // quer (X)
 switch_h   = 15.1;      // hoch (Z)
 switch_pan = 1.5;       // Wandstärke am Schalter
-switch_rec = [14, 19];  // innere Aussparung für die Rastnasen (X, Z)
+switch_rec = [12.4, 19]; // innere Aussparung für die Rastnasen (X, Z). Passprobe: 14 hatte je 1 mm Spiel
 // USB-C-Ladeport: Ausschnitt für die Buchse des PD-Moduls (Stecker mit Umspritzung passt durch)
 usb_pd     = AUS;       // Lademodul SW3518S nur in der Ausbau-Variante
 usb_pd_x   = AUS ? 127.5 : 98;
@@ -88,6 +88,12 @@ rim_t   = 1.2;          // Wandstärke der Taschen
 // Nach Passprobe 2: diese Taschen innen 0,5 mm enger (0,25 je Seite), Aussenmass bleibt
 tight   = ["SD", "INA226", "LM2596", "GPS"];
 tight_d = 0.25;
+// Vorne an der Klappe: Rand nicht ganz offen, sondern eine Lippe so hoch wie die Platine.
+// Hält die Platine nach vorne, USB-C-Stecker und Karte gehen darüber hinweg.
+front_lip = [["ESP32S3", 0.8], ["SD", 1.2]];
+// Volles Podest schmaler, damit Lötstellen und Stiftenden der Stiftleisten Platz haben
+// [Name, [links, vorne, rechts, hinten]] zusätzlicher Abstand vom Platinenrand
+relief = [["ESP32S3", [3.5, 0, 3.5, 0]], ["IMU", [0, 0, 0, 3.5]]];
 rim_h   = 3;            // Höhe der Taschen über Podest/Abstandshalter
 
 // Aussenmasse gemessen, Lochpositionen aus dem Foto (ca. ±0,5 mm).
@@ -106,7 +112,8 @@ modules_basis = [
    [["back", 12]]],
   // INA226: Schraubklemme rechts, Löcher Mitte-Mitte ca. 15,2 (aussen 18)
   // Stiftleiste links, Schraubklemme rechts: Aussparungen für die Kabel
-  ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8,
+  // Dome 4 mm: Beinchen der Schraubklemme stehen unten ca. 3,5 mm vor
+  ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        4, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8,
    [["left", 14], ["right", 18], ["back", 8, 4]]],
   // LM2596HVS: IN-Seite vorne, Löcher diagonal
   // IN+/IN- vorne, OUT+/OUT- hinten an den Ecken: breite Aussparungen vorne und hinten
@@ -222,14 +229,20 @@ module pocket(m) {
   difference() {
     cube([ow, od, h]);
     translate([rim_t + t, rim_t + t, -1]) cube([w + 2*clear - 2*t, d + 2*clear - 2*t, h + 2]);
-    notch(m[10], m[11], ow, od, h);
+    lip = [for (l = front_lip) if (l[0] == m[0]) l[1]];
+    if (m[10] == "front" && len(lip) > 0)
+      translate([0, 0, so + lip[0] + 1]) notch(m[10], m[11], ow, od, h);
+    else
+      notch(m[10], m[11], ow, od, h);
     for (n = extra) notch(n[0], n[1], ow, od, h, len(n) > 2 ? n[2] : undef);
   }
   if (so > 0 && len(m[8]) == 0)
     // volles Podest
-    translate([x + 1, y + 1, floor_t]) cube([w - 2, d - 2, so]);
+    let (rl = [for (q = relief) if (q[0] == m[0]) q[1]], e = len(rl) > 0 ? rl[0] : [0, 0, 0, 0])
+      translate([x + 1 + e[0], y + 1 + e[1], floor_t]) cube([w - 2 - e[0] - e[2], d - 2 - e[1] - e[3], so]);
   for (hp = m[8])
-    translate([x + hp[0], y + hp[1], floor_t]) cylinder(d = m[9] + 3.5, h = so);
+    // M2-Dome dünner: Stiftleiste der SD-Platine liegt nahe an den Löchern
+    translate([x + hp[0], y + hp[1], floor_t]) cylinder(d = m[9] + (m[9] < 2 ? 2.4 : 3.5), h = so);
 }
 
 module pilots(m) {
@@ -239,8 +252,15 @@ module pilots(m) {
 }
 
 module label(m) {
-  translate([m[1] + wall + m[3] / 2, m[2] + wall + m[4] / 2, floor_t - 0.6])
-    linear_extrude(1) text(m[0], size = min(3.2, (m[3] - 3) / (0.72 * len(m[0]))), halign = "center", valign = "center");
+  rl = [for (q = relief) if (q[0] == m[0]) q[1]];
+  e = len(rl) > 0 ? rl[0] : [0, 0, 0, 0];
+  lw = m[3] - e[0] - e[2]; ld = m[4] - e[1] - e[3];
+  // schmales Podest: Schrift längs drehen
+  rot = ld > lw * 1.3;
+  len_ = rot ? ld : lw;
+  translate([m[1] + wall + e[0] + lw / 2, m[2] + wall + e[1] + ld / 2, floor_t - 0.6])
+    rotate(rot ? 90 : 0)
+    linear_extrude(1) text(m[0], size = min(3.2, (len_ - 3) / (0.72 * len(m[0]))), halign = "center", valign = "center");
 }
 
 // Rahmen der Service-Klappe vor der Vorderwand
@@ -372,11 +392,66 @@ module lid() {
       translate([p[0], p[1], -1]) cylinder(d = screw_d, h = lid_t + 2);
       translate([p[0], p[1], -1]) cylinder(d = screw_head, h = 1 + 1.2);
     }
+    // Schaltplan auf der Innenseite (oben beim Druck), lesbar beim Blick in den abgenommenen Deckel
+    translate([(out_w - 100) / 2, (out_d - 70) / 2, lid_t - 0.6])
+      linear_extrude(1) lid_schematic();
     g = modules[search(["GPS"], modules, 1, 0)[0]];
     translate([g[1] + wall + g[3] / 2, out_d - (g[2] + wall + g[4] / 2), -0.01])
       mirror([0, 1, 0]) linear_extrude(0.6)
         text("GPS", size = 6, halign = "center", valign = "center");
   }
+}
+
+// ---------- Schaltplan für die Deckel-Innenseite (2D, 100 × 70 mm) ----------
+sch_font = "Liberation Sans:style=Bold";
+sch_line = 0.7;
+
+module sch_text(t, x, y, size = 2.6, ha = "left") {
+  translate([x, y]) text(t, size = size, font = sch_font, halign = ha, valign = "center");
+}
+module sch_box(t, x, y, w, h = 7.5) {
+  difference() {
+    translate([x, y - h / 2]) square([w, h]);
+    translate([x + sch_line, y - h / 2 + sch_line]) square([w - 2 * sch_line, h - 2 * sch_line]);
+  }
+  sch_text(t, x + w / 2, y, 2.6, "center");
+}
+// Pfeil von (x1,y1) nach (x2,y2), waagrecht oder senkrecht
+module sch_arrow(x1, y1, x2, y2) {
+  hull() { translate([x1, y1]) circle(d = sch_line, $fn = 8); translate([x2, y2]) circle(d = sch_line, $fn = 8); }
+  a = atan2(y2 - y1, x2 - x1);
+  translate([x2, y2]) rotate(a) polygon([[0, 0], [-2.2, 1.2], [-2.2, -1.2]]);
+}
+
+module lid_schematic() {
+  sch_text("DRIVE NOW WHERE  -  BLACKBOX", 0, 67, 3.2);
+  // Versorgung: oben links nach rechts, dann unten zurück zum ESP
+  ya = 57; yb = 44;
+  sch_box("12V KEY", 0, ya, 18.5);
+  sch_arrow(18.5, ya, 23.5, ya);
+  sch_box("F 5A", 24, ya, 12);
+  sch_arrow(36, ya, 42.5, ya);
+  sch_box("S1", 43, ya, 9);
+  sch_arrow(52, ya, 58.5, ya);
+  sch_box("D1 1N4007", 59, ya, 22);
+  sch_arrow(70, ya - 3.75, 70, yb + 4.5);
+  sch_box("INA226", 60, yb, 20);
+  sch_arrow(60, yb, 52.5, yb);
+  sch_box("LM2596 5,1V", 23.5, yb, 29);
+  sch_arrow(23.5, yb, 19.5, yb);
+  sch_box("ESP 5V", 0, yb, 19);
+  sch_text("IN+ > IN-", 82, yb, 2.2);
+  sch_text("GND: alles zum Masse-Stern (Lochraster)", 0, 35, 2.4);
+  sch_text("LM2596 vor dem Anschliessen auf 5,1 V stellen", 0, 31, 2.4);
+  translate([0, 28]) square([100, sch_line]);
+  // Pinbelegung ESP32-S3 Super Mini
+  pins1 = ["IO1  INA ALERT", "IO2  IMU INT", "IO4  RPM PC817", "IO5  GPS TX", "IO6  GPS RX", "IO7  DS18B20"];
+  pins2 = ["IO8  I2C SDA", "IO9  I2C SCL", "IO10 SD CS", "IO11 SD MOSI", "IO12 SD SCK", "IO13 SD MISO"];
+  for (i = [0 : 5]) {
+    sch_text(pins1[i], 0, 24.5 - i * 3.7, 2.5);
+    sch_text(pins2[i], 52, 24.5 - i * 3.7, 2.5);
+  }
+  sch_text("I2C: INA 0x40  MPU 0x68  OLED 0x3C", 0, 1.2, 2.5);
 }
 
 module dummies() {

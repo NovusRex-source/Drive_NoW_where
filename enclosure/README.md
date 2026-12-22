@@ -24,8 +24,8 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 - **Vorne: Service-Klappe** über dem Kartenschlitz der microSD und dem USB-C des ESP32. Die Klappe hat eine Dichtzunge, der Rahmen eine Dichtnut für 2-mm-Schnur. Befestigung mit 2 × M3 (Rändelschrauben gehen ohne Werkzeug).
 - **Hinten:**
   - Wippschalter KCD11 (Ausschnitt 10 × 15 mm, Wand dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen)
+  - Kabelverschraubung M12 für ein 4-adriges Kabel: Plus vom Zündschloss, Masse, zwei Adern Reserve. Sitzt direkt neben dem Schalter, damit Plus und Masse kurz zu S1 und zum Masse-Stern laufen
   - Druckausgleichselement M12
-  - Kabelverschraubung M12 für ein 4-adriges Kabel: Plus vom Zündschloss, Masse, zwei Adern Reserve
 - **Links/rechts:** Laschen mit 6,5-mm-Loch für M6 zur Montageplatte.
 
 | | Mass |
@@ -39,14 +39,20 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 |---|---|---|---|
 | ESP32-S3 Super Mini | 18 × 23 × 4 | Tasche auf 6-mm-Podest | USB-C zeigt zur Klappe |
 | microSD | 18 × 18 × 3 | 2 × M2 auf 6-mm-Domen | Kartenschlitz zeigt zur Klappe, Aussparung 14,5 mm für den Kartenhalter |
-| INA226 | 27 × 20 × 12 | 2 × M3 auf 2,5-mm-Domen | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm). Aussparungen links (Stiftleiste) und rechts (Schraubklemme) |
+| INA226 | 27 × 20 × 12 | 2 × M3 auf 4-mm-Domen (Platz für die Beinchen der Schraubklemme) | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm). Aussparungen links (Stiftleiste) und rechts (Schraubklemme) |
 | LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3-mm-Domen | Poti von oben erreichbar. Breite Aussparungen vorne (IN) und hinten (OUT) |
 | Lochraster (Tasche „SCHUTZ“) | 30 × 20 × 14 | Tasche | Verpolschutz D1 (1N4007), Masse-Stern, D5 bei Ausbau. Mass geschätzt |
 | GPS G10A-F30 | 28 × 28 × 8 | Tasche mit 6 mm hohem Rand | Antenne nach oben zum Deckel, Aussparung 10 mm für den Stecker |
 
 Die Aussenmasse sind gemessen. Die Lochpositionen stammen aus dem Foto (ca. ±0,5 mm).
 
-**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Der Name jedes Moduls ist in seine Tasche eingraviert. Spiel in den Taschen: ESP32 und Lochraster 0,4 mm je Seite, SD, INA226, LM2596 und GPS nach der zweiten Passprobe 0,15 mm je Seite (`tight` in `gehaeuse.scad`). Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` ändern und neu exportieren.
+**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Der Name jedes Moduls ist in seine Tasche eingraviert. Spiel in den Taschen: ESP32 und Lochraster 0,4 mm je Seite, SD, INA226, LM2596 und GPS nach der zweiten Passprobe 0,15 mm je Seite (`tight` in `gehaeuse.scad`).
+
+![Deckel innen](img/deckel_innen.png)
+
+**Deckel:** Auf der Innenseite ist der Schaltplan eingraviert (Versorgungskette, Masse, Pinbelegung, I2C-Adressen). Er liegt beim Druck oben und ist lesbar, wenn der Deckel abgenommen vor dir liegt.
+
+**Stiftleisten:** Die Taschen sind für Stiftleisten mit dem Kunststoff **oben** und den langen Stiften nach oben ausgelegt. Unten stehen dann nur die kurzen Enden (ca. 3 mm) vor. Unter dem ESP ist das Podest dafür links und rechts 3,5 mm schmaler, die M2-Dome der SD-Platine sind dünner. Vorne an ESP und SD bleibt eine niedrige Lippe statt einer offenen Aussparung: Sie hält die Platine, USB-C-Stecker und Karte gehen darüber hinweg. Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` ändern und neu exportieren.
 
 ### Kabelwege
 
@@ -59,19 +65,19 @@ cd enclosure
 python3 verdrahtung.py
 ```
 
-Geprüft wird: Kein Kabelweg läuft durch eine fremde Tasche, jeder Endpunkt an einer Tasche liegt in einer Aussparung, parallele Leitungen haben Abstand, Beschriftungen liegen frei. Aktuell: 9 Leitungen, 0 Fehler, 2 Kreuzungen (+5V kreuzt +12V_PROT und die Signalleitungen).
+Geprüft wird: Kein Kabelweg läuft durch eine fremde Tasche, jeder Endpunkt an einer Tasche liegt in einer Aussparung, parallele Leitungen haben Abstand, Beschriftungen liegen frei. Aktuell: 9 Leitungen, zusammen ca. 34 cm, 0 Fehler, 4 Kreuzungen (+12V_PROT kreuzt +5V, SIG und I2C; +5V kreuzt SIG). Kreuzungen sind bei isolierter Litze und Gleichstrom unkritisch.
 
 | Rille | Von → Nach | Adern |
 |---|---|---|
 | 12V ZUENDSCHLOSS | Kabelverschraubung → S1 | Plus vom Zündschloss |
 | +12V S1 | S1 → Lochraster (D1) | |
 | GND | Kabelverschraubung → Lochraster (Masse-Stern) | Masse |
-| 12V PROT | Lochraster → INA226 IN+ (Schraubklemme) | hinter dem GPS herum |
+| 12V PROT | Lochraster → INA226 IN+ (Schraubklemme) | vorne zwischen INA226 und Signalkanal |
 | VBAT | INA226 IN− → LM2596 IN+ | |
 | +5V | LM2596 OUT+ → ESP 5V | |
-| SPI | ESP → microSD | CS, MOSI, SCK, MISO, 3V3, GND |
-| I2C | ESP → INA226 Stiftleiste | SDA, SCL, ALERT, 3V3, GND |
-| UART | ESP → GPS-Stecker | TX, RX, 3V3, GND |
+| SIG / SPI | ESP → microSD | CS, MOSI, SCK, MISO, 3V3, GND |
+| SIG / I2C | ESP → INA226 Stiftleiste | SDA, SCL, ALERT, 3V3, GND |
+| SIG / UART | ESP → GPS-Stecker | TX, RX, 3V3, GND |
 
 Die Masse vom Masse-Stern zu LM2596 (IN−/OUT−) und den Modulen läuft mit den jeweiligen Leitungen mit und ist nicht eigens eingezeichnet. Die Rillen gibt es nur in der Passplatte der Basis-Variante, nicht im Gehäuse.
 
