@@ -26,7 +26,6 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
   - Wippschalter KCD11 (Ausschnitt 10 × 15 mm, Wand dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen)
   - Druckausgleichselement M12
   - Kabelverschraubung M12 für ein 4-adriges Kabel: Plus vom Zündschloss, Masse, zwei Adern Reserve
-  - USB-C-Ladeport: Ausschnitt 13 × 7,5 mm für die Buchse des PD-Moduls. Der Stecker mit Umspritzung passt durch.
 - **Links/rechts:** Laschen mit 6,5-mm-Loch für M6 zur Montageplatte.
 
 | | Mass |
@@ -39,26 +38,19 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 | Modul | Mass B × T × H (mm) | Befestigung | Hinweis |
 |---|---|---|---|
 | ESP32-S3 Super Mini | 18 × 23 × 4 | Tasche auf 6-mm-Podest | USB-C zeigt zur Klappe |
-| microSD | 18 × 18 × 3 | 2 × M2 auf 6-mm-Domen | Kartenschlitz zeigt zur Klappe |
-| INA226 | 27 × 20 × 12 | 2 × M3 auf 2,5-mm-Domen | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm) |
-| LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3-mm-Domen | Poti von oben erreichbar |
-| Lochraster | 30 × 20 × 14 | Tasche | Verpolschutz D1, Masse-Stern. Mass geschätzt |
-| GPS G10A-F30 | 28 × 28 × 8 | Tasche | Antenne nach oben zum Deckel |
-| USB-C-PD-Modul | 32 × 22 × 8 | Tasche auf 5-mm-Podest | **Platzhalter**, siehe unten |
+| microSD | 18 × 18 × 3 | 2 × M2 auf 6-mm-Domen | Kartenschlitz zeigt zur Klappe, Aussparung 14,5 mm für den Kartenhalter |
+| INA226 | 27 × 20 × 12 | 2 × M3 auf 2,5-mm-Domen | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm). Aussparungen links (Stiftleiste) und rechts (Schraubklemme) |
+| LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3-mm-Domen | Poti von oben erreichbar. Breite Aussparungen vorne (IN) und hinten (OUT) |
+| Lochraster (Tasche „SCHUTZ“) | 30 × 20 × 14 | Tasche | Verpolschutz D1 (1N4007), Masse-Stern, D5 bei Ausbau. Mass geschätzt |
+| GPS G10A-F30 | 28 × 28 × 8 | Tasche mit 6 mm hohem Rand | Antenne nach oben zum Deckel, Aussparung 10 mm für den Stecker |
 
 Die Aussenmasse sind gemessen. Die Lochpositionen stammen aus dem Foto (ca. ±0,5 mm).
 
-**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` ändern und neu exportieren.
+**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Der Name jedes Moduls ist in seine Tasche eingraviert. Passt etwas nicht, den Wert in der Liste `modules` in `gehaeuse.scad` ändern und neu exportieren.
 
 ### USB-C-Ladeport
 
-Für das Handy braucht es ein **PD-Quellmodul** (12 V rein, USB-C PD raus), z. B. mit SW3518S oder IP6538. Das CH224K-Modul geht dafür nicht: Es ist ein Trigger und fordert selbst Spannung an, statt sie zu liefern.
-
-Nach dem Kauf in `gehaeuse.scad` anpassen:
-- Eintrag `USB-PD` in `modules` (Masse, Podesthöhe)
-- `usb_pd_x` und `usb_pd_z` (Lage der Buchse)
-
-Das Modul erzeugt beim Laden etwa 2 W Wärme in der geschlossenen Box. Bei Dauerbetrieb im Sommer die Temperatur prüfen.
+Die Basis-Variante hat keinen Ladeport mehr. Das SW3518S-Lademodul (Erweiterung E1) sitzt in der [Ausbau-Variante](#variante-ausbau-theoretisch). Das violette „Usb-Pwr“-Modul mit den DIP-Schaltern ist ein PD-Trigger (wie der CH224K): Es fordert am USB-C-Netzteil 5–20 V an und dient nur als Labornetzteil am Tisch. Ins Gehäuse kommt es nicht.
 
 ## Montageplatte
 
@@ -124,8 +116,8 @@ Im Ordner [`druck/`](druck/) liegen fertig geslicte Dateien für den A1 mit 0,4-
 
 | Datei | Teile | Einstellungen | Zeit | PETG |
 |---|---|---|---|---|
-| `01_passplatte_test.gcode.3mf` | Passplatte | 3 Wände, 15 % | ca. 51 min | 22 g |
-| `02_gehaeuse.gcode.3mf` | Unterteil, Deckel | 4 Wände, 30 % | ca. 4 h 30 min | 122 g |
+| `01_passplatte_test.gcode.3mf` | Passplatte | 3 Wände, 15 % | ca. 48 min | 20 g |
+| `02_gehaeuse.gcode.3mf` | Unterteil, Deckel | 4 Wände, 30 % | ca. 4 h 20 min | 120 g |
 | `03_montage.gcode.3mf` | Montageplatte, XT60-Halter, Klappe | 5 Wände, 40 % | ca. 5 h 35 min | 136 g |
 
 Alle: 0,2 mm Schicht, Gyroid, 5 Deck- und 4 Bodenschichten, keine Stützen.

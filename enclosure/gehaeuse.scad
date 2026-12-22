@@ -64,7 +64,7 @@ switch_h   = 15.1;      // hoch (Z)
 switch_pan = 1.5;       // Wandstärke am Schalter
 switch_rec = [14, 19];  // innere Aussparung für die Rastnasen (X, Z)
 // USB-C-Ladeport: Ausschnitt für die Buchse des PD-Moduls (Stecker mit Umspritzung passt durch)
-usb_pd     = true;
+usb_pd     = AUS;       // Lademodul SW3518S nur in der Ausbau-Variante
 usb_pd_x   = AUS ? 127.5 : 98;
 usb_pd_z   = AUS ? 6 : 9;         // Mitte über Boden: Podest 5 + Platine 1,6 + halbe Buchse. Nach Kauf anpassen
 usb_pd_cut = [13, 7.5];
@@ -91,26 +91,29 @@ rim_h   = 3;            // Höhe der Taschen über Podest/Abstandshalter
 // Lochkoordinaten: Lochmitte ab linker vorderer Platinenecke.
 // Podest: Höhe des Abstandshalters. Ohne Löcher wird daraus ein volles Podest.
 // [Name, x, y, Breite, Tiefe, Bauhöhe, Farbe, Podest,
-//  [[Loch-x, Loch-y], ...], Vorbohrung, Aussparung ("left"/"right"/"front"/"back"), Aussparungsbreite]
+//  [[Loch-x, Loch-y], ...], Vorbohrung, Aussparung ("left"/"right"/"front"/"back"), Aussparungsbreite,
+//  optional: weitere Aussparungen [[Seite, Breite], ...], optional: Randhöhe über Podest (Standard rim_h)]
 modules_basis = [
   // ESP32-S3 Super Mini: USB-C nach vorne zur Klappe, steht 2 mm über
   ["ESP32S3",  8,    2, 18.0, 23.0,  4, "DimGray",    6, [], 0, "front", 10],
   // microSD: Kartenschlitz nach vorne zur Klappe (Karte steht 2,5 mm über), Löcher M2
-  ["SD",      29.5, 2.5, 18.0, 18.0, 3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 13],
+  ["SD",      29.5, 2.5, 18.0, 18.0, 3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 14.5],
   // INA226: Schraubklemme rechts, Löcher Mitte-Mitte ca. 15,2 (aussen 18)
-  ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8],
+  // Stiftleiste links, Schraubklemme rechts: Aussparungen für die Kabel
+  ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        2.5, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8,
+   [["left", 14], ["right", 18]]],
   // LM2596HVS: IN-Seite vorne, Löcher diagonal
-  ["LM2596",  94,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 8],
+  // IN+/IN- vorne, OUT+/OUT- hinten an den Ecken: breite Aussparungen vorne und hinten
+  ["LM2596",  94,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 17,
+   [["back", 17]]],
   // Lochraster: Verpolschutz D1, Masse-Stern
   ["SCHUTZ",   6,  33,   30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8],
   // GPS G10A-F30: Antenne nach oben
-  ["GPS",     50,   28, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 8],
-  // USB-C-Lademodul SW3518S (Erweiterung E1), Platzhalter: Masse nach Lieferung anpassen (ca. 45-50 x 17 x 15)
-  ["USB-PD",  82,   56, 32.0, 22.0,  8, "Purple",     5, [], 0, "back", 12],
+  ["GPS",     50,   28, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 10, [], 6],
 ];
 
 // Ausbau, theoretisch: wie basis, 23 mm breiter. Masse der neuen Module geschätzt, nach Kauf messen
-modules_ausbau = concat(modules_basis_ohne_pd(), [
+modules_ausbau = concat(modules_basis, [
   // IMU (MPU6050 GY-521) fest auf dem Boden (volles Podest, festschrauben oder kleben)
   ["IMU",     10,   58, 21.0, 16.0,  3, "Gold",       2, [], 0, "right", 6],
   // Lochraster Sensoranschlüsse: PC817 Drehzahl, DS18B20 mit 4,7 kOhm
@@ -119,7 +122,6 @@ modules_ausbau = concat(modules_basis_ohne_pd(), [
   ["SW3518",  119,  28, 17.0, 50.0, 15, "Purple",     0, [], 0, "back", 12],
 ]);
 
-function modules_basis_ohne_pd() = [for (m = modules_basis) if (m[0] != "USB-PD") m];
 
 modules = AUS ? modules_ausbau : modules_basis;
 
@@ -186,18 +188,25 @@ module tabs() {
   }
 }
 
+module notch(side, nw, ow, od, h) {
+  if (side == "front") translate([ow/2 - nw/2, -1, -1]) cube([nw, rim_t + 2, h + 2]);
+  if (side == "back")  translate([ow/2 - nw/2, od - rim_t - 1, -1]) cube([nw, rim_t + 2, h + 2]);
+  if (side == "left")  translate([-1, od/2 - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
+  if (side == "right") translate([ow - rim_t - 1, od/2 - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
+}
+
 module pocket(m) {
   x = m[1] + wall; y = m[2] + wall; w = m[3]; d = m[4];
-  so = m[7]; nside = m[10]; nw = m[11];
-  ow = w + 2*(clear + rim_t); od = d + 2*(clear + rim_t); h = rim_h + so;
+  so = m[7];
+  extra = len(m) > 12 ? m[12] : [];
+  rh = len(m) > 13 ? m[13] : rim_h;
+  ow = w + 2*(clear + rim_t); od = d + 2*(clear + rim_t); h = rh + so;
   translate([x - clear - rim_t, y - clear - rim_t, floor_t])
   difference() {
     cube([ow, od, h]);
     translate([rim_t, rim_t, -1]) cube([w + 2*clear, d + 2*clear, h + 2]);
-    if (nside == "front") translate([ow/2 - nw/2, -1, -1]) cube([nw, rim_t + 2, h + 2]);
-    if (nside == "back")  translate([ow/2 - nw/2, od - rim_t - 1, -1]) cube([nw, rim_t + 2, h + 2]);
-    if (nside == "left")  translate([-1, od/2 - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
-    if (nside == "right") translate([ow - rim_t - 1, od/2 - nw/2, -1]) cube([rim_t + 2, nw, h + 2]);
+    notch(m[10], m[11], ow, od, h);
+    for (n = extra) notch(n[0], n[1], ow, od, h);
   }
   if (so > 0 && len(m[8]) == 0)
     // volles Podest
@@ -308,6 +317,10 @@ module test_plate() {
       for (m = modules) pocket(m);
     }
     for (m = modules) pilots(m);
+    // Namen eingraviert, damit klar ist, welche Tasche wofür ist
+    for (m = modules)
+      if (m[7] > 0 && len(m[8]) == 0) translate([0, 0, m[7]]) label(m);
+      else label(m);
   }
 }
 
