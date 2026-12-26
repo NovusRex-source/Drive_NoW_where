@@ -26,13 +26,16 @@ Die Firmware ist zum ersten Mal kompiliert, geflasht und am Tisch gelaufen. Vers
 | USB | Zuerst wurde der ESP nicht erkannt. Es lag am Kabel: Das erste konnte nur laden. |
 | Flash | Die erste Firmware passte nicht in die App-Partition (1 980 736 Byte bei 1 966 080 Byte Platz), der ESP startete endlos neu. Eine eigene Partitionstabelle (`firmware/partitions.csv`) behebt das, die App belegt jetzt 95 %. |
 | GPS G10A-F30 | Zuerst kam kein einziges Byte an. Eine Pin-Suche fand das Signal auf IO6 statt IO5: Das GPS steckte an IO6/IO7. Nach dem Umstecken auf IO5 (TX) und IO6 (RX) antwortet es. Ab Werk lief es mit 38400 Baud, die Firmware hat es auf 115200 Baud umgestellt und das gespeichert. Drinnen nach mehreren Minuten noch kein Fix (0 Satelliten), der Test am Fenster oder draussen folgt. |
-| INA226 | Antwortet über I2C. Ohne Spannung am Eingang misst er 0,00 V. Mit dem 5V-Pin des ESP an INPUT + misst er 4,33–4,35 V und 12 mA, stabil. Bei lockerem Kontakt sank die Anzeige langsam von 0,95 auf 0,90 V, wie bei einem offenen Eingang. |
-| BLE | Der ESP ist als `DriveNoWwhere` sichtbar, das Handy hat sich mit PIN gekoppelt. Neu ist der Befehl `DEBUG`: Er schickt alle 2 s eine Statuszeile über USB und BLE. |
+| INA226 | Antwortet über I2C. Ohne Spannung am Eingang misst er 0,00 V. Am 5V-Pin des ESP misst er 4,35 V und 12 mA, an einer 1,5-V-Batterie 1,13 V und 0 mA (vermutlich eine teilweise entladene Batterie, das Multimeter zum Gegenprüfen fehlt noch). Bei lockerem Kontakt sank die Anzeige langsam von 0,95 auf 0,90 V, wie bei einem offenen Eingang. |
+| BLE | Der ESP ist als `DriveNoWwhere` sichtbar, das Handy hat sich mit PIN gekoppelt. Neu ist der Befehl `DEBUG`: Er schickt alle 2 s eine Statuszeile über USB und BLE. Die App „BLE Controller“ zeigt die Zeilen im Terminal an. Die Zeilen mit „□□□“ sind das binäre Live-Paket (24 Byte, 1 Hz), das die App als Text darstellt. Dass jede Zeile doppelt erscheint, liegt an der App: Die Firmware sendet jede Zeile nur einmal. |
 | SD (simuliert) | LittleFS eingebunden, 40 von 64 KB frei. |
+| GPS-Fix | nicht möglich, der Test lief im Keller |
+
+<img src="img/fortschritt/ble_debug.jpg" alt="Debug-Zeilen über BLE im Handy-Terminal" width="300">
 
 **Erkenntnisse:**
 - Die 4,35 V statt 5 V am 5V-Pin sind über USB normal. Der Laptop-Port, das Kabel und wahrscheinlich eine Schutzdiode auf dem Super Mini verlieren Spannung.
-- Die Spannung kommt nicht verzögert, weil der INA226 mittelt: Er braucht für einen Messwert nur etwa 35 ms. Die Verzögerung kommt von der Debug-Zeile, die nur alle 2 s erscheint.
+- Die Verzögerung liegt nicht am Mittelwert des INA226: Er braucht für einen Messwert nur etwa 35 ms. Die Verzögerung kommt von der Debug-Zeile, die nur alle 2 s erscheint.
 - Pinplan und Verdrahtung vor dem ersten Einschalten vergleichen. Vertauschte Pins fallen sonst erst als „keine Antwort“ auf.
 
 **Nächste Schritte:**
