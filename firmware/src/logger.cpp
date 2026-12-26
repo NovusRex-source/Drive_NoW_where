@@ -2,7 +2,7 @@
 // Hartes Abschalten: CSV alle 5 s gesichert, JSON alle 30 s, beim nächsten Start aus der CSV fertig berechnet.
 
 #include "app.h"
-#include <SD.h>
+#include "storage.h"
 #include <SPI.h>
 #include <ArduinoJson.h>
 #include <vector>
@@ -64,14 +64,26 @@ static String csvPath(const String& n) { return "/trips/" + n + ".csv"; }
 static String jsonPath(const String& n) { return "/trips/" + n + ".json"; }
 
 bool sdBegin() {
+#ifdef SIM_SD
+  // true: beim ersten Start formatieren
+  if (!STORE.begin(true)) {
+    Serial.println("SD (simuliert): LittleFS lässt sich nicht einbinden");
+    return false;
+  }
+  STORE.mkdir("/trips");
+  STORE.mkdir("/uploaded");
+  Serial.printf("SD (simuliert, Flash): ok, %u von %u KB frei\n",
+                (unsigned)((STORE.totalBytes() - STORE.usedBytes()) / 1024), (unsigned)(STORE.totalBytes() / 1024));
+#else
   SPI.begin(PIN_SD_SCK, PIN_SD_MISO, PIN_SD_MOSI, PIN_SD_CS);
-  if (!SD.begin(PIN_SD_CS, SPI, SD_HZ)) {
+  if (!STORE.begin(PIN_SD_CS, SPI, SD_HZ)) {
     Serial.println("SD: keine Karte (FAT32 formatiert?)");
     return false;
   }
-  SD.mkdir("/trips");
-  SD.mkdir("/uploaded");
-  Serial.printf("SD: ok, %llu MB\n", SD.cardSize() / (1024 * 1024));
+  STORE.mkdir("/trips");
+  STORE.mkdir("/uploaded");
+  Serial.printf("SD: ok, %llu MB\n", STORE.cardSize() / (1024 * 1024));
+#endif
   return true;
 }
 
@@ -104,7 +116,7 @@ static void writeSummary(const String& name, const TripStats& s, float crank, bo
   d["trip"] = name;
   d["final"] = final;
   Guard g(sdLock);
-  File f = SD.open(jsonPath(name), FILE_WRITE);
+  File f = STORE.open(jsonPath(name), FILE_WRITE);
   if (!f) return;
   serializeJson(d, f);
   f.close();
@@ -154,7 +166,7 @@ static void finalizeTrip(const String& name) {
   float crank = 0;
   {
     Guard g(sdLock);
-    File j = SD.open(jsonPath(name));
+    File j = STORE.open(jsonPath(name));
     if (j) {
       JsonDocument d;
       if (!deserializeJson(d, j)) {
@@ -168,7 +180,7 @@ static void finalizeTrip(const String& name) {
   int rows = 0;
   {
     Guard g(sdLock);
-    File f = SD.open(csvPath(name));
+    File f = STORE.open(csvPath(name));
     if (!f) return;
     Cols m = mapHeader(f.readStringUntil('\n'));
     Row r;
@@ -178,8 +190,8 @@ static void finalizeTrip(const String& name) {
     }
     f.close();
     if (rows == 0) {
-      SD.remove(csvPath(name));
-      SD.remove(jsonPath(name));
+      STORE.remove(csvPath(name));
+      STORE.remove(jsonPath(name));
       Serial.printf("Fahrt %s leer, gelöscht\n", name.c_str());
       return;
     }
@@ -192,7 +204,7 @@ static void finalizeTrip(const String& name) {
 static std::vector<String> listTrips() {
   std::vector<String> v;
   Guard g(sdLock);
-  File dir = SD.open("/trips");
+  File dir = STORE.open("/trips");
   if (!dir) return v;
   File e;
   while ((e = dir.openNextFile())) {
@@ -228,8 +240,8 @@ static void openTrip() {
   {
     Guard g(sdLock);
     String base = tripName;
-    for (int i = 2; SD.exists(csvPath(tripName)); i++) tripName = base + "_" + i;
-    csv = SD.open(csvPath(tripName), FILE_WRITE);
+    for (int i = 2; STORE.exists(csvPath(tripName)); i++) tripName = base + "_" + i;
+    csv = STORE.open(csvPath(tripName), FILE_WRITE);
     if (csv) {
       csv.println(CSV_HEADER);
       csv.flush();
@@ -259,7 +271,7 @@ static void closeTrip() {
     cfgPut("last_end", String(stats.end));
   } else {
     Guard g(sdLock);
-    SD.remove(csvPath(tripName));
+    STORE.remove(csvPath(tripName));
   }
 }
 
@@ -329,7 +341,15 @@ void loggerTask(void*) {
     appendField(L, s.tempOk, s.tempC, 1);
     {
       Guard g(sdLock);
-      if (csv) {
+      bool room = true;
+#ifdef SIM_SD
+      // 64 KB Flash reichen für etwa 10 min, danach pausiert die Aufzeichnung
+      static bool simFull = false;
+      room = STORE.totalBytes() - STORE.usedBytes() >= 8192;
+      if (!room && !simFull) Serial.println("SD (simuliert): Flash voll, Aufzeichnung pausiert");
+      simFull = !room;
+#endif
+      if (csv && room) {
         csv.println(L);
         if (t - lastFlush >= FLUSH_S) { csv.flush(); lastFlush = t; }
       }
@@ -386,7 +406,7 @@ void logEvent(const char* type) {
   serializeJson(d, j);
   if (s.sdOk) {
     Guard g(sdLock);
-    File f = SD.open("/events.log", FILE_APPEND);
+    File f = STORE.open("/events.log", FILE_APPEND);
     if (f) { f.println(j); f.close(); }
   }
   Serial.println("Ereignis: " + j);

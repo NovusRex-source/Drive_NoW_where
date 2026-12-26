@@ -9,7 +9,7 @@
 #include <PubSubClient.h>
 #include <ArduinoOTA.h>
 #include <ArduinoJson.h>
-#include <SD.h>
+#include "storage.h"
 #include <vector>
 
 static WiFiClient mqNet;
@@ -234,7 +234,7 @@ static bool uploadInflux(const String& name, String url, const String& auth) {
     bool eof;
     {
       Guard g(sdLock);
-      File f = SD.open(path);
+      File f = STORE.open(path);
       if (!f) return false;
       if (pos == 0) ncols = splitCsv(f.readStringUntil('\n'), cols, 20);
       else f.seek(pos);
@@ -274,7 +274,7 @@ static bool uploadInflux(const String& name, String url, const String& auth) {
 
 static bool readFile(const String& path, String& out) {
   Guard g(sdLock);
-  File f = SD.open(path);
+  File f = STORE.open(path);
   if (!f) return false;
   out = f.readString();
   f.close();
@@ -285,8 +285,8 @@ static void moveUploaded(const String& name) {
   Guard g(sdLock);
   for (const char* ext : {".csv", ".json"}) {
     String from = "/trips/" + name + ext, to = "/uploaded/" + name + ext;
-    if (SD.exists(to)) SD.remove(to);
-    SD.rename(from, to);
+    if (STORE.exists(to)) STORE.remove(to);
+    STORE.rename(from, to);
   }
 }
 
@@ -302,7 +302,7 @@ static void uploadTrips() {
   std::vector<String> names;
   {
     Guard g(sdLock);
-    File dir = SD.open("/trips");
+    File dir = STORE.open("/trips");
     File e;
     while (dir && (e = dir.openNextFile())) {
       String n = e.name();

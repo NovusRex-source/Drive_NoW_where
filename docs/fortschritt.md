@@ -9,11 +9,36 @@ Tagebuch zum Bau des Boardcomputers: was entstanden ist, welche Entscheidungen g
 | Planung, Schaltplan, Verkabelung | fertig, siehe [schaltplan.md](schaltplan.md) und [verkabelung.md](verkabelung.md) |
 | Gehäuse (Blackbox) | PLA-Testdruck passt, Deckel mit Schaltplan in Vorbereitung, danach PETG |
 | Montageplatte, XT60-Halter | konstruiert, noch nicht gedruckt |
-| Firmware | geschrieben, noch nicht kompiliert und nicht getestet |
+| Firmware | erster Test am Tisch: GPS, INA226 und BLE laufen, SD simuliert (Modul defekt) |
 | Bordnetz Motorrad | Fotos erfasst, Durchmessen folgt mit neuem Multimeter, siehe [verkabelung.md](verkabelung.md#bestand-bordnetz-ist-zustand) |
 | Einbau am Motorrad | offen |
 
 ---
+
+## 26.12.2026 – Erster Firmware-Test am Tisch
+
+![Testaufbau: ESP32-S3, INA226 und GPS am Steckbrett](img/fortschritt/firmware_test1.jpg)
+
+Die Firmware ist zum ersten Mal kompiliert, geflasht und am Tisch gelaufen. Versorgt wurde der ESP nur über USB. Das SD-Modul ist defekt, deshalb lief die Umgebung `test`: Sie simuliert die SD-Karte mit 64 KB im Flash des ESP ([firmware.md](firmware.md#erster-test-usb-ohne-sd-modul)).
+
+| Teil | Ergebnis |
+|---|---|
+| USB | Zuerst wurde der ESP nicht erkannt. Es lag am Kabel: Das erste konnte nur laden. |
+| Flash | Die erste Firmware passte nicht in die App-Partition (1 980 736 Byte bei 1 966 080 Byte Platz), der ESP startete endlos neu. Eine eigene Partitionstabelle (`firmware/partitions.csv`) behebt das, die App belegt jetzt 95 %. |
+| GPS G10A-F30 | Zuerst kam kein einziges Byte an. Eine Pin-Suche fand das Signal auf IO6 statt IO5: Das GPS steckte an IO6/IO7. Nach dem Umstecken auf IO5 (TX) und IO6 (RX) antwortet es. Ab Werk lief es mit 38400 Baud, die Firmware hat es auf 115200 Baud umgestellt und das gespeichert. Drinnen nach mehreren Minuten noch kein Fix (0 Satelliten), der Test am Fenster oder draussen folgt. |
+| INA226 | Antwortet über I2C. Ohne Spannung am Eingang misst er 0,00 V. Mit dem 5V-Pin des ESP an INPUT + misst er 4,33–4,35 V und 12 mA, stabil. Bei lockerem Kontakt sank die Anzeige langsam von 0,95 auf 0,90 V, wie bei einem offenen Eingang. |
+| BLE | Der ESP ist als `DriveNoWwhere` sichtbar, das Handy hat sich mit PIN gekoppelt. Neu ist der Befehl `DEBUG`: Er schickt alle 2 s eine Statuszeile über USB und BLE. |
+| SD (simuliert) | LittleFS eingebunden, 40 von 64 KB frei. |
+
+**Erkenntnisse:**
+- Die 4,35 V statt 5 V am 5V-Pin sind über USB normal. Der Laptop-Port, das Kabel und wahrscheinlich eine Schutzdiode auf dem Super Mini verlieren Spannung.
+- Die Spannung kommt nicht verzögert, weil der INA226 mittelt: Er braucht für einen Messwert nur etwa 35 ms. Die Verzögerung kommt von der Debug-Zeile, die nur alle 2 s erscheint.
+- Pinplan und Verdrahtung vor dem ersten Einschalten vergleichen. Vertauschte Pins fallen sonst erst als „keine Antwort“ auf.
+
+**Nächste Schritte:**
+- GPS-Fix am Fenster oder draussen
+- neues SD-Modul besorgen
+- Multimeter ersetzen, dann den 5V-Pfad nachmessen und das Bordnetz durchmessen
 
 ## 22.12.2026 – Bestandsaufnahme Bordnetz
 

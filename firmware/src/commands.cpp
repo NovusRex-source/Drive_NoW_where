@@ -1,7 +1,7 @@
 // Befehle über USB-Seriell (pio device monitor) und BLE (Befehls-Characteristic).
 
 #include "app.h"
-#include <SD.h>
+#include "storage.h"
 #include <WiFi.h>
 
 static const char* HELP =
@@ -17,7 +17,20 @@ static const char* HELP =
   "CAL_IMU             Motorrad steht aufrecht: Lage speichern\n"
   "PAGE n              Display-Seite 1-3, 0 = automatisch\n"
   "LS                  Dateien auf der SD-Karte\n"
+  "DEBUG [s]           Debug-Zeile alle s Sekunden (BLE und USB), DEBUG 0 = aus\n"
   "REBOOT              Neustart\n";
+
+String debugLine() {
+  Live s = snapshot();
+  char b[220];
+  snprintf(b, sizeof b,
+           "DBG %lus heap %uk | GPS %s %s sat %u pdop %.1f %.6f,%.6f %.1f km/h | INA %s bus %.2f V %.0f mA | SD %s | BLE %d WLAN %d",
+           (unsigned long)(millis() / 1000), (unsigned)(ESP.getFreeHeap() / 1024),
+           s.gpsOk ? "ok" : "FEHLT", s.fix ? "Fix" : "kein Fix", s.sats, s.pdop,
+           s.lat / 1e7, s.lon / 1e7, s.kmh,
+           s.inaOk ? "ok" : "FEHLT", s.vbus, s.ma, s.sdOk ? "ok" : "FEHLT", s.bleConn, s.wifi);
+  return b;
+}
 
 static String warnList(uint16_t w) {
   String s;
@@ -36,11 +49,11 @@ static String status() {
   r += "GPS: " + String(!s.gpsOk ? "nicht gefunden" : s.fix ? "Fix" : "kein Fix") + ", " + s.sats +
        " Sat, PDOP " + String(s.pdop, 1) + "\n";
   if (s.fix) r += "  " + String(s.lat / 1e7, 6) + ", " + String(s.lon / 1e7, 6) + ", " + String(s.kmh, 1) + " km/h\n";
-  r += "Strom: " + String(!s.inaOk ? "INA226 nicht gefunden" : s.usb ? "USB-Betrieb" : "") +
+  r += "Strom: " + String(!s.inaOk ? "INA226 nicht gefunden" : s.usb ? "USB-Betrieb (Bus " + String(s.vbus, 2) + " V)" : String("")) +
        (s.inaOk && !s.usb ? String(s.vbat, 2) + " V (Bus " + String(s.vbus, 2) + " V)" : "") +
        (s.inaOk ? ", " + String(s.ma, 0) + " mA" : "") + "\n";
   if (s.crankMin > 0) r += "  tiefste Spannung beim Start: " + String(s.crankMin, 2) + " V\n";
-  r += "SD: " + String(s.sdOk ? "ok" : "FEHLER") + ", Fahrt " + (s.trip[0] ? s.trip : "-") + ", " +
+  r += String(STORE_NAME) + ": " + String(s.sdOk ? "ok" : "FEHLER") + ", Fahrt " + (s.trip[0] ? s.trip : "-") + ", " +
        String(s.tripM / 1000.0, 2) + " km, offen " + s.pending + "\n";
   r += "Gesamt " + String(s.odoM / 1000.0, 1) + " km";
   if (s.rangeKm >= 0) r += ", Reichweite " + String((int)s.rangeKm) + " km";
@@ -60,7 +73,7 @@ static String listSd() {
   Guard g(sdLock);
   for (const char* d : {"/trips", "/uploaded"}) {
     r += String(d) + ":\n";
-    File dir = SD.open(d);
+    File dir = STORE.open(d);
     File e;
     while (dir && (e = dir.openNextFile())) {
       r += "  " + String(e.name()) + "  " + String((uint32_t)e.size()) + " B\n";
@@ -107,6 +120,11 @@ String handleCommand(String line) {
   }
   if (cmd == "PAGE") { reqPage = constrain(arg.toInt(), 0, 3); return "OK Seite " + String(reqPage); }
   if (cmd == "LS") return listSd();
+  if (cmd == "DEBUG") {
+    arg.trim();
+    debugS = arg.length() ? constrain(arg.toInt(), 0, 3600) : 2;
+    return debugS ? "OK Debug alle " + String(debugS) + " s" : "OK Debug aus";
+  }
   if (cmd == "REBOOT") { reqReboot = true; return "OK Neustart"; }
   return "ERR unbekannt: " + cmd + " (HELP)";
 }

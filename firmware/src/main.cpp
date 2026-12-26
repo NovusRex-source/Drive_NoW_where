@@ -9,6 +9,10 @@ Live M;
 SemaphoreHandle_t mLock, i2cLock, sdLock;
 volatile bool reqUpload = false, reqResetTrip = false, reqCalImu = false, reqReboot = false, otaActive = false;
 volatile int reqPage = 0;
+#ifndef DEBUG_S
+#define DEBUG_S 0
+#endif
+volatile int debugS = DEBUG_S;
 
 Live snapshot() {
   Guard g(mLock);
@@ -71,6 +75,11 @@ void loop() {
     } else if (buf.length() < 256) {
       buf += c;
     }
+  }
+  static uint32_t lastDbg = 0;
+  if (debugS > 0 && millis() - lastDbg >= (uint32_t)debugS * 1000) {
+    lastDbg = millis();
+    Serial.println(debugLine());
   }
   if (reqReboot) {
     delay(500);

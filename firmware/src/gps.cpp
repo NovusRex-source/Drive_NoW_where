@@ -11,14 +11,47 @@ static bool connectAt(uint32_t baud) {
   return gnss.begin(Serial1);
 }
 
+// Diagnose ohne UBX-Antwort: kommen überhaupt Bytes (NMEA) an?
+static void sniff() {
+  for (uint32_t baud : {9600u, 38400u, 115200u}) {
+    Serial1.updateBaudRate(baud);
+    delay(20);
+    while (Serial1.available()) Serial1.read();
+    uint32_t n = 0, dollar = 0, t = millis();
+    String sample;
+    while (millis() - t < 1500) {
+      while (Serial1.available()) {
+        char c = Serial1.read();
+        n++;
+        if (c == '$') dollar++;
+        if (sample.length() < 60 && c >= 32 && c < 127) sample += c;
+      }
+    }
+    Serial.printf("GPS-Diagnose %6u Baud: %u Bytes, %u NMEA-Sätze  %s\n", (unsigned)baud, (unsigned)n, (unsigned)dollar, sample.c_str());
+  }
+}
+
 bool gpsBegin() {
   Serial1.setRxBufferSize(2048);
   Serial1.begin(115200, SERIAL_8N1, PIN_GPS_RX, PIN_GPS_TX);
-  // Gespeicherte Konfiguration (115200) zuerst, sonst Werkseinstellung 38400
+  // Gespeicherte Konfiguration (115200) zuerst, sonst Werkseinstellung 38400 oder 9600
   bool fast = connectAt(115200);
   if (!fast) {
-    if (!connectAt(38400)) {
+    bool found = false;
+    for (uint32_t baud : {38400u, 9600u}) {
+      if (connectAt(baud)) {
+        Serial.printf("GPS: antwortet mit %u Baud, stelle auf 115200 um\n", (unsigned)baud);
+        found = true;
+        break;
+      }
+    }
+    if (!found) {
       Serial.println("GPS: keine Antwort (Verkabelung TX/RX prüfen)");
+      sniff();
+      Serial.println("GPS-Diagnose mit vertauschtem TX/RX:");
+      Serial1.setPins(PIN_GPS_TX, PIN_GPS_RX);
+      sniff();
+      Serial1.setPins(PIN_GPS_RX, PIN_GPS_TX);
       return false;
     }
     gnss.setSerialRate(115200);

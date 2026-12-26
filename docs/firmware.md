@@ -1,6 +1,24 @@
 # Firmware
 
-Geplant: **PlatformIO** mit dem Arduino-Framework (ESP32-S3) und FreeRTOS-Tasks. Der Code kommt nach `firmware/`.
+**PlatformIO** mit dem Arduino-Framework (ESP32-S3) und FreeRTOS-Tasks. Der Code liegt in [`firmware/`](../firmware/).
+
+## Erster Test: USB, ohne SD-Modul
+
+Für den ersten Test wird der ESP nur über seinen USB-C versorgt. Die SD-Karte wird simuliert: Die Umgebung `test` legt die Fahrten in einem 64 KB grossen LittleFS-Bereich im Flash des ESP ab, statt auf der microSD. Das sind bei 1 Zeile pro Sekunde etwa 10 Minuten Aufzeichnung. Ist der Bereich voll, pausiert die Aufzeichnung mit einer Meldung.
+
+```bash
+cd firmware
+pio run -e test -t upload   # bauen und flashen
+pio device monitor          # Ausgabe ansehen, Befehle eingeben (HELP)
+```
+
+- Ohne 12 V misst der INA226 eine Busspannung unter 5 V oder ist gar nicht angeschlossen. Die Firmware erkennt das als Betrieb über USB und gibt keine Batteriewarnungen aus.
+- Eine Fahrt beginnt erst, wenn die Uhrzeit bekannt ist: entweder über das GPS (am Fenster) oder über NTP, sobald ein WLAN eingerichtet ist (`SET w1_ssid …`).
+- `STATUS` zeigt „SD (simuliert, Flash): ok“, `LS` listet die Dateien. Auf dem Display steht bei SD „sim“.
+- **Debug:** In der Umgebung `test` kommt alle 2 s eine Zeile `DBG …` mit GPS, INA226, SD, BLE und WLAN, über USB und über BLE. Über BLE erscheint sie als Notify der Befehls-Characteristic `45c34b0e-786d-4129-a802-825f777d6250`, aber erst nach der Kopplung mit PIN. `DEBUG 5` ändert den Abstand auf 5 s, `DEBUG 0` schaltet die Zeile aus.
+- Mit funktionierendem SD-Modul wieder die normale Umgebung flashen: `pio run -e supermini -t upload`.
+
+**Achtung:** Beim Test über USB keine 12 V und keinen LM2596 am 5V-Pin anschliessen. Der Super Mini hat am 5V-Pin keine Diode, die beiden Quellen würden gegeneinander arbeiten.
 
 ## Tasks
 

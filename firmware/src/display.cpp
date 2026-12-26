@@ -76,7 +76,7 @@ static void pageSensors(const Live& s) {
   if (s.rpmOn) { snprintf(b, sizeof b, "%u", s.rpm); line(y, "Drehzahl", b); y += 13; }
   if (s.tempOk) { snprintf(b, sizeof b, "%.1f°C", s.tempC); line(y, "Luft", b); y += 13; }
   if (s.rangeKm >= 0) { snprintf(b, sizeof b, "%d km", (int)s.rangeKm); line(y, "Reichweite", b); y += 13; }
-  snprintf(b, sizeof b, "%u min", s.movingS / 60);
+  snprintf(b, sizeof b, "%u min", (unsigned)(s.movingS / 60));
   line(y, "Fahrzeit", b);
 }
 
@@ -88,7 +88,11 @@ static void pageSystem(const Live& s) {
   snprintf(b, sizeof b, "%u", s.pending);
   line(25, "Offene Fahrten", b);
   line(38, "WLAN", s.wifi ? (s.hotspot ? "Hotspot" : "Heim") : "-");
+  #ifdef SIM_SD
+  line(51, "SD", s.sdOk ? "sim" : "FEHLER");
+#else
   line(51, "SD", s.sdOk ? "ok" : "FEHLER");
+#endif
   line(64, "Firmware", FW_VERSION);
 }
 

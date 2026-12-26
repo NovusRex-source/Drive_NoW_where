@@ -58,6 +58,8 @@ Live snapshot();
 // Anfragen zwischen Tasks
 extern volatile bool reqUpload, reqResetTrip, reqCalImu, reqReboot, otaActive;
 extern volatile int reqPage;   // 0 = automatisch
+extern volatile int debugS;    // Debug-Zeile alle n s über BLE und USB, 0 = aus
+String debugLine();
 
 // Einstellungen (NVS), settings.cpp
 void   cfgBegin();

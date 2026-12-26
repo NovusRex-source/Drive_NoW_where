@@ -65,7 +65,6 @@ void bleBegin() {
   cmdC = svc->createCharacteristic(CMD_UUID,
       NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_ENC | NIMBLE_PROPERTY::WRITE_AUTHEN | NIMBLE_PROPERTY::NOTIFY);
   cmdC->setCallbacks(new CmdCB());
-  svc->start();
 
   NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
   adv->setName(BLE_NAME);
@@ -90,7 +89,7 @@ static void reply(const String& s) {
 }
 
 void bleTask(void*) {
-  uint32_t last = 0;
+  uint32_t last = 0, lastDbg = 0;
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(50));
     String cmd;
@@ -100,6 +99,11 @@ void bleTask(void*) {
       pendingCmd = "";
     }
     if (cmd.length() && secure) reply(handleCommand(cmd));
+
+    if (secure && debugS > 0 && millis() - lastDbg >= (uint32_t)debugS * 1000) {
+      lastDbg = millis();
+      reply(debugLine() + "\n");
+    }
 
     if (millis() - last < 1000) continue;
     last = millis();
