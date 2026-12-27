@@ -110,7 +110,7 @@ def fahrzeug():
 
     # Bestehendes Bordnetz
     s.box(300, 60, 300, 150, "Bordnetz (Bestand)", "#eceff1",
-          ["Hauptsicherung, Sicherungskasten 6-fach", "Zündung, Licht, Hupe", "Masseschiene am Sicherungskasten"])
+          ["Sicherungskasten 6-fach", "Zündung, Licht, Hupe", "Masseschiene am Sicherungskasten"])
     s.pin(300, 110, "")
     s.pin(600, 110, "", "right")
     s.pin(450, 210, "Masseschiene", "bottom", 10)
@@ -133,9 +133,15 @@ def fahrzeug():
     s.pin(900, 500, "Plus", "left")
     s.pin(900, 580, "Masse", "left")
 
-    # Inline-Sicherung XT60
-    s.box(300, 620, 120, 46, "Inline 10 A", "#ffebee")
-    s.pin(300, 643, "")
+    # Sicherung Zuleitung Batterie
+    s.box(190, 230, 120, 46, "15 A", "#ffebee")
+    s.pin(250, 230, "", "top")
+    s.pin(250, 276, "", "bottom")
+
+    # Sicherung XT60 (Steckplatz im Sicherungskasten)
+    s.box(300, 620, 120, 46, "Kasten 15 A", "#ffebee")
+    s.pin(360, 620, "", "top")
+    s.pin(360, 210, "", "bottom")
     s.pin(420, 643, "")
 
     # XT60
@@ -144,7 +150,8 @@ def fahrzeug():
     s.pin(620, 715, "−", "left", 14)
 
     # Leitungen
-    s.wire([(190, 330), (250, 330), (250, 110), (300, 110)], C["plus"], 4)
+    s.wire([(190, 330), (250, 330), (250, 276)], C["plus"], 4)
+    s.wire([(250, 230), (250, 110), (300, 110)], C["plus"], 4)
     s.wire([(600, 110), (700, 110)], C["plus"], 3, "bestehend", 0, -8)
     s.dot(1000, 110, C["ign"])
     s.wire([(950, 110), (1000, 110)], C["ign"], 2.5)
@@ -155,12 +162,12 @@ def fahrzeug():
     s.dot(220, 440, C["gnd"])
     s.wire([(220, 440), (220, 470), (450, 470)], C["gnd"], 4)
     s.dot(450, 470, C["gnd"])
-    s.wire([(250, 330), (250, 643), (300, 643)], C["plus"], 3)
+    s.wire([(360, 210), (360, 620)], C["plus"], 5)
     s.wire([(420, 643), (560, 643), (560, 680), (620, 680)], C["plus"], 5, "rot 12 AWG", 0)
     s.wire([(220, 440), (220, 715), (620, 715)], C["gnd"], 5, "schwarz 12 AWG", 1, 16)
 
     s.text(40, 770, "Blackbox läuft, solange der Schlüssel steckt; abgezogen ist sie stromlos.  "
-           "Inline 10 A nah an der Batterie.  Wippschalter S1 sitzt in der Blackbox.", 11, color="#455a64")
+           "15 A in der Zuleitung nah an der Batterie, 15 A für XT60 im Sicherungskasten.  Wippschalter S1 sitzt in der Blackbox.", 11, color="#455a64")
 
     s.legend(960, 660, [(C["plus"], "Batterie-Plus (abgesichert)"), (C["ign"], "Schlüssel steckt (geschaltet)"),
                         (C["gnd"], "Masse")])
@@ -183,7 +190,7 @@ def blackbox():
     s.pin(330, 170, "")
 
     # Lochraster
-    s.box(400, 100, 200, 140, "Lochraster", "#fff8e1", ["Verpolschutz D1", "Masse-Stern"])
+    s.box(400, 100, 200, 140, "Lochraster", "#fff8e1", ["Verpolschutz D1, C6 0,22 µF", "Masse-Stern"])
     s.pin(400, 170, "+12V_S1", "left")
     s.pin(400, 220, "GND", "left")
     s.pin(600, 170, "+12V_PROT", "right")

@@ -42,6 +42,6 @@
 #define VBAT_RUNNING  13.0f    // darüber lädt die Lichtmaschine
 #define VBAT_NOCHARGE 13.2f
 #define VBAT_OVER     14.8f
-#define USB_BUS_V      5.0f    // Bus darunter: Betrieb über USB-C des ESP
+#define USB_BUS_V      6.0f    // Bus darunter: Betrieb ohne 12 V (USB-C oder 5V-Pin mit 5,1 V)
 #define ICE_C          3.0f
 #define FUEL_RESERVE_KM 30.0f

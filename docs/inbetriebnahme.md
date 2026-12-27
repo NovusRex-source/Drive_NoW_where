@@ -38,7 +38,7 @@
 
 1. Am Zündschloss die Leitung „Schlüssel steckt“ suchen: Mit gestecktem Schlüssel 12 V, abgezogen 0 V, und Hupe und Bremslicht hängen daran.
 2. Dort abgreifen, direkt am Abgriff Inline-Sicherung 5 A, dann Ader 1 zur Blackbox. Ader 2 (Masse) an die Masseschiene des Sicherungskastens.
-3. XT60E-F-Ladeport mit Inline-Sicherung 10 A direkt an der Batterie, 1,5 mm².
+3. 15-A-Sicherung in die Plusleitung von der Batterie zum Sicherungskasten, nah an der Batterie. XT60E-F-Ladeport an einen eigenen Steckplatz des Sicherungskastens mit 15 A.
 4. Montageplatte mit Blackbox, Sicherungskasten und XT60-Halter montieren. Verkabelung nach [verkabelung.md](verkabelung.md).
    Das PD-Modul hängt in der Blackbox nach S1 über D5 (TSF20H150C).
 5. Gehäuse fern von Motor und Auspuff montieren. Platine mit Schaumstoff gegen Vibration lagern.

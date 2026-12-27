@@ -12,13 +12,25 @@ pio run -e test -t upload   # bauen und flashen
 pio device monitor          # Ausgabe ansehen, Befehle eingeben (HELP)
 ```
 
-- Ohne 12 V misst der INA226 eine Busspannung unter 5 V oder ist gar nicht angeschlossen. Die Firmware erkennt das als Betrieb über USB und gibt keine Batteriewarnungen aus.
+- Ohne 12 V misst der INA226 eine Busspannung unter 6 V oder ist gar nicht angeschlossen. Die Firmware erkennt das als 5-V-Betrieb (USB-C oder 5V-Pin) und gibt keine Batteriewarnungen aus.
 - Eine Fahrt beginnt erst, wenn die Uhrzeit bekannt ist: entweder über das GPS (am Fenster) oder über NTP, sobald ein WLAN eingerichtet ist (`SET w1_ssid …`).
 - `STATUS` zeigt „SD (simuliert, Flash): ok“, `LS` listet die Dateien. Auf dem Display steht bei SD „sim“.
 - **Debug:** In der Umgebung `test` kommt alle 2 s eine Zeile `DBG …` mit GPS, INA226, SD, BLE und WLAN, über USB und über BLE. Über BLE erscheint sie als Notify der Befehls-Characteristic `45c34b0e-786d-4129-a802-825f777d6250`, aber erst nach der Kopplung mit PIN. `DEBUG 5` ändert den Abstand auf 5 s, `DEBUG 0` schaltet die Zeile aus.
 - Mit funktionierendem SD-Modul wieder die normale Umgebung flashen: `pio run -e supermini -t upload`.
 
 **Achtung:** Beim Test über USB keine 12 V und keinen LM2596 am 5V-Pin anschliessen. Der Super Mini hat am 5V-Pin keine Diode, die beiden Quellen würden gegeneinander arbeiten.
+
+## Betrieb am 5V-Pin (ohne USB)
+
+Die Firmware braucht keinen USB-Host: Sie startet auch, wenn der ESP nur über den 5V-Pin versorgt wird.
+
+1. Über USB-C flashen, ohne Quelle am 5V-Pin: `pio run -e test -t upload` (ohne SD-Modul) oder `pio run -e supermini -t upload` (mit SD-Modul).
+2. USB-C abziehen.
+3. LM2596 ohne Last auf 5,1 V einstellen und prüfen, Spannung ausschalten.
+4. OUT+ an den 5V-Pin und OUT− an GND anschliessen, dann einschalten.
+5. Über BLE prüfen: `STATUS` senden. In der Umgebung `test` kommt zusätzlich alle 2 s die Debug-Zeile.
+
+Liegt der INA226 an der 5-V-Leitung statt an 12 V, zeigt `STATUS` „5-V-Betrieb“ mit der gemessenen Spannung. Liegt er an 12 V, arbeitet die Batterieüberwachung normal.
 
 ## Tasks
 
@@ -27,7 +39,7 @@ pio device monitor          # Ausgabe ansehen, Befehle eingeben (HELP)
 | `gps` | 5 Hz | UBX-NAV-PVT lesen, Datenmodell aktualisieren |
 | `logger` | 1 Hz | Datenpunkt auf SD schreiben, alle 5 s `flush()` |
 | `ble` | 1 Hz | Live-Paket per Notify senden |
-| `power` | 10 Hz | INA226 lesen, USB-Betrieb erkennen (Bus < 5 V) |
+| `power` | 10 Hz | INA226 lesen, 5-V-Betrieb erkennen (Bus < 6 V) |
 | `summary` | alle 30 s | Fahrt-Zusammenfassung (JSON) auf SD aktualisieren |
 | `uploader` | alle 60 s | bekanntes WLAN suchen, offene Fahrten hochladen |
 | `display` | 2 Hz | optional |
@@ -111,7 +123,7 @@ Die Uhrzeit kommt aus NAV-PVT (UTC). Ohne GPS-Fix wird sie über NTP gesetzt, so
 | Zustand | Schwelle | Aktion |
 |---|---|---|
 | Zündung an, Motor aus | < 12,2 V | Warnung: Batterie schwach |
-| Bus < 5 V | USB-Betrieb | keine Spannungswarnungen |
+| Bus < 6 V | 5-V-Betrieb (USB-C oder 5V-Pin) | keine Spannungswarnungen |
 | Motor an, > 30 km/h seit 60 s | < 13,2 V | Warnung: Ladung zu gering (im Leerlauf lädt die Lichtmaschine kaum, daher nur bei Fahrt) |
 | Motor an | > 14,8 V | Warnung: Regler defekt |
 | Anlassen | Minimum speichern | `vbat_crank_min` als Zustand der Batterie |
@@ -138,7 +150,7 @@ Live-Paket (little endian, 24 Byte):
 | 16 | `uint32` | Fahrt-Distanz | m |
 | 20 | `uint16` | Fahrzeit | s |
 | 22 | `uint8` | Satelliten | |
-| 23 | `uint8` | Status-Bits | Bit 0 Fix, Bit 1 USB-Betrieb, Bit 2 Warnung |
+| 23 | `uint8` | Status-Bits | Bit 0 Fix, Bit 1 5-V-Betrieb, Bit 2 Warnung |
 
 Befehle (ASCII): `RESET_TRIP`, `WIFI <ssid> <pass>`, `UPLOAD_NOW`.
 

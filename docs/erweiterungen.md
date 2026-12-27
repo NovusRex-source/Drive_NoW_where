@@ -6,11 +6,11 @@ Die Grundversion (GPS-Logging, SD, BLE, WLAN-Upload, Batterieüberwachung) läuf
 
 | Stufe | Inhalt | Gehäuse | Status |
 |---|---|---|---|
-| 0 Grundversion | GPS, SD, BLE, WLAN-Upload, Batterie | `variant="basis"` (innen 117 × 80 × 28) | im Bau, Testdruck PLA |
+| 0 Grundversion | GPS, SD, BLE, WLAN-Upload, Batterie | `variant="basis"` (innen 115 × 80 × 28) | im Bau, Testdruck PLA |
 | 1 Ausbau | E1 Laden, E2 IMU, E3 Drehzahl, E4 Temperatur, E6 Display, E7 Wartung, E8 Handy-Hotspot, E9 Tankinhalt | `variant="ausbau"` (innen 140 × 80 × 28) | Teile bestellt, Gehäuse theoretisch |
 | später | E5 Reifendruck | keine Änderung | offen |
 
-- **Stufe 1** braucht die breitere Blackbox mit Tasche für das Lademodul, IMU, einer zweiten Lochrasterplatine (EXT) und einer zweiten Kabelverschraubung für Display, Temperaturfühler und Drehzahl. Siehe [enclosure/README.md](../enclosure/README.md#variante-ausbau-theoretisch). Die Masse von SW3518S, IMU und EXT sind geschätzt: vor dem Druck messen und `modules_ausbau` in `gehaeuse.scad` anpassen.
+- **Stufe 1** braucht die breitere Blackbox mit Tasche für das Lademodul, IMU und einer zweiten Kabelverschraubung für Display, Temperaturfühler und Drehzahl. Siehe [enclosure/README.md](../enclosure/README.md#variante-ausbau-theoretisch). PC817 und DS18B20-Anschluss kommen auf die 20 × 50 mm Lochrasterplatine der Basis. Die Masse von SW3518S und IMU sind geschätzt: vor dem Druck messen und `modules_ausbau` in `gehaeuse.scad` anpassen.
 - **Mikrocontroller:** Der Super Mini reicht, weil das Modem durch den Handy-Hotspot entfällt. Nach Stufe 1 bleiben GPIO43 und GPIO44 frei. Erst wenn später mehr Pins nötig sind, auf den ESP32-S3-DevKitC-1 N16R8 wechseln (gleicher Chip, gleicher Code, ca. 30 freie GPIO).
 - **Firmware:** Alle Pins stehen in einer Konfigurationsdatei. Jede Erweiterung ist ein eigener Task, der nur startet, wenn das Teil beim Booten gefunden wird.
 

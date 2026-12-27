@@ -22,7 +22,7 @@
 <text x="338" y="174" font-size="11" text-anchor="start" font-weight="normal" fill="#212121"></text>
 <rect x="400" y="100" width="200" height="140" rx="6" fill="#fff8e1" stroke="#455a64" stroke-width="1.5"/>
 <text x="500.0" y="120" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Lochraster</text>
-<text x="500.0" y="138" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">Verpolschutz D1</text>
+<text x="500.0" y="138" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">Verpolschutz D1, C6 0,22 µF</text>
 <text x="500.0" y="154" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">Masse-Stern</text>
 <circle cx="400" cy="170" r="3.5" fill="#455a64"/>
 <text x="408" y="174" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">+12V_S1</text>

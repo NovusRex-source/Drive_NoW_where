@@ -6,6 +6,7 @@ Aufruf aus enclosure/:  python3 druck/make_3mf.py        (PETG, druck/)
 Braucht Bambu Studio (CLI) mit den mitgelieferten BBL-Profilen.
 """
 import json, os, subprocess, sys, tempfile, glob, zipfile, shutil
+from concurrent.futures import ThreadPoolExecutor
 
 PROFILES = next((p for p in ["/usr/share/BambuStudio/profiles/BBL",
                              "/usr/share/bambu-studio/resources/profiles/BBL"] if os.path.isdir(p)), None)
@@ -18,9 +19,10 @@ BED = "Textured PEI Plate"
 PLATES = [
     ("01_passplatte_test", ["stl/passplatte_test.stl"],
      {"wall_loops": "3", "sparse_infill_density": "15%"}),
-    ("02_gehaeuse", ["stl/gehaeuse_unterteil.stl", "stl/gehaeuse_deckel.stl"],
+    ("02_gehaeuse", ["stl/gehaeuse_unterteil.stl", "stl/gehaeuse_deckel.stl", "stl/gehaeuse_klappe.stl",
+                     "stl/halter.stl", "stl/kappen.stl"],
      {"wall_loops": "4", "sparse_infill_density": "30%"}),
-    ("03_montage", ["stl/montageplatte.stl", "stl/xt60_halter.stl", "stl/gehaeuse_klappe.stl"],
+    ("03_montage", ["stl/montageplatte.stl", "stl/xt60_halter.stl"],
      {"wall_loops": "5", "sparse_infill_density": "40%"}),
 ]
 COMMON = {"sparse_infill_pattern": "gyroid", "enable_support": "0",
@@ -75,7 +77,9 @@ def main():
     machine["curr_bed_type"] = BED
     json.dump(machine, open(f"{tmp}/machine.json", "w"))
     json.dump(filament, open(f"{tmp}/filament.json", "w"))
-    for out, stls, over in PLATES:
+
+    def slice_plate(plate):
+        out, stls, over = plate
         proc = flatten("process", PROCESS)
         proc.update(COMMON)
         proc.update(over)
@@ -83,9 +87,9 @@ def main():
         proc["name"] = f"Drive NoW where {out}"
         proc["from"] = "User"
         proc["inherits"] = PROCESS
-        json.dump(proc, open(f"{tmp}/process.json", "w"))
+        json.dump(proc, open(f"{tmp}/{out}.json", "w"))
         cmd = ["bambu-studio", "--arrange", "1", "--orient", "0", "--slice", "0",
-               "--load-settings", f"{tmp}/machine.json;{tmp}/process.json",
+               "--load-settings", f"{tmp}/machine.json;{tmp}/{out}.json",
                "--load-filaments", f"{tmp}/filament.json",
                "--export-3mf", f"{outdir}/{out}.gcode.3mf", *stls]
         r = subprocess.run(cmd, capture_output=True, text=True)
@@ -93,6 +97,9 @@ def main():
         if ok:
             set_model_id(f"{outdir}/{out}.gcode.3mf")
         print(out, "ok" if ok else f"FEHLER {r.returncode}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(slice_plate, PLATES))
 
 
 if __name__ == "__main__":

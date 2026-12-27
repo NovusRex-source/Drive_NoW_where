@@ -19,7 +19,7 @@ margin    = 8;
 corner_r  = 6;
 
 // ---------- Blackbox (Werte aus gehaeuse.scad) ----------
-box_w      = variant == "ausbau" ? 146.4 : 123.4;   // out_w
+box_w      = variant == "ausbau" ? 146.4 : 121.4;   // out_w
 box_d      = 86.4;      // out_d
 box_tab_x  = [-7, box_w + 7];   // Lochmitten der Laschen relativ zur Gehäuseecke
 box_tab_y  = box_d / 2;
@@ -58,9 +58,9 @@ clamp_slot = [14, 3.5]; // Schlitze für Schlauchschellen / Kabelbinder
 // ---------- Anordnung ----------
 box_pos = [margin - box_ext[0], margin - box_ext[1]];                 // Gehäuseecke
 fb_pos  = [margin, box_pos[1] + box_ext[1] + box_ext[3] + margin];    // Sicherungskasten links unten
-xb_pos  = [fb_pos[0] + fb_w + 6, fb_pos[1] + 7];                      // XT60-Halter
+xb_pos  = [fb_pos[0] + fb_w + 4, fb_pos[1] + 7];                      // XT60-Halter
 
-plate_w = box_ext[2] + 2*margin;
+plate_w = max(box_ext[2] + 2*margin, xb_pos[0] + xb_w + 4);
 plate_d = fb_pos[1] + fb_d + 13;
 
 mount_pts = [[6, 6], [plate_w - 6, 6], [6, plate_d - 6], [plate_w - 6, plate_d - 6]];

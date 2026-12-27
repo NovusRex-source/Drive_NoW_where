@@ -47,7 +47,7 @@ flowchart TB
 
 ## 2. Verpolschutz
 
-D1 sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm), die auch als Masse-Stern dient.
+D1 und C6 sitzen auf einer kleinen Lochrasterplatine (20 × 30 mm), die auch als Masse-Stern dient. Eine zweite Lochrasterplatine (20 × 50 mm) verteilt Versorgung und Masse an die Module.
 
 ```
  Zündschloss „Schlüssel steckt“ ── Inline 5 A
@@ -57,10 +57,15 @@ D1 sitzt auf einer kleinen Lochrasterplatine (ca. 30 × 20 mm), die auch als Mas
     ─▼─  D1 1N4007 (Anode oben, Kathode/Ring unten)
     ─┬─
      │
-     ●────────────────────────────────── +12V_PROT  ──► INA226 IN+
+     ●───────────────●────────────────── +12V_PROT  ──► INA226 IN+
+                     │
+                  [C6 0,22 µF]
+                     │
+                    GND
 ```
 
 - **D1** sperrt bei Verpolung. Jede Gleichrichterdiode ab 1 A passt: SS54, 1N5819, 1N5822 oder 1N4007.
+- **C6** (0,22 µF, Folie) liegt parallel zur Versorgung zwischen `+12V_PROT` und GND, nicht parallel zu D1. Er dämpft kurze, schnelle Spitzen. Langsame Schwankungen und Einbrüche beim Anlassen fängt er nicht ab, dafür ist er zu klein. Die puffern die Elkos auf dem LM2596-Modul (100 µF am Eingang, 220 µF am Ausgang).
 - Eine TVS-Diode gegen Spannungsspitzen ist nicht vorgesehen. Die Lichtmaschine des Umrüstsatzes hat einen modernen Regler, und die Batterie puffert. Der LM2596HVS verträgt bis 60 V, der INA226 bis 36 V. Wird nachgerüstet: 1.5KE24A zwischen `+12V_S1` und GND, Ring an `+12V_S1`.
 
 ## 3. Spannungs- und Strommessung (INA226)
@@ -132,7 +137,7 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 ## 6. Bordnetz, USB-C und XT60
 
 ```
- Batterie +12V ── Bordnetz (Bestand: Hauptsicherung, Sicherungskasten) ── Zündschloss
+ Batterie +12V ──[15A]── Bordnetz (Bestand: Sicherungskasten) ─────────── Zündschloss
                                                                               │
                                      Schlüssel steckt (Hupe, Bremslicht) ◄────┤
                                               │                               ├─ links:  + Standlicht, Rücklicht
@@ -141,8 +146,8 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
                                                                                                └─ D5 ──► USB-C-PD-Modul (optional)
  Blackbox Masse ── Ader 2 ──► Masseschiene Sicherungskasten
 
- Batterie +12V ──[Inline 10A]── 12 AWG ───► XT60E-F +
- Batterie  GND ──────────────── 12 AWG ───► XT60E-F −
+ Batterie +12V ──[15A]── Sicherungskasten ──[15A]── 12 AWG ───► XT60E-F +
+ Batterie  GND ──────────────────────────────────── 12 AWG ───► XT60E-F −
 ```
 
 - Das Zündschloss sitzt im Scheinwerfer. Ab „Schlüssel steckt“ haben Hupe und Bremslicht Strom, in den Stellungen links und rechts kommt das Licht dazu. Die Blackbox hängt an „Schlüssel steckt“ und läuft deshalb in allen drei Stellungen.
@@ -150,14 +155,16 @@ Die Platine hat zwei LEDs: „Power“ und „PPS“ (blinkt bei Fix).
 - **Abgriff:** an der Leitung „Schlüssel steckt“ des Zündschlosses (oder an der Hupen-/Bremslicht-Zuleitung davor), mit eigener Inline-Sicherung 5 A direkt am Abgriff.
 - **Belastung des Zündschlosses:** Blackbox ca. 0,3 A, mit Handyladen ca. 2,8 A zusätzlich zu Hupe und Bremslicht. Werden die alten Kontakte warm, das PD-Modul über ein kleines Relais schalten.
 - **D5 TSF20H150C** (Doppel-Schottky, eine Anode + gemeinsame Kathode in der Mitte) schützt das PD-Modul bei Verpolung. D1 (1N4007, 1 A) wäre für den Ladestrom zu schwach.
-- Der XT60-Ladeport geht direkt an die Batterie, mit eigener 10A-Sicherung. Die Buchse sitzt im XT60-Halter auf der Montageplatte.
+- In der Plusleitung von der Batterie zum Sicherungskasten sitzt eine 15A-Sicherung, nah an der Batterie. Sie trägt alle Verbraucher zusammen.
+- Der XT60-Ladeport hängt am Sicherungskasten, mit eigenem 15A-Steckplatz. Beide Sicherungen liegen in Reihe und sind gleich gross: Bei einem Kurzschluss am XT60 kann auch die in der Zuleitung auslösen, dann ist das ganze Bordnetz stromlos. Die Buchse sitzt im XT60-Halter auf der Montageplatte.
 - Leitungsfarben und Querschnitte: siehe [verkabelung.md](verkabelung.md).
 
 ## 7. Netzliste
 
 | Netz | Verbindet |
 |---|---|
-| `+12V_BAT` | Batterie +, Bordnetz (Bestand), XT60-Sicherung |
+| `+12V_BAT` | Batterie +, Sicherung 15 A (Zuleitung) |
+| `+12V_FB` | Sicherung 15 A (Zuleitung), Sicherungskasten, Bordnetz (Bestand), XT60-Sicherung 15 A |
 | `KEY` | Zündschloss „Schlüssel steckt“, Hupe, Bremslicht, Inline 5 A |
 | `+12V_IN` | Inline 5 A, Ader 1, S1 |
 | `+12V_S1` | S1, D1 Anode, D5 Anode |

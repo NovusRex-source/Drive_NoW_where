@@ -49,7 +49,7 @@ static String status() {
   r += "GPS: " + String(!s.gpsOk ? "nicht gefunden" : s.fix ? "Fix" : "kein Fix") + ", " + s.sats +
        " Sat, PDOP " + String(s.pdop, 1) + "\n";
   if (s.fix) r += "  " + String(s.lat / 1e7, 6) + ", " + String(s.lon / 1e7, 6) + ", " + String(s.kmh, 1) + " km/h\n";
-  r += "Strom: " + String(!s.inaOk ? "INA226 nicht gefunden" : s.usb ? "USB-Betrieb (Bus " + String(s.vbus, 2) + " V)" : String("")) +
+  r += "Strom: " + String(!s.inaOk ? "INA226 nicht gefunden" : s.usb ? "5-V-Betrieb (Bus " + String(s.vbus, 2) + " V)" : String("")) +
        (s.inaOk && !s.usb ? String(s.vbat, 2) + " V (Bus " + String(s.vbus, 2) + " V)" : "") +
        (s.inaOk ? ", " + String(s.ma, 0) + " mA" : "") + "\n";
   if (s.crankMin > 0) r += "  tiefste Spannung beim Start: " + String(s.crankMin, 2) + " V\n";

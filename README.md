@@ -12,7 +12,7 @@ Boardcomputer für eine **Condor A350** (umgerüstet auf 12 V mit elektronischer
 | Live-Daten | BLE-GATT-Service mit Notify (1 Hz) |
 | Batterieüberwachung | INA226 (Spannung und Strom, I2C), Warnschwellen, Abschaltung bei Unterspannung |
 | USB-Laden | Erweiterung: SW3518S-Lademodul (USB-C PD) in der Blackbox, läuft, solange der Schlüssel steckt |
-| Batterie laden | XT60-Ladeport, direkt an der Batterie mit eigener Sicherung |
+| Batterie laden | XT60-Ladeport am Sicherungskasten, eigener Steckplatz mit 15 A |
 
 ## Bauteile
 
@@ -24,7 +24,7 @@ Von oben links: microSD-Leser, INA226, ESP32-S3 Super Mini, GPS G10A-F30, LM2596
 
 ```mermaid
 flowchart LR
-    BAT["Batterie 12 V"] --> FB["Sicherungskasten (Bestand)<br/>Zündung, Licht, Hupe"]
+    BAT["Batterie 12 V"] -->|"15 A"| FB["Sicherungskasten (Bestand)<br/>Zündung, Licht, Hupe"]
     FB --> KEY["Zündschloss"]
     KEY -->|"Schlüssel steckt, Inline 5 A"| S1["S1 in der Blackbox"]
     S1 -->|"D5"| USBC["USB-C-PD-Modul<br/>(in der Blackbox)"]
@@ -35,7 +35,7 @@ flowchart LR
     ESP <-->|"SPI"| SD["microSD"]
     ESP -.->|"BLE"| PHONE["Handy"]
     ESP -.->|"WLAN"| HA["Home Assistant"]
-    BAT -->|"Inline 10 A"| XT60["XT60-Ladeport"]
+    FB -->|"15 A"| XT60["XT60-Ladeport"]
 ```
 
 ## Dokumentation

@@ -9,7 +9,7 @@
 <text x="182" y="414" font-size="14" text-anchor="end" font-weight="normal" fill="#212121">−</text>
 <rect x="300" y="60" width="300" height="150" rx="6" fill="#eceff1" stroke="#455a64" stroke-width="1.5"/>
 <text x="450.0" y="80" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Bordnetz (Bestand)</text>
-<text x="450.0" y="98" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">Hauptsicherung, Sicherungskasten 6-fach</text>
+<text x="450.0" y="98" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">Sicherungskasten 6-fach</text>
 <text x="450.0" y="114" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">Zündung, Licht, Hupe</text>
 <text x="450.0" y="130" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">Masseschiene am Sicherungskasten</text>
 <circle cx="300" cy="110" r="3.5" fill="#455a64"/>
@@ -44,10 +44,18 @@
 <text x="908" y="504" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Plus</text>
 <circle cx="900" cy="580" r="3.5" fill="#455a64"/>
 <text x="908" y="584" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">Masse</text>
+<rect x="190" y="230" width="120" height="46" rx="6" fill="#ffebee" stroke="#455a64" stroke-width="1.5"/>
+<text x="250.0" y="250" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">15 A</text>
+<circle cx="250" cy="230" r="3.5" fill="#455a64"/>
+<text x="250" y="246" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121"></text>
+<circle cx="250" cy="276" r="3.5" fill="#455a64"/>
+<text x="250" y="268" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121"></text>
 <rect x="300" y="620" width="120" height="46" rx="6" fill="#ffebee" stroke="#455a64" stroke-width="1.5"/>
-<text x="360.0" y="640" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Inline 10 A</text>
-<circle cx="300" cy="643" r="3.5" fill="#455a64"/>
-<text x="308" y="647" font-size="11" text-anchor="start" font-weight="normal" fill="#212121"></text>
+<text x="360.0" y="640" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">Kasten 15 A</text>
+<circle cx="360" cy="620" r="3.5" fill="#455a64"/>
+<text x="360" y="636" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121"></text>
+<circle cx="360" cy="210" r="3.5" fill="#455a64"/>
+<text x="360" y="202" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121"></text>
 <circle cx="420" cy="643" r="3.5" fill="#455a64"/>
 <text x="428" y="647" font-size="11" text-anchor="start" font-weight="normal" fill="#212121"></text>
 <rect x="620" y="640" width="160" height="90" rx="6" fill="#fffde7" stroke="#455a64" stroke-width="1.5"/>
@@ -57,7 +65,8 @@
 <text x="628" y="684" font-size="14" text-anchor="start" font-weight="normal" fill="#212121">+</text>
 <circle cx="620" cy="715" r="3.5" fill="#455a64"/>
 <text x="628" y="719" font-size="14" text-anchor="start" font-weight="normal" fill="#212121">−</text>
-<polyline points="190,330 250,330 250,110 300,110" fill="none" stroke="#d32f2f" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="190,330 250,330 250,276" fill="none" stroke="#d32f2f" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="250,230 250,110 300,110" fill="none" stroke="#d32f2f" stroke-width="4" stroke-linejoin="round"/>
 <polyline points="600,110 700,110" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
 <text x="650.0" y="102.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#d32f2f">bestehend</text>
 <circle cx="1000" cy="110" r="4" fill="#2e7d32"/>
@@ -72,12 +81,12 @@
 <circle cx="220" cy="440" r="4" fill="#212121"/>
 <polyline points="220,440 220,470 450,470" fill="none" stroke="#212121" stroke-width="4" stroke-linejoin="round"/>
 <circle cx="450" cy="470" r="4" fill="#212121"/>
-<polyline points="250,330 250,643 300,643" fill="none" stroke="#d32f2f" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="360,210 360,620" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>
 <polyline points="420,643 560,643 560,680 620,680" fill="none" stroke="#d32f2f" stroke-width="5" stroke-linejoin="round"/>
 <text x="490.0" y="637.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#d32f2f">rot 12 AWG</text>
 <polyline points="220,440 220,715 620,715" fill="none" stroke="#212121" stroke-width="5" stroke-linejoin="round"/>
 <text x="420.0" y="731.0" font-size="11" text-anchor="middle" font-weight="normal" fill="#212121">schwarz 12 AWG</text>
-<text x="40" y="770" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">Blackbox läuft, solange der Schlüssel steckt; abgezogen ist sie stromlos.  Inline 10 A nah an der Batterie.  Wippschalter S1 sitzt in der Blackbox.</text>
+<text x="40" y="770" font-size="11" text-anchor="start" font-weight="normal" fill="#455a64">Blackbox läuft, solange der Schlüssel steckt; abgezogen ist sie stromlos.  15 A in der Zuleitung nah an der Batterie, 15 A für XT60 im Sicherungskasten.  Wippschalter S1 sitzt in der Blackbox.</text>
 <rect x="960" y="660" width="300" height="84" rx="6" fill="#fafafa" stroke="#b0bec5"/>
 <text x="972" y="678" font-size="12" text-anchor="start" font-weight="bold" fill="#212121">Legende (Farben sind ein Vorschlag)</text>
 <line x1="972" y1="694" x2="1012" y2="694" stroke="#d32f2f" stroke-width="4"/>

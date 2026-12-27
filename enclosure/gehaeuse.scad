@@ -6,6 +6,8 @@
 //   openscad -D 'part="lid"'  -o stl/gehaeuse_deckel.stl    gehaeuse.scad
 //   openscad -D 'part="flap"' -o stl/gehaeuse_klappe.stl    gehaeuse.scad
 //   openscad -D 'part="test"' -o stl/passplatte_test.stl    gehaeuse.scad
+//   openscad -D 'part="halter"' -o stl/halter.stl          gehaeuse.scad
+//   openscad -D 'part="kappen"' -o stl/kappen.stl          gehaeuse.scad
 //
 // Variante "ausbau" (theoretisch, Masse der Erweiterungsmodule geschätzt):
 //   openscad -D 'variant="ausbau"' -D 'part="base"' -o stl/ausbau/gehaeuse_unterteil.stl gehaeuse.scad
@@ -13,13 +15,13 @@
 // Vorne:  Service-Klappe für microSD und USB-C des ESP32
 // Hinten: Wippschalter, Druckausgleich, Kabelverschraubung, USB-C-Ladeport (PD-Modul)
 
-part = "assembly";      // "base", "lid", "flap", "assembly", "test"
+part = "assembly";      // "base", "lid", "flap", "assembly", "test", "halter", "kappen"
 variant = "basis";      // "basis": Grundversion
                         // "ausbau": zusätzlich Lademodul, IMU, Sensoranschlüsse (siehe docs/erweiterungen.md)
 AUS = variant == "ausbau";
 
 // ---------- Gehäuse ----------
-inner_w   = AUS ? 140 : 117;   // Innenmass X
+inner_w   = AUS ? 140 : 115;   // Innenmass X
 inner_d   = 80;                // Innenmass Y
 inner_h   = 28;         // Innenhöhe Unterteil (Boden bis Dichtkante)
 wall      = 3.2;        // Wandstärke (Platz für Dichtnut)
@@ -49,20 +51,20 @@ tab_hole  = 6.5;
 // ---------- Rückwand ----------
 // Kabelverschraubung M12x1,5: 4-adriges Kabel (Plus Zündschloss, Masse, 2x Reserve)
 gland_d   = 12.2;
-gland_x   = 42;            // neben dem Schalter: kurze Wege zu S1 und Masse-Stern
+gland_x   = AUS ? 32 : 36;            // neben dem Schalter: kurze Wege zu S1 und Masse-Stern
 gland_z   = 14;
 // Druckausgleichselement M12x1,5
 vent_d    = 12.2;
-vent_x    = 65;
+vent_x    = AUS ? 51 : 58;
 vent_z    = 18;
 // Wippschalter KCD11 (Snap-in): Ausschnitt 10 × 15, Rahmen 15 × 21. Rastnasen brauchen dünne Wand.
 switch     = true;
-switch_x   = 20;
+switch_x   = 14;
 switch_z   = 15;
-switch_w   = 10.1;      // quer (X)
+switch_w   = 9.1;       // quer (X). Nach Passprobe 3: 1 mm schmaler (vorher 10,1)
 switch_h   = 15.1;      // hoch (Z)
 switch_pan = 1.5;       // Wandstärke am Schalter
-switch_rec = [12.4, 19]; // innere Aussparung für die Rastnasen (X, Z). Passprobe: 14 hatte je 1 mm Spiel
+switch_rec = [11.4, 19]; // innere Aussparung für die Rastnasen (X, Z). Passprobe: 14 hatte je 1 mm Spiel
 // USB-C-Ladeport: Ausschnitt für die Buchse des PD-Moduls (Stecker mit Umspritzung passt durch)
 usb_pd     = AUS;       // Lademodul SW3518S nur in der Ausbau-Variante
 usb_pd_x   = AUS ? 127.5 : 98;
@@ -70,22 +72,28 @@ usb_pd_z   = AUS ? 6 : 9;         // Mitte über Boden: Podest 5 + Platine 1,6 +
 usb_pd_cut = [13, 7.5];
 // Zusätzliche runde Durchbrüche in der Rückwand [x, z, Durchmesser]
 // ausbau: 2. Kabelverschraubung M12 (Temperatur, Drehzahl, Display)
-extra_holes = AUS ? [[87, 14, 12.2]] : [];
+extra_holes = AUS ? [[69, 19, 12.2]] : [];
 
 // ---------- Vorderwand: Service-Klappe ----------
 flap        = true;
-flap_open   = [10, 4, 36, 12];   // Öffnung [x, z über Boden, Breite, Höhe]
-flap_margin = 13;                // Rand des Klappenrahmens links/rechts
+flap_open   = [7, 4, 36, 12];    // Nische [x, z über Boden, Breite, Höhe]
+flap_margin = 11.5;                // Rand des Klappenrahmens links/rechts
 flap_vmarg  = 6;                 // Rand oben/unten
 flap_pad    = 4;                 // Rahmen steht so weit vor der Wand vor
 flap_t      = 3;                 // Klappenstärke
 flap_screw  = 8;                 // Schraubenabstand vom Öffnungsrand
 flap_groove = [2.5, 2.2];        // Abstand der Nut zur Öffnung, Nutbreite
+// Blende: Die Nische endet an einer dünnen Wand mit zwei knappen Ausschnitten
+blende_t    = 1.6;               // Wandstärke der Blende
+usb_cut     = [14, 8.4, 12.8, 7.6];    // USB-C [Mitte x, Mitte z über Boden, Breite, Höhe]: Stecker mit Umspritzung
+sd_cut      = [35.5, 7.9, 14.5, 3.2];  // microSD-Schlitz, gleiche Angaben
+sd_nail     = 10;                // Griffmulde für den Fingernagel, Durchmesser
 
 // ---------- Module ----------
 clear   = 0.4;          // Spiel je Seite in der Tasche
 rim_t   = 1.2;          // Wandstärke der Taschen
 // Nach Passprobe 2: diese Taschen innen 0,5 mm enger (0,25 je Seite), Aussenmass bleibt
+// Platinen ohne Schraublöcher: siehe "Halter" weiter unten
 tight   = ["SD", "INA226", "LM2596", "GPS"];
 tight_d = 0.25;
 // Vorne an der Klappe: Rand nicht ganz offen, sondern eine Lippe so hoch wie die Platine.
@@ -105,41 +113,64 @@ rim_h   = 3;            // Höhe der Taschen über Podest/Abstandshalter
 modules_basis = [
   // ESP32-S3 Super Mini: USB-C nach vorne zur Klappe, steht 2 mm über
   // rechts liegt die SD-Tasche, vorne die Wand: Kabel gehen nach hinten und links weg
-  ["ESP32S3",  8,    2, 18.0, 23.0,  4, "DimGray",    6, [], 0, "front", 10,
+  ["ESP32S3",  5,    2, 18.0, 23.0,  4, "DimGray",    6, [], 0, "front", 10,
    [["back", 12], ["left", 12]]],
   // microSD: Kartenschlitz nach vorne zur Klappe (Karte steht 2,5 mm über), Löcher M2
-  ["SD",      29.5, 2.5, 18.0, 18.0, 3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 14.5,
+  ["SD",      26.5, 2.5, 18.0, 18.0, 3, "Navy",       6, [[1.65, 13.7], [16.35, 13.7]], 1.7, "front", 14.5,
    [["back", 12]]],
   // INA226: Schraubklemme rechts, Löcher Mitte-Mitte ca. 15,2 (aussen 18)
   // Stiftleiste links, Schraubklemme rechts: Aussparungen für die Kabel
   // Dome 4 mm: Beinchen der Schraubklemme stehen unten ca. 3,5 mm vor
-  ["INA226",  50,    2, 27.0, 20.0, 12, "Red",        4, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8,
+  ["INA226",  47,    2, 27.0, 20.0, 12, "Red",        4, [[15.9, 2.4], [15.9, 17.6]], 2.5, "front", 8,
    [["left", 14], ["right", 18], ["back", 8, 4]]],
   // LM2596HVS: IN-Seite vorne, Löcher diagonal
   // IN+/IN- vorne, OUT+/OUT- hinten an den Ecken: breite Aussparungen vorne und hinten
   // Vorne und rechts liegt die Wand an: Kabel zu IN+ und OUT+ über Aussparungen links
-  ["LM2596",  94,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 17,
+  ["LM2596",  92.4,    2, 21.0, 44.0, 14, "RoyalBlue",  3, [[2.4, 7.0], [18.6, 37.0]], 2.5, "front", 17,
    [["back", 17], ["left", 8, 6], ["left", 8, 38]]],
-  // Lochraster: Verpolschutz D1, Masse-Stern. Hinten S1 und Masse, rechts +12V_PROT
-  ["SCHUTZ",   6,  33,   30.0, 20.0, 14, "SandyBrown", 0, [], 0, "front", 8,
-   [["back", 12], ["right", 8, 12]]],
-  // GPS G10A-F30: Antenne nach oben
-  // GPS 4 mm weiter hinten als zuerst: Platz für den Stecker vorne
-  ["GPS",     50,   32, 28.0, 28.0,  8, "Green",      0, [], 0, "front", 10, [], 6],
+  // Lochraster 20 x 30: D1 und C6 (0,22 uF). Hinten zwei Löcher M2 und S1/Masse, rechts +12V_PROT
+  ["SCHUTZ",  54.5, 30.8, 20.0, 30.0, 18, "Peru",      4, [[2, 28], [18, 28]], 1.7, "back", 10,
+   [["right", 10, 10]]],
+  // Lochraster 20 x 50: Verteiler für Versorgung und Masse. Kabel vorne und hinten
+  // Liegt auf vier Eckauflagen (4 mm Luft für Lötstellen), vorne unter Nasen, hinten zwei Klemmen
+  ["PERF",     1.7, 35,  50.0, 20.0, 12, "SandyBrown", 4, [], 0, "front", 12,
+   [["back", 14, 25], ["back", 8.6, 7.3], ["back", 8.6, 44.3]]],
+  // GPS G10A-F30: Antenne nach oben, Stecker nach links
+  ["GPS",     85.4, 50.4, 28.0, 28.0, 8, "Green",     0, [], 0, "left", 10, [], 6],
 ];
 
-// Ausbau, theoretisch: wie basis, 23 mm breiter. Masse der neuen Module geschätzt, nach Kauf messen
+// Ausbau, theoretisch: wie basis, 25 mm breiter. Masse der neuen Module geschätzt, nach Kauf messen
 modules_ausbau = concat(modules_basis, [
   // IMU (MPU6050 GY-521) fest auf dem Boden (volles Podest, festschrauben oder kleben)
-  ["IMU",     10,   58, 21.0, 16.0,  3, "Gold",       2, [], 0, "right", 6],
-  // Lochraster Sensoranschlüsse: PC817 Drehzahl, DS18B20 mit 4,7 kOhm
-  ["EXT",     82,   50, 30.0, 20.0, 12, "Tan",        0, [], 0, "left", 8],
+  ["IMU",     14,   61, 21.0, 16.0,  3, "Gold",       2, [], 0, "right", 6],
+  // Sensoranschlüsse (PC817 Drehzahl, DS18B20 mit 4,7 kOhm) sitzen auf der 20 x 50 Lochrasterplatine
   // USB-C-Lademodul SW3518S, Buchse durch die Rückwand
   ["SW3518",  119,  28, 17.0, 50.0, 15, "Purple",     0, [], 0, "back", 12],
 ]);
 
 
 modules = AUS ? modules_ausbau : modules_basis;
+
+// ---------- Halter ----------
+// Geschraubte Halter für Platinen ohne Schraublöcher. Koordinaten: Innenraum, z ab Boden.
+esp_top   = 6.8;        // Oberseite der ESP-Platine (Podest 6 + Platine 0,8)
+usb_h     = 3.2;        // Höhe der USB-C-Buchse über der Platine
+perf_top  = 5.6;        // Oberseite Lochraster (Auflage 4 + Platine 1,6)
+gps_top   = 8;          // Oberseite der GPS-Antenne
+press     = 0.2;        // Vorspannung: Domhöhe liegt so viel tiefer
+corner_support = ["PERF", "SCHUTZ"];               // Eckauflagen statt vollem Podest
+esp_posts  = [[5, 29.2], [27.5, 24.9]];  // M2
+perf_posts = [[9, 59.4], [46, 59.4]];    // M3
+gps_posts  = [[81.1, 55], [81.1, 73.8]]; // M2
+gps_wall   = 115;       // hier endet der GPS-Bügel unter der Rampe
+noses      = [[8, 35], [45, 35], [58.5, 30.8], [70.5, 30.8]]; // [Mitte x, Vorderkante y] der Lochrasterplatinen
+strap_t    = 2.4;       // Stärke von Klemmen und GPS-Bügeln
+esp_strap_t = 3.2;
+ties       = [[27, 70.5, 0], [50, 70.5, 0]]; // Ösen für Kabelbinder [x, y, Drehung]
+
+// ---------- Kappen ----------
+cable_d   = 6.2;        // Kabelmantel (4 x 0,75 mm²), nachmessen
+cap_play  = 0.3;
 
 // ---------- Ableitungen ----------
 out_w  = inner_w + 2*wall;
@@ -181,10 +212,11 @@ module rect_ring2d(w, h, a, b) {
   }
 }
 
-boss_pos = [[-boss_r + 1, -boss_r + 1],
-            [out_w + boss_r - 1, -boss_r + 1],
-            [-boss_r + 1, out_d + boss_r - 1],
-            [out_w + boss_r - 1, out_d + boss_r - 1]];
+// Augen seitlich statt diagonal: Klappe bleibt frei, Gehäuse baut in der Tiefe kürzer
+boss_pos = [[-boss_r + 1, 1],
+            [out_w + boss_r - 1, 1],
+            [-boss_r + 1, out_d - 1],
+            [out_w + boss_r - 1, out_d - 1]];
 
 module bosses(h) {
   for (p = boss_pos) hull() {
@@ -206,6 +238,8 @@ module tabs() {
     }
   }
 }
+
+function has(list, n) = len([for (e = list) if (e == n) 1]) > 0;
 
 // pos: Mitte der Aussparung ab Platinenecke (undef = Seitenmitte)
 module notch(side, nw, ow, od, h, pos) {
@@ -236,7 +270,10 @@ module pocket(m) {
       notch(m[10], m[11], ow, od, h);
     for (n = extra) notch(n[0], n[1], ow, od, h, len(n) > 2 ? n[2] : undef);
   }
-  if (so > 0 && len(m[8]) == 0)
+  if (has(corner_support, m[0]))
+    for (cx = [0, 1], cy = [0, 1])
+      translate([x - clear + cx * (w + 2*clear - 3.4), y - clear + cy * (d + 2*clear - 3.4), floor_t]) cube([3.4, 3.4, so]);
+  else if (so > 0 && len(m[8]) == 0)
     // volles Podest
     let (rl = [for (q = relief) if (q[0] == m[0]) q[1]], e = len(rl) > 0 ? rl[0] : [0, 0, 0, 0])
       translate([x + 1 + e[0], y + 1 + e[1], floor_t]) cube([w - 2 - e[0] - e[2], d - 2 - e[1] - e[3], so]);
@@ -269,8 +306,17 @@ module flap_pad_solid() {
 }
 
 module flap_cuts() {
-  // Öffnung durch Rahmen und Wand
-  translate([fo_x, -flap_pad - 1, fo_z]) cube([fo_w, flap_pad + wall + 2, fo_h]);
+  // Nische durch Rahmen und Wand bis zur Blende
+  translate([fo_x, -flap_pad - 1, fo_z]) cube([fo_w, flap_pad + 1 + wall - blende_t, fo_h]);
+  // Ausschnitte in der Blende
+  for (c = [usb_cut, sd_cut])
+    translate([c[0] + wall, wall + 1, floor_t + c[1]]) rotate([90, 0, 0]) linear_extrude(blende_t + 2)
+      offset(1.2) square([c[2] - 2.4, c[3] - 2.4], center = true);
+  translate([sd_cut[0] + wall, wall + 1, floor_t + sd_cut[1] + 1]) rotate([90, 0, 0])
+    intersection() {
+      cylinder(d = sd_nail, h = blende_t + 2);
+      translate([-sd_nail, 0, 0]) cube([2 * sd_nail, sd_nail, blende_t + 2]);
+    }
   // Dichtnut im Rahmen
   translate([fo_x, -flap_pad - 0.01, fo_z]) rotate([90, 0, 0]) mirror([0, 0, 1])
     linear_extrude(groove_d) rect_ring2d(fo_w, fo_h, flap_groove[0], flap_groove[0] + flap_groove[1]);
@@ -311,7 +357,38 @@ module shell() {
     if (flap) flap_cuts();
     // Beschriftung im Boden
     // Beschriftung nur, wo kein volles Podest darüber liegt
-    for (m = modules) if (!(m[7] > 0 && len(m[8]) == 0)) label(m);
+    for (m = modules) if (!(m[7] > 0 && len(m[8]) == 0) || has(corner_support, m[0])) label(m);
+  }
+}
+
+// Dome, Nasen und Rampen für die Halter
+module mounts() {
+  translate([wall, wall, floor_t]) {
+    for (p = esp_posts) post(p, 5.2, esp_top + usb_h - press, 1.7);
+    for (p = perf_posts) post(p, 6.4, perf_top - press, 2.5);
+    for (p = gps_posts) post(p, 5.2, gps_top - press, 1.7);
+    // Nasen über der Vorderkante der Lochrasterplatine, 45 Grad (ohne Stützen druckbar)
+    for (n = noses) translate([n[0] - 4, n[1] - clear - rim_t, 0]) rotate([90, 0, 90]) linear_extrude(8)
+      polygon([[0, 0], [rim_t, 0], [rim_t, perf_top - 0.2], [rim_t + 1.4, perf_top + 1.2], [rim_t + 1.4, perf_top + 2.2], [0, perf_top + 2.2]]);
+    // Rampe an der rechten Wand: darunter greift das abgeschrägte Ende der GPS-Bügel
+    for (p = gps_posts) translate([gps_wall, p[1] + 4, 0]) rotate([90, 0, 0]) linear_extrude(8) {
+      zt = gps_top - press + strap_t;
+      polygon([[AUS ? 2.5 : 0.5, 0], [0, 0], [0, zt - 1.4], [-1.6, zt + 0.2], [-1.6, zt + 2], [AUS ? 2.5 : 0.5, zt + 2]]);
+    }
+  }
+}
+
+module post(p, d, h, hole) {
+  translate([p[0], p[1], 0]) difference() {
+    cylinder(d = d, h = h);
+    translate([0, 0, max(h - 8, 0.6)]) cylinder(d = hole, h = 10);
+  }
+}
+
+module tie_loops() {
+  for (t = ties) translate([t[0] + wall, t[1] + wall, floor_t]) rotate(t[2]) difference() {
+    translate([-5, -2.5, 0]) cube([10, 5, 4.5]);
+    translate([-2.5, -3, -0.01]) cube([5, 6, 2.5]);
   }
 }
 
@@ -320,6 +397,8 @@ module base() {
     union() {
       shell();
       for (m = modules) pocket(m);
+      mounts();
+      tie_loops();
     }
     for (m = modules) pilots(m);
     // Taschenränder dürfen die Klappenöffnung nicht verdecken
@@ -352,11 +431,12 @@ module test_plate() {
     union() {
       translate([wall, wall, floor_t - 1.2]) cube([inner_w, inner_d, 1.2]);
       for (m = modules) pocket(m);
+      mounts();
     }
     for (m = modules) pilots(m);
     // Namen eingraviert, damit klar ist, welche Tasche wofür ist
     for (m = modules)
-      if (m[7] > 0 && len(m[8]) == 0) translate([0, 0, m[7]]) label(m);
+      if (m[7] > 0 && len(m[8]) == 0 && !has(corner_support, m[0])) translate([0, 0, m[7]]) label(m);
       else label(m);
     // Verdrahtung als Rillen mit Beschriftung (nur Basis)
     if (!AUS) wiring_engrave();
@@ -377,6 +457,105 @@ module wiring_engrave() {
       translate([lb[1], lb[2], 0]) rotate(lb[3]) linear_extrude(1)
         text(lb[0], size = lb[4], halign = "center", valign = "center");
   }
+}
+
+// ---------- Halter (eigene Druckteile, hier in Einbaulage) ----------
+module bar2d(a, b, d) { hull() { translate(a) circle(d = d); translate(b) circle(d = d); } }
+
+// ESP32: Bügel hinter der Platine, Zunge zwischen den Stiftleisten bis auf die USB-Buchse,
+// zwei Füsse neben der Chip-Antenne. Schrauben sitzen seitlich, weg von der Antenne.
+module esp_strap() {
+  z = esp_top + usb_h - press;
+  difference() {
+    union() {
+      translate([0, 0, z]) linear_extrude(esp_strap_t) {
+        bar2d(esp_posts[0], [14, 29.2], 5.6);
+        bar2d([14, 29.2], [22.5, 29.2], 5.6);
+        bar2d([22.5, 29.2], esp_posts[1], 5.6);
+        translate([11, 1]) square([6, 28]);
+        translate([8, 22.6]) square([12, 6]);
+      }
+      for (x = [8, 18.2]) translate([x, 22.6, esp_top - 0.1]) cube([1.8, 2.2, z - esp_top + 0.2]);
+    }
+    for (p = esp_posts) translate([p[0], p[1], z - 1]) cylinder(d = 2.4, h = 10);
+  }
+}
+
+module perf_clamp(p) {
+  difference() {
+    translate([0, 0, perf_top - press]) linear_extrude(strap_t) union() {
+      translate(p) circle(d = 7.6);
+      translate([p[0] - 3.8, 52.5]) square([7.6, p[1] - 52.5]);
+    }
+    translate([p[0], p[1], 0]) cylinder(d = screw_d, h = 20);
+  }
+}
+
+module gps_strap(p) {
+  z = gps_top - press; e = gps_wall - 0.3;
+  difference() {
+    translate([0, 0, z]) linear_extrude(strap_t) union() {
+      translate(p) circle(d = 6);
+      translate([p[0], p[1] - 3]) square([e - p[0], 6]);
+    }
+    translate([p[0], p[1], 0]) cylinder(d = 2.4, h = 20);
+    // Schräge am Ende, passt unter die Rampe
+    translate([e, p[1] + 4, z + strap_t]) rotate([90, 0, 0]) linear_extrude(8) polygon([[0.1, 0.1], [-1.6, 0.1], [-1.6, 0], [0, -1.6], [0.1, -1.6]]);
+  }
+}
+
+module halter_assembly() {
+  translate([wall, wall, floor_t]) {
+    esp_strap();
+    for (p = perf_posts) perf_clamp(p);
+    for (p = gps_posts) gps_strap(p);
+  }
+}
+
+// Druckplatte: flache Seite auf dem Bett, ohne Stützen
+module halter_plate() {
+  translate([0, 0, esp_top + usb_h - press + esp_strap_t]) mirror([0, 0, 1]) esp_strap();
+  for (i = [0, 1]) translate([36 + i * 11 - perf_posts[i][0], -50, -(perf_top - press)]) perf_clamp(perf_posts[i]);
+  for (i = [0, 1]) translate([36 - gps_posts[i][0], 20 + i * 11 - gps_posts[i][1], -(gps_top - press)]) gps_strap(gps_posts[i]);
+}
+
+// ---------- Kappen für die M12-Löcher der Rückwand ----------
+// Flansch aussen (auf dem Bett), Rastwulst greift hinter die Wand.
+module cap_shaft(tail) {
+  d = gland_d - cap_play;
+  cylinder(d = 18, h = 2);
+  cylinder(d = d, h = 2 + wall + 0.2);
+  translate([0, 0, 2 + wall + 0.2]) {
+    cylinder(d1 = d, d2 = d + 0.9, h = 0.5);
+    translate([0, 0, 0.5]) cylinder(d1 = d + 0.9, d2 = d - 1, h = 1.4);
+    if (tail) translate([0, 0, 1.9]) difference() {
+      cylinder(d = d - 1, h = 7);
+      // Nut für den Kabelbinder: klemmt die Hälften auf das Kabel
+      translate([0, 0, 2]) difference() { cylinder(d = 20, h = 3); cylinder(d = d - 2.6, h = 3); }
+    }
+  }
+}
+
+module cap_blind() {
+  difference() {
+    cap_shaft(false);
+    translate([0, 0, 2]) cylinder(d = gland_d - 4, h = 20);
+    for (a = [0, 90]) rotate(a) translate([-10, -0.6, 3]) cube([20, 1.2, 20]);
+  }
+}
+
+// Zwei gleiche Hälften, werden um das Kabel gelegt
+module cap_cable_half() {
+  difference() {
+    cap_shaft(true);
+    translate([0, 0, -1]) cylinder(d = cable_d, h = 30);
+    translate([-15, -30 + 0.2, -1]) cube([30, 30, 30]);
+  }
+}
+
+module caps_plate() {
+  for (i = [0, 1]) translate([9 + i * 21, 9, 0]) cap_blind();
+  for (i = [0, 1]) translate([9 + i * 21, 21, 0]) cap_cable_half();
 }
 
 module lid() {
@@ -441,7 +620,7 @@ module lid_schematic() {
   sch_arrow(23.5, yb, 19.5, yb);
   sch_box("ESP 5V", 0, yb, 19);
   sch_text("IN+ > IN-", 82, yb, 2.2);
-  sch_text("GND: alles zum Masse-Stern (Lochraster)", 0, 35, 2.4);
+  sch_text("GND: alles zum Masse-Stern (Lochraster 20x50)", 0, 35, 2.4);
   sch_text("LM2596 vor dem Anschliessen auf 5,1 V stellen", 0, 31, 2.4);
   translate([0, 28]) square([100, sch_line]);
   // Pinbelegung ESP32-S3 Super Mini
@@ -462,10 +641,13 @@ module dummies() {
 if (part == "base") base();
 else if (part == "lid") lid();
 else if (part == "flap") flap_part();
+else if (part == "halter") halter_plate();
+else if (part == "kappen") caps_plate();
 else if (part == "test") translate([0, 0, -(floor_t - 1.2)]) test_plate();
 else {
   color("Gainsboro") base();
   dummies();
+  color("Orange") halter_assembly();
   // Klappe abgenommen vor der Öffnung
   color("Orange", 0.8)
     translate([pad_x, -flap_pad - 25 - flap_t - tongue_h, pad_z])

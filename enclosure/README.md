@@ -4,7 +4,7 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 
 | Datei | Teile |
 |---|---|
-| [`gehaeuse.scad`](gehaeuse.scad) | Blackbox: Unterteil, Deckel, Service-Klappe, Passplatte |
+| [`gehaeuse.scad`](gehaeuse.scad) | Blackbox: Unterteil, Deckel, Service-Klappe, Halter, Kappen, Passplatte |
 | [`montageplatte.scad`](montageplatte.scad) | Montageplatte, XT60-Halter |
 
 ## Blackbox
@@ -21,32 +21,57 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 
 - **Unterteil** mit Taschen und Schraubdomen für jedes Modul, Dichtnut im Rand.
 - **Deckel** mit Dichtzunge, 4 × M3 in Gewindeeinsätzen.
-- **Vorne: Service-Klappe** über dem Kartenschlitz der microSD und dem USB-C des ESP32. Die Klappe hat eine Dichtzunge, der Rahmen eine Dichtnut für 2-mm-Schnur. Befestigung mit 2 × M3 (Rändelschrauben gehen ohne Werkzeug).
+- **Vorne: Blende und Service-Klappe.** Hinter der Klappe liegt eine Nische, die an einer 1,6 mm dünnen Blende endet. Sie hat nur zwei Ausschnitte: 12,8 × 7,6 mm für den USB-C-Stecker und 14,5 × 3,2 mm für die microSD, mit Griffmulde. Masse: `usb_cut` und `sd_cut` in `gehaeuse.scad`.
+- **Service-Klappe** über dem Kartenschlitz der microSD und dem USB-C des ESP32. Die Klappe hat eine Dichtzunge, der Rahmen eine Dichtnut für 2-mm-Schnur. Befestigung mit 2 × M3 (Rändelschrauben gehen ohne Werkzeug).
 - **Hinten:**
-  - Wippschalter KCD11 (Ausschnitt 10 × 15 mm, Wand dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen)
+  - Wippschalter KCD11 (Ausschnitt 9,1 × 15,1 mm, nach Passprobe 3 um 1 mm schmaler, Wand dort innen auf 1,5 mm ausgedünnt, damit die Rastnasen greifen)
   - Kabelverschraubung M12 für ein 4-adriges Kabel: Plus vom Zündschloss, Masse, zwei Adern Reserve. Sitzt direkt neben dem Schalter, damit Plus und Masse kurz zu S1 und zum Masse-Stern laufen
   - Druckausgleichselement M12
 - **Links/rechts:** Laschen mit 6,5-mm-Loch für M6 zur Montageplatte.
 
 | | Mass |
 |---|---|
-| Innenraum | 117 × 80 × 28 mm |
-| Aussen ohne Laschen | ca. 124 × 87 × 34 mm, Klappenrahmen steht 4 mm vor |
+| Innenraum | 115 × 80 × 28 mm |
+| Aussen ohne Laschen | ca. 122 × 87 × 34 mm, Klappenrahmen steht 4 mm vor |
 
 ### Module
 
 | Modul | Mass B × T × H (mm) | Befestigung | Hinweis |
 |---|---|---|---|
-| ESP32-S3 Super Mini | 18 × 23 × 4 | Tasche auf 6-mm-Podest | USB-C zeigt zur Klappe |
+| ESP32-S3 Super Mini | 18 × 23 × 4 | Tasche auf 6-mm-Podest, Bügel mit 2 × M2 | USB-C zeigt zur Klappe |
 | microSD | 18 × 18 × 3 | 2 × M2 auf 6-mm-Domen | Kartenschlitz zeigt zur Klappe, Aussparung 14,5 mm für den Kartenhalter |
 | INA226 | 27 × 20 × 12 | 2 × M3 auf 4-mm-Domen (Platz für die Beinchen der Schraubklemme) | Löcher Mitte-Mitte ca. 15,2 mm (aussen 18 mm). Aussparungen links (Stiftleiste) und rechts (Schraubklemme) |
 | LM2596HVS | 21 × 44 × 14 | 2 × M3 diagonal auf 3-mm-Domen | Poti von oben erreichbar. Breite Aussparungen vorne (IN) und hinten (OUT) |
-| Lochraster (Tasche „SCHUTZ“) | 30 × 20 × 14 | Tasche | Verpolschutz D1 (1N4007), Masse-Stern, D5 bei Ausbau. Mass geschätzt |
-| GPS G10A-F30 | 28 × 28 × 8 | Tasche mit 6 mm hohem Rand | Antenne nach oben zum Deckel, Aussparung 10 mm für den Stecker |
+| Lochraster 1 (Tasche „SCHUTZ“) | 20 × 30 × 18 | 2 × M2 hinten, vorne unter zwei Nasen | D1, C6 (0,22 µF), Masse-Stern. Die Seite mit den zwei Löchern zeigt nach hinten |
+| Lochraster 2 (Tasche „PERF“) | 20 × 50 × 12 | vorne unter zwei Nasen, hinten 2 Klemmen mit M3 | Verteiler für Versorgung und Masse. 4 mm Luft darunter für Lötstellen |
+| GPS G10A-F30 | 28 × 28 × 8 | Tasche mit 6 mm hohem Rand, 2 Bügel mit M2 | Antenne nach oben zum Deckel, Stecker nach links |
+
+### Halter
+
+![Halter](img/halter.png)
+
+`stl/halter.stl` enthält alle fünf Halter, flach und ohne Stützen druckbar:
+
+- **ESP32-Bügel:** Die Zunge drückt auf die USB-C-Buchse, zwei Füsse drücken links und rechts der Antenne auf die Platine. Die Stiftleisten bleiben frei.
+- **GPS-Bügel (2×):** Das schräge Ende unter die Rampe an der rechten Wand schieben, dann links festschrauben. Kunststoffschrauben sind hier besser als Stahl, weil sie den Empfang nicht stören.
+- **Klemmen (2×)** für die 20 × 50 mm Lochrasterplatine: Platine vorne unter die Nasen schieben, hinten absenken, Klemmen anschrauben.
+
+Im Boden sitzen zwei Ösen für Kabelbinder als Zugentlastung.
+
+### Kappen
+
+![Kappen](img/kappen.png)
+
+`stl/kappen.stl` für die M12-Löcher der Rückwand:
+
+- **Blindstopfen (2×):** Verschliesst ein Loch, solange keine Verschraubung oder kein Druckausgleich drin ist.
+- **Kabeltülle (2 Hälften):** Um das Kabel legen, von aussen einstecken, innen mit einem Kabelbinder in der Nut festziehen. Bohrung 6,2 mm (`cable_d`).
+
+Die Kappen schützen vor Spritzwasser und Staub, sind aber nicht dicht. Am Motorrad gehört die M12-Verschraubung hinein. USB-C und SD deckt die Service-Klappe ab.
 
 Die Aussenmasse sind gemessen. Die Lochpositionen stammen aus dem Foto (ca. ±0,5 mm).
 
-**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Der Name jedes Moduls ist in seine Tasche eingraviert. Spiel in den Taschen: ESP32 und Lochraster 0,4 mm je Seite, SD, INA226, LM2596 und GPS nach der zweiten Passprobe 0,15 mm je Seite (`tight` in `gehaeuse.scad`).
+**Vor dem Druck des Gehäuses die Passplatte drucken** (`stl/passplatte_test.stl`). Sie enthält alle Taschen, Podeste und Dome auf einer dünnen Platte. Der Name jedes Moduls ist in seine Tasche eingraviert. Spiel in den Taschen: ESP32 und beide Lochraster 0,4 mm je Seite, SD, INA226, LM2596 und GPS nach der zweiten Passprobe 0,15 mm je Seite (`tight` in `gehaeuse.scad`).
 
 ![Deckel innen](img/deckel_innen.png)
 
@@ -65,16 +90,16 @@ cd enclosure
 python3 verdrahtung.py
 ```
 
-Geprüft wird: Kein Kabelweg läuft durch eine fremde Tasche, jeder Endpunkt an einer Tasche liegt in einer Aussparung, parallele Leitungen haben Abstand, Beschriftungen liegen frei. Aktuell: 9 Leitungen, zusammen ca. 34 cm, 0 Fehler, 4 Kreuzungen (+12V_PROT kreuzt +5V, SIG und I2C; +5V kreuzt SIG). Kreuzungen sind bei isolierter Litze und Gleichstrom unkritisch.
+Geprüft wird: Kein Kabelweg läuft durch eine fremde Tasche, jeder Endpunkt an einer Tasche liegt in einer Aussparung, parallele Leitungen haben Abstand, Beschriftungen liegen frei. Auch die Dome der Halter werden geprüft. Aktuell: 10 Leitungen, 0 Fehler, 7 Kreuzungen (+12V_PROT, +5V und SIG untereinander). Kreuzungen sind bei isolierter Litze und Gleichstrom unkritisch.
 
 | Rille | Von → Nach | Adern |
 |---|---|---|
 | 12V ZUENDSCHLOSS | Kabelverschraubung → S1 | Plus vom Zündschloss |
 | +12V S1 | S1 → Lochraster (D1) | |
 | GND | Kabelverschraubung → Lochraster (Masse-Stern) | Masse |
-| 12V PROT | Lochraster → INA226 IN+ (Schraubklemme) | vorne zwischen INA226 und Signalkanal |
+| 12V PROT | Lochraster → INA226 IN+ (Schraubklemme) | |
 | VBAT | INA226 IN− → LM2596 IN+ | |
-| +5V | LM2596 OUT+ → ESP 5V | |
+| +5V | LM2596 OUT+ → Lochraster 2 → ESP 5V | |
 | SIG / SPI | ESP → microSD | CS, MOSI, SCK, MISO, 3V3, GND |
 | SIG / I2C | ESP → INA226 Stiftleiste | SDA, SCL, ALERT, 3V3, GND |
 | SIG / UART | ESP → GPS-Stecker | TX, RX, 3V3, GND |
@@ -95,7 +120,7 @@ Trägt die Blackbox, den Sicherungskasten und den XT60-Halter. Alle Schrauben ko
 
 | | |
 |---|---|
-| Grösse | ca. 167 × 183 × 5 mm (passt auf ein 220er-Druckbett) |
+| Grösse | ca. 165 × 183 × 5 mm (passt auf ein 220er-Druckbett) |
 | Blackbox | 2 × M6 auf 6-mm-Domen. Gummischeiben zwischen Lasche und Dom dämpfen Vibration |
 | Sicherungskasten | 4 × M4. Mass 120 × 50 mm, Lochabstand 103 × 33 mm (gemessen) |
 | XT60-Halter | 2 × M4 |
@@ -117,18 +142,18 @@ Winkel mit Ausschnitt für den XT60E-F (Flansch 34 × 16 mm, 2 × M3 mit 27 mm A
 
 ![Ausbau Rückwand](img/ausbau/rueckseite.png)
 
-Blackbox für Stufe 1 aus [docs/erweiterungen.md](../docs/erweiterungen.md): wie die Basis, aber 23 mm breiter. Rechts sitzt das SW3518S-Lademodul, dazu kommen Taschen für die IMU (GY-521) und eine zweite Lochrasterplatine (EXT) mit PC817 und dem DS18B20-Anschluss. Mikrocontroller bleibt der Super Mini.
+Blackbox für Stufe 1 aus [docs/erweiterungen.md](../docs/erweiterungen.md): wie die Basis, aber 25 mm breiter. Rechts sitzt das SW3518S-Lademodul, dazu kommt eine Tasche für die IMU (GY-521). PC817 und DS18B20-Anschluss kommen auf die 20 × 50 mm Lochrasterplatine. Mikrocontroller bleibt der Super Mini.
 
 | | |
 |---|---|
-| Innenmass | 140 × 80 × 28 mm (Basis: 117 × 80 × 28) |
+| Innenmass | 140 × 80 × 28 mm (Basis: 115 × 80 × 28) |
 | Aussen ohne Laschen | ca. 147 × 87 × 34 mm |
 | Klappe | wie Basis |
 | Rückwand, zusätzlich | 2. Kabelverschraubung M12 für Display, Temperaturfühler und Drehzahl |
 | USB-C-Ladeport | rechts in der Rückwand, direkt am SW3518S |
 | Montageplatte | ca. 190 × 183 mm |
 
-**Nicht drucken, bevor die Module gemessen sind.** SW3518, IMU und EXT sind Schätzwerte. Die STLs in `stl/ausbau/` zeigen nur, dass alles Platz hat.
+**Nicht drucken, bevor die Module gemessen sind.** SW3518 und IMU sind Schätzwerte. Die STLs in `stl/ausbau/` zeigen nur, dass alles Platz hat.
 
 ```
 openscad -D 'variant="ausbau"' -D 'part="base"'  -o stl/ausbau/gehaeuse_unterteil.stl gehaeuse.scad
@@ -149,9 +174,9 @@ Im Ordner [`druck/`](druck/) liegen fertig geslicte Dateien für den A1 mit 0,4-
 
 | Datei | Teile | Einstellungen | Zeit | PETG |
 |---|---|---|---|---|
-| `01_passplatte_test.gcode.3mf` | Passplatte | 3 Wände, 15 % | ca. 52 min | 19 g |
-| `02_gehaeuse.gcode.3mf` | Unterteil, Deckel | 4 Wände, 30 % | ca. 4 h 20 min | 120 g |
-| `03_montage.gcode.3mf` | Montageplatte, XT60-Halter, Klappe | 5 Wände, 40 % | ca. 5 h 35 min | 136 g |
+| `01_passplatte_test.gcode.3mf` | Passplatte | 3 Wände, 15 % | ca. 1 h 5 min | 23 g |
+| `02_gehaeuse.gcode.3mf` | Unterteil, Deckel, Klappe, Halter, Kappen | 4 Wände, 30 % | ca. 5 h 20 min | 132 g |
+| `03_montage.gcode.3mf` | Montageplatte, XT60-Halter | 5 Wände, 40 % | ca. 5 h 20 min | 130 g |
 
 Alle: 0,2 mm Schicht, Gyroid, 5 Deck- und 4 Bodenschichten, keine Stützen.
 
@@ -187,7 +212,10 @@ Blackbox:
 - 6× Gewindeeinsatz M3 (Bohrung 4,2 mm, bis 6 mm lang): 4 Deckel, 2 Klappe
 - 4× Zylinderschraube M3 × 8 (Deckel), 2× Rändelschraube M3 × 8 (Klappe)
 - 4× selbstschneidende Schraube M3 × 6 (INA226, LM2596)
-- 2× selbstschneidende Schraube M2 × 8 (SD, 6-mm-Dome)
+- 2× selbstschneidende Schraube M3 × 8 (Klemmen der 20 × 50 mm Lochrasterplatine)
+- 2× selbstschneidende Schraube M2 × 6 (20 × 30 mm Lochrasterplatine)
+- 6× selbstschneidende Schraube M2 × 8 (2 SD, 2 ESP32-Bügel, 2 GPS-Bügel; GPS am besten aus Kunststoff)
+- Kabelbinder 2,5 mm
 - Dichtung: 2 mm Moosgummi-Rundschnur, ca. 550 mm
 - 1× Kabelverschraubung M12x1,5 (Kabel 3–6,5 mm)
 - 1× Druckausgleichselement M12x1,5
@@ -212,6 +240,8 @@ openscad -D 'part="base"'  -o stl/gehaeuse_unterteil.stl gehaeuse.scad
 openscad -D 'part="lid"'   -o stl/gehaeuse_deckel.stl    gehaeuse.scad
 openscad -D 'part="flap"'  -o stl/gehaeuse_klappe.stl    gehaeuse.scad
 openscad -D 'part="test"'  -o stl/passplatte_test.stl    gehaeuse.scad
+openscad -D 'part="halter"' -o stl/halter.stl            gehaeuse.scad
+openscad -D 'part="kappen"' -o stl/kappen.stl            gehaeuse.scad
 openscad -D 'part="plate"' -o stl/montageplatte.stl      montageplatte.scad
 openscad -D 'part="xt60"'  -o stl/xt60_halter.stl        montageplatte.scad
 ```

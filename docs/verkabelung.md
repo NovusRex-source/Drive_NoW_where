@@ -13,10 +13,11 @@ Die Skizzen werden mit [`img/verkabelung.py`](img/verkabelung.py) erzeugt: `pyth
 | Abgriff | Zündschloss „Schlüssel steckt“ (Hupe/Bremslicht) | Inline-Sicherung | 0,75 mm² | – |
 | Blackbox Plus (Ader 1) | Inline-Sicherung | Blackbox | 0,75 mm² | Inline 5 A, direkt am Abgriff |
 | Blackbox Masse (Ader 2) | Blackbox | Masseschiene Sicherungskasten | 0,75 mm² | – |
-| XT60 + | Batterie + | XT60E-F + | 12 AWG | Inline 10 A |
+| Zuleitung | Batterie + | Sicherungskasten Plus-Bolzen | mind. 2,5 mm² | 15 A, nah an der Batterie |
+| XT60 + | Sicherungskasten | XT60E-F + | 12 AWG | 15 A im Sicherungskasten |
 | XT60 − | Batterie − | XT60E-F − | 12 AWG | – |
 
-Das bestehende Bordnetz (Hauptsicherung, Sicherungskasten mit Zündung, Licht und Hupe, Zündschloss) bleibt unverändert. Zur Blackbox läuft ein 4-adriges Kabel (4 × 0,75 mm²) durch die M12-Kabelverschraubung: Plus, Masse und zwei Reserveadern. Mit abgezogenem Schlüssel ist die Blackbox stromlos.
+Das bestehende Bordnetz (Sicherungskasten mit Zündung, Licht und Hupe, Zündschloss) bleibt unverändert. Zur Blackbox läuft ein 4-adriges Kabel (4 × 0,75 mm²) durch die M12-Kabelverschraubung: Plus, Masse und zwei Reserveadern. Mit abgezogenem Schlüssel ist die Blackbox stromlos.
 
 ## Bestand Bordnetz (Ist-Zustand)
 
@@ -48,6 +49,7 @@ Stand 22.12.2026. Diese Liste beschreibt, was heute am Motorrad verbaut ist. Fü
 | Verschraubung Plus | S1 | 0,75 mm² rot |
 | S1 | Lochraster +12V_S1 | 0,75 mm² rot |
 | Lochraster +12V_PROT (nach D1) | INA226 IN+ | 0,75 mm² rot |
+| C6 0,22 µF | zwischen +12V_PROT und GND | auf der Lochrasterplatine |
 | INA226 IN− | LM2596 IN+ | 0,75 mm² rot |
 | INA226 VBUS | INA226 IN− | Brücke, falls getrennt |
 | LM2596 OUT+ (5,1 V) | ESP 5V (C5 optional) | 0,5 mm² rot |

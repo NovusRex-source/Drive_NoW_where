@@ -10,7 +10,7 @@ Koordinaten: Innenraum, x nach rechts, y nach hinten (0 = Innenseite Vorderwand)
 import re
 import sys
 
-INNER = (117, 80)
+INNER = (115, 80)
 CLEAR, RIM_T = 0.4, 1.2
 O = CLEAR + RIM_T
 GROOVE = 0.8          # Rillenbreite
@@ -19,29 +19,31 @@ CHAR_W = 0.72         # Zeichenbreite / Schriftgrösse (Liberation Sans, grob)
 
 # Leitungen: Name, Punkte. Endpunkte an einer Tasche müssen in einer Aussparung liegen.
 ROUTES = [
-    ("12V Zuendschloss", [(39, 80), (39, 77.5), (22, 77.5), (22, 80)]),
-    ("+12V_S1",          [(18, 80), (18, 54.6)]),
-    ("GND",              [(45, 80), (45, 72.5), (25, 72.5), (25, 54.6)]),
-    ("+12V_PROT",        [(37.6, 45), (43, 45), (43, 25), (84, 25), (84, 14), (78.6, 14)]),
-    ("VBAT",             [(78.6, 8), (92.4, 8)]),
-    ("+5V",              [(92.4, 40), (88, 40), (88, 29.6), (12, 29.6), (12, 26.6)]),
-    ("SIG",              [(20, 26.6), (20, 27.6), (64, 27.6), (64, 30.4)]),
-    ("SPI",              [(38.5, 27.6), (38.5, 22.1)]),
-    ("I2C",              [(54, 27.6), (54, 23.6)]),
+    ("12V Zuendschloss", [(33, 80), (33, 77.5), (16, 77.5), (16, 80)]),
+    ("+12V_S1",          [(12, 80), (12, 64.5), (62, 64.5), (62, 62.4)]),
+    ("GND",              [(39, 80), (39, 67), (67, 67), (67, 62.4)]),
+    ("+12V_PROT",        [(76.1, 40), (80.5, 40), (80.5, 14), (75.6, 14)]),
+    ("VBAT",             [(75.6, 8), (90.8, 8)]),
+    ("+5V",              [(90.8, 40), (87, 40), (87, 27.5), (31, 27.5), (31, 33.4)]),
+    ("+5V ESP",          [(23, 33.4), (23, 29), (12, 29), (12, 26.6)]),
+    ("SIG",              [(16, 26.6), (16, 31.4), (34, 31.4), (34, 25.2), (77.3, 25.2), (77.3, 64.4), (83.8, 64.4)]),
+    ("SPI",              [(38, 25.2), (38, 22.1)]),
+    ("I2C",              [(50, 25.2), (50, 23.6)]),
 ]
+# Dome der Halter: x, y, Radius (wie esp_posts, perf_posts, gps_posts in gehaeuse.scad)
+POSTS = [(5, 29.2, 2.6), (27.5, 24.9, 2.6), (9, 59.4, 3.2), (46, 59.4, 3.2), (81.1, 55, 2.6), (81.1, 73.8, 2.6)]
 # Beschriftung: Text, Mitte x, Mitte y, Drehung, Schriftgrösse
 LABELS = [
-    ("12V ZUENDSCHLOSS", 32, 75, 0, 2.0),
-    ("GND", 35, 70, 0, 2.4),
-    ("+12V S1", 11, 66, 0, 2.2),
-    ("12V PROT", 45.9, 38, 90, 2.2),
-    ("VBAT", 85.5, 4.5, 0, 2.2),
-    ("+5V", 90.3, 34, 90, 2.2),
-    ("SPI", 32, 24.8, 0, 2.2),
-    ("SIG", 5.5, 29, 0, 1.8),   # Signalbündel: SPI zur SD, I2C zum INA226, UART zum GPS
+    ("12V ZUENDSCHLOSS", 25, 75.1, 0, 1.6),
+    ("GND", 46, 69.2, 0, 2.2),
+    ("+12V S1", 22, 62.4, 0, 1.8),
+    ("12V PROT", 82.6, 20, 90, 1.8),
+    ("VBAT", 83, 5.6, 0, 1.8),
+    ("+5V", 84.7, 34, 90, 1.8),
+    ("SIG", 40.5, 30.2, 0, 1.8),   # Signalbündel: SPI zur SD, I2C zum INA226, UART zum GPS
 ]
 # Durchbrüche Rückwand (Innenseite y = 80): Kabel enden dort
-BACK = {"S1": (20, 10.1), "Verschraubung": (42, 12.2), "Druckausgleich": (65, 12.2)}
+BACK = {"S1": (14, 9.1), "Verschraubung": (36, 12.2), "Druckausgleich": (58, 12.2)}
 
 
 def parse_modules(path="gehaeuse.scad"):
@@ -137,6 +139,9 @@ def main():
         for a, b in segs(route):
             if a[0] != b[0] and a[1] != b[1]:
                 errors.append(f"{name}: Strecke {a}-{b} nicht achsparallel")
+            for px, py, pr in POSTS:
+                if seg_hits_rect(a, b, (px - pr, py - pr, px + pr, py + pr)):
+                    errors.append(f"{name}: Strecke {a}-{b} läuft durch den Dom bei ({px}, {py})")
             for mn, r in rects.items():
                 if seg_hits_rect(a, b, r):
                     errors.append(f"{name}: Strecke {a}-{b} läuft durch die Tasche {mn}")

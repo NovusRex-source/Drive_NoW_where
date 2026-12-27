@@ -29,13 +29,15 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 |---|---|---|---|---|
 | U1 | Mikrocontroller | ESP32-S3 Super Mini | vorhanden | |
 | U2 | DC-DC-Wandler | LM2596HVS (Modul V249) | vorhanden | auf 5,1 V einstellen |
-| U3 | microSD-Leser | 3,3 V, SPI | vorhanden | |
+| U3 | microSD-Leser | 3,3 V, SPI | bestellt | das erste Modul ist defekt |
 | — | microSD-Karte | High Endurance | vorhanden | FAT32 |
 | U4 | GPS | Quescan G10A-F30 (u-blox UBX-M10050) | vorhanden | 38400 Baud ab Werk |
 | U5 | Strom-/Spannungsmesser | INA226-Modul, Shunt 10 mΩ | vorhanden | |
 | D1 | Diode | 1N4007 (1 A, 1000 V) | vorhanden | Verpolschutz, Ring (Kathode) Richtung INA226 |
 | C5 | Elko | 470 µF / 10 V | optional | nur wenn der ESP beim WLAN-Senden neu startet |
-| — | Lochrasterplatine | ca. 30 × 20 mm | vorhanden | D1 und Masse-Stern |
+| C6 | Folienkondensator | 0,22 µF | vorhanden, eingelötet | zwischen +12V_PROT (nach D1) und GND, gegen kurze Spannungsspitzen |
+| — | Lochrasterplatine 1 | 20 × 30 mm | vorhanden | D1, C6 und Masse-Stern |
+| — | Lochrasterplatine 2 | 20 × 50 mm (aus 20 × 80 mm geschnitten) | vorhanden | Verteiler für Versorgung und Masse |
 | S1 | Wippschalter | KCD11-101 (Snap-in 10 × 15 mm) | vorhanden | Hauptschalter Blackbox |
 | — | Spritzschutzkappe | für KCD1 | je nach Einbauort | nur bei Spritzwasser |
 | — | USB-C-Lademodul | SW3518S, Eingang 6–30 V, USB-C PD/PPS/QC, an 12 V ca. 27 W | Erweiterung E1 | nur zum Handyladen, nach S1 und D5, siehe [erweiterungen.md](erweiterungen.md) |
@@ -48,7 +50,8 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 |---|---|---|---|---|
 | — | Sicherungskasten | 6-fach, 120 × 50 mm, Plus-Bolzen + Masseschiene | vorhanden | Verteiler des Motorrads (Bestand), nur Masse der Blackbox |
 | F_BB | Inline-Sicherung | vorhandener Inline-Halter (ex 20 A) mit Flachsicherung 5 A | vorhanden | Abgriff am Zündschloss für die Blackbox |
-| F_XT | Inline-Sicherung | Inline-Halter mit 10 A | vorhanden | XT60-Ladeport |
+| F_BAT | Sicherung Zuleitung | Flachsicherung 15 A | vorhanden | in der Plusleitung von der Batterie zum Sicherungskasten, nah an der Batterie |
+| F_XT | Flachsicherung | 15 A, Steckplatz im Sicherungskasten | vorhanden | XT60-Ladeport |
 | — | XT60E-F / XT60H-M | Amass, vorkonfektioniert 12 AWG | vorhanden | |
 | — | Schutzkappe XT60 | | vorhanden | |
 | — | Ferritkern | zum Aufklipsen | bei Bedarf | nur bei Neustarts oder GPS-Aussetzern während der Fahrt |
@@ -112,7 +115,8 @@ Werkzeug und Testhilfe: CH224K-Trigger (USB-C PD auf 9/12/20 V) als Labornetztei
 - Nicht an den XT60-Ladeport anschließen. 12 V laden die Batterie nicht, 20 V ohne Laderegler beschädigen sie.
 
 ### XT60-Ladeport
-- 30 A dauerhaft. Ladegeräte liefern meist 1–5 A.
+- Getestet am 27.12.2026, abgesichert mit 15 A im Sicherungskasten.
+- Steckverbinder: 30 A dauerhaft. Ladegeräte liefern meist 1–5 A.
 - Nicht wasserdicht: geschützt montieren, Schutzkappe, Kontaktfett.
 - Bei einer LiFePO4-Batterie nur ein passendes Ladegerät verwenden.
 

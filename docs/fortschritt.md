@@ -7,13 +7,53 @@ Tagebuch zum Bau des Boardcomputers: was entstanden ist, welche Entscheidungen g
 | Bereich | Stand |
 |---|---|
 | Planung, Schaltplan, Verkabelung | fertig, siehe [schaltplan.md](schaltplan.md) und [verkabelung.md](verkabelung.md) |
-| Gehäuse (Blackbox) | PLA-Testdruck passt, Deckel mit Schaltplan in Vorbereitung, danach PETG |
+| Gehäuse (Blackbox) | Version 2 mit Haltern, Blende und Platz für die zweite Lochrasterplatine konstruiert, Passplatte im Druck |
 | Montageplatte, XT60-Halter | konstruiert, noch nicht gedruckt |
-| Firmware | erster Test am Tisch: GPS, INA226 und BLE laufen, SD simuliert (Modul defekt) |
+| Firmware | GPS getestet und funktioniert, INA226 und BLE laufen, SD simuliert (Modul defekt, Ersatz bestellt) |
+| Stromversorgung | läuft an der 12-V-Batterie, XT60-Ladeport und Kondensator C6 funktionieren |
 | Bordnetz Motorrad | Fotos erfasst, Durchmessen folgt mit neuem Multimeter, siehe [verkabelung.md](verkabelung.md#bestand-bordnetz-ist-zustand) |
 | Einbau am Motorrad | offen |
 
 ---
+
+## 27.12.2026 – Test an der Batterie, Gehäuse Version 2
+
+### Betrieb an der 12-V-Batterie
+
+![Testaufbau draussen: Batterie, Sicherungskasten und Blackbox](img/fortschritt/batterietest.jpg)
+
+Der Boardcomputer lief zum ersten Mal ohne USB: Batterie → Sicherungskasten → S1 → D1 → INA226 → LM2596 → ESP32. Die LEDs von ESP32 und GPS leuchten.
+
+| Sicherungskasten mit 5-A-Sicherung | Blackbox in Betrieb |
+|---|---|
+| ![Sicherungskasten](img/fortschritt/sicherungskasten_test.jpg) | ![Blackbox](img/fortschritt/batterietest_blackbox.jpg) |
+
+- **Kondensator C6:** Ein Folienkondensator mit 0,22 µF dämpft kurze Spannungsspitzen. Er liegt nach der Diode zwischen Plus und GND. Die Verbindung zu GND fehlte zuerst und wurde nachgelötet, der Aufbau funktioniert. Er sitzt neben der Diode D1 auf der 20 × 30 mm Lochrasterplatine ([schaltplan.md](schaltplan.md#2-verpolschutz)).
+- **Zweite Lochrasterplatine:** Ein 20 × 50 mm grosses Stück verteilt Versorgung und Masse an die Module.
+- **Firmware:** Betrieb am 5V-Pin wird jetzt bis 6 V erkannt, vorher hätte die Firmware bei 5,1 V fälschlich vor einer schwachen Batterie gewarnt ([firmware.md](firmware.md#betrieb-am-5v-pin-ohne-usb)).
+- **GPS:** Es antwortete zuerst nicht, weil die Datenleitungen falsch steckten. Richtig ist T (blau) an IO5 und R (grün) an IO6. Danach wurde es getestet und funktioniert.
+
+<img src="img/fortschritt/lochraster_kondensator.jpg" alt="Lochrasterplatine mit D1 und C6" width="350">
+
+### XT60-Ladeport
+
+<img src="img/fortschritt/xt60_test.jpg" alt="XT60E-F mit Schutzkappe am Sicherungskasten" width="350">
+
+Der XT60-Ladeport funktioniert. Er hängt am Sicherungskasten auf einem eigenen Steckplatz mit 15 A (blau), die Blackbox auf einem mit 5 A (orange). In der Zuleitung von der Batterie sitzt ebenfalls eine 15-A-Sicherung. Geplant war vorher eine 10-A-Inline-Sicherung direkt an der Batterie.
+
+**Kabel:** Alle Leitungen haben 2,5 mm² oder mehr. Nur die Leitungen zur Blackbox nach der 5-A-Sicherung sind dünner.
+
+### Gehäuse Version 2
+
+![Blackbox Version 2](../enclosure/img/assembly.png)
+
+- **Platz für beide Lochrasterplatinen**, die Box ist trotzdem 2 mm schmaler (innen 115 statt 117 mm). Die Schraubaugen sitzen jetzt seitlich, dadurch ist sie aussen 10 mm kürzer.
+- **Alle Module sind geschraubt.** Platinen ohne Löcher bekommen gedruckte Halter: ein Bügel für den ESP32, zwei Bügel für das GPS, zwei Klemmen für die 20 × 50 mm Platine.
+- **Blende für USB-C und SD:** Statt einer 36 mm breiten Öffnung gibt es zwei knappe Ausschnitte. Die Klappe mit Dichtung sitzt weiterhin davor.
+- **Kappen für die M12-Löcher:** Blindstopfen und eine geteilte Kabeltülle.
+- **Kippschalter:** Der Ausschnitt ist 1 mm schmaler (9,1 statt 10,1 mm).
+
+**Nächste Schritte:** Passplatte (im Druck) und Halter prüfen, danach das Gehäuse drucken. Neues SD-Modul (bestellt) testen.
 
 ## 26.12.2026 – Erster Firmware-Test am Tisch
 
