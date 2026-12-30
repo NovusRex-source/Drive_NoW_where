@@ -19,8 +19,8 @@ margin    = 8;
 corner_r  = 6;
 
 // ---------- Blackbox (Werte aus gehaeuse.scad) ----------
-box_w      = variant == "ausbau" ? 146.4 : 121.4;   // out_w
-box_d      = 86.4;      // out_d
+box_w      = variant == "ausbau" ? 177 : 121.4;   // out_w
+box_d      = variant == "ausbau" ? 87 : 86.4;      // out_d
 box_tab_x  = [-7, box_w + 7];   // Lochmitten der Laschen relativ zur Gehäuseecke
 box_tab_y  = box_d / 2;
 box_ext    = [-14, -9, box_w + 28, box_d + 18];  // Umriss inkl. Laschen und Deckelaugen [x, y, w, d]

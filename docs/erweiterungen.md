@@ -7,10 +7,10 @@ Die Grundversion (GPS-Logging, SD, BLE, WLAN-Upload, Batterieüberwachung) läuf
 | Stufe | Inhalt | Gehäuse | Status |
 |---|---|---|---|
 | 0 Grundversion | GPS, SD, BLE, WLAN-Upload, Batterie | `variant="basis"` (innen 115 × 80 × 28) | im Bau, Testdruck PLA |
-| 1 Ausbau | E1 Laden, E2 IMU, E3 Drehzahl, E4 Temperatur, E6 Display, E7 Wartung, E8 Handy-Hotspot, E9 Tankinhalt | `variant="ausbau"` (innen 140 × 80 × 28) | Teile bestellt, Gehäuse theoretisch |
-| später | E5 Reifendruck | keine Änderung | offen |
+| 1 Ausbau | E1 Laden, E2 IMU, E3 Drehzahl, E4 Temperatur, E6 Display, E7 Wartung, E8 Handy-Hotspot, E9 Tankinhalt | `variant="ausbau"` (innen 170 × 80 × 28) | Teile da (ausser DS18B20-Fühler), Gehäuse modular konstruiert, Passprobe der Einsätze offen |
+| später | E5 Reifendruck, E10 Wegfahrsperre | keine Änderung | offen |
 
-- **Stufe 1** braucht die breitere Blackbox mit Tasche für das Lademodul, IMU und einer zweiten Kabelverschraubung für Display, Temperaturfühler und Drehzahl. Siehe [enclosure/README.md](../enclosure/README.md#variante-ausbau-theoretisch). PC817 und DS18B20-Anschluss kommen auf die 20 × 50 mm Lochrasterplatine der Basis. Die Masse von SW3518S und IMU sind geschätzt: vor dem Druck messen und `modules_ausbau` in `gehaeuse.scad` anpassen.
+- **Stufe 1** braucht die breitere Blackbox mit Tasche für das Lademodul, IMU und einer zweiten Kabelverschraubung für Display, Temperaturfühler und Drehzahl. Siehe [enclosure/README.md](../enclosure/README.md#variante-ausbau). Der PC817 kommt später auf eine eigene kleine Platine, der DS18B20 hat eine eigene Klemmenplatine. Die Module sind gemessen. Sie sitzen auf zwei Einsätzen, die vor der Schale gedruckt werden und als Passprobe dienen.
 - **Mikrocontroller:** Der Super Mini reicht, weil das Modem durch den Handy-Hotspot entfällt. Nach Stufe 1 bleiben GPIO43 und GPIO44 frei. Erst wenn später mehr Pins nötig sind, auf den ESP32-S3-DevKitC-1 N16R8 wechseln (gleicher Chip, gleicher Code, ca. 30 freie GPIO).
 - **Firmware:** Alle Pins stehen in einer Konfigurationsdatei. Jede Erweiterung ist ein eigener Task, der nur startet, wenn das Teil beim Booten gefunden wird.
 
@@ -49,10 +49,8 @@ Die Grundversion (GPS-Logging, SD, BLE, WLAN-Upload, Batterieüberwachung) läuf
 - **Anschluss:** Rot an D5 (TSF20H150C, eine Anode an S1-Ausgang, Kathode in der Mitte), Schwarz an den Masse-Stern. Das Modul hängt damit hinter S1 und läuft nur, solange der Zündschlüssel steckt.
 - **Sicherung:** Die Inline-Sicherung 5 A am Abgriff reicht für Blackbox (0,3 A) und Laden (2,5 A).
 - **Zündschloss:** Werden dessen Kontakte beim Laden warm, das Modul über ein kleines Relais schalten (Spule an „Schlüssel steckt“).
-- **Gehäuse:** Tasche `SW3518` in der Ausbau-Variante, geschätzt 50 × 17 × 15 mm, Buchse durch die Rückwand. Nach dem Eintreffen messen:
-  - Länge × Breite der Platine
-  - höchste Stelle über der Platinen-Unterseite
-  - Mitte der USB-C-Buchse über der Platinen-Unterseite
+- **Gehäuse:** Platine 18 × 48 × 1 mm, 3 mm Bauteile oben (USB-C), 8 mm unten (USB-A). Sie wird geklemmt, weil sie keine Löcher hat. Beide Buchsen gehen durch die Rückwand.
+- **Wärme:** Das Modul sitzt in einem geschlossenen Kunststoffgehäuse. Vor dem Einbau 30 min unter Last testen und die Temperatur prüfen.
 
 ## E2: Sturzerkennung und Schräglage (IMU)
 
@@ -71,8 +69,14 @@ Die Grundversion (GPS-Logging, SD, BLE, WLAN-Upload, Batterieüberwachung) läuf
 
 ## E3: Drehzahl
 
-- Signal vom Geber (Pickup) oder vom Drehzahlausgang des Zündmoduls über PC817 an GPIO4: Eingang mit 1 kΩ in Reihe (bei 12-V-Signal) und 1N4148 antiparallel, Ausgang mit 10 kΩ nach 3,3 V. Messung mit dem Pulszähler (PCNT).
-- **Nie an der Primärseite der Zündspule abgreifen**, dort treten mehrere hundert Volt auf. Welches Signal das Zündmodul anbietet, steht in dessen Anleitung.
+- **Quelle:** Die Zündbox CD1630 hat laut Schema keinen Drehzahlausgang. Geplant sind deshalb die beiden **gelben Statoradern** zum Regler. Ihre Frequenz folgt der Drehzahl, und ein Fehler dort stört die Zündung nicht.
+- **Anschluss:** beide gelben Adern über R1 an PC817 Pin 1 und 2, D7 (1N914) antiparallel, Ausgang mit 10 kΩ nach 3,3 V an GPIO4. Eigene kleine Sicherung (z. B. 100 mA) direkt am Abgriff.
+- **R1 erst nach der Messung festlegen.** Je nach Reglerbauart liegen an Gelb nur gut 15 V oder deutlich mehr. 1 kΩ ist dafür zu klein, Richtwert 4,7 kΩ / 1 W.
+- **Impulse pro Umdrehung:** gleich der Zahl der Polpaare im Schwungrad (bei 12 Polen 6). Einmal mit einem Drehzahlmesser abgleichen, dann `SET rpm_ppr=N`.
+- **Firmware anpassen:** `rpmIsr()` verwirft Impulse unter 3 ms. Bei 6 Impulsen pro Umdrehung endet die Anzeige damit bei ca. 3300/min.
+- **Nicht anzapfen:**
+  - Orange (Zündspule) und Rot/Grün vom Stator zur Zündbox: mehrere hundert Volt.
+  - Braun, Blau, Schwarz vom Impulsgeber: Der Optokoppler belastet das Signal und kann Zündaussetzer auslösen.
 - Ergibt Drehzahl in der CSV und, zusammen mit der Geschwindigkeit, den eingelegten Gang.
 
 ## E4: Temperatur
@@ -122,3 +126,14 @@ Den Tank direkt zu messen ist am Motorrad aufwendig und riskant. Deshalb wird de
 ## E5: Reifendruck (später)
 
 Fertige BLE-Ventilkappen-Sensoren senden Druck und Temperatur als BLE-Advertising. Der ESP32 liest sie mit, ohne zusätzliche Hardware in der Blackbox. Vor dem Kauf prüfen, ob das Protokoll des Sensors bekannt ist.
+
+## E10: Wegfahrsperre mit Relais (später, Idee)
+
+Der Motor lässt sich ohne Schlüssel starten. Ein Relais legt deshalb die Stopp-Leitung Schwarz/Weiss der Zündbox parallel zum Stoppknopf an Masse. Entsperrt wird mit Schlüssel und gekoppeltem Handy (BLE).
+
+- **Bistabiles Relais (zwei Spulen):** Es behält seine Stellung ohne Strom. Ein normales Relais ist ungeeignet: Entweder stirbt der Motor bei einem Stromausfall während der Fahrt ab, oder die Sperre ist ohne Strom offen.
+- **Ansteuerung:** je Spule ein Transistor mit Freilaufdiode an GPIO2 und GPIO44, Pulldown am Eingang. GPIO43 nicht nehmen, er gibt beim Booten Daten aus und könnte das Relais schalten.
+- **Sperren:** per Handy vor dem Abziehen des Schlüssels, danach ist die Blackbox stromlos. Die Firmware sperrt nur bei Drehzahl 0 und Stillstand, nie automatisch während der Fahrt.
+- **Voraussetzungen:** E3 (Drehzahl) läuft zuverlässig. Spannung an Schwarz/Weiss bei laufendem Motor ist bekannt, sie kann bei CDI-Zündungen hoch sein. Danach richten sich Relaiskontakt und Messgerät.
+- **Notentsperrung:** versteckter Schalter in Reihe mit dem Relaiskontakt, falls Handy oder Blackbox ausfallen.
+- **Grenze:** Wer Schwarz/Weiss durchtrennt, umgeht die Sperre. Sie ergänzt ein mechanisches Schloss, ersetzt es aber nicht.

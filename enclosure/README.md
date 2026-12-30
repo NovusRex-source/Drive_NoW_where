@@ -6,6 +6,7 @@ Alle Teile sind parametrisch in OpenSCAD gebaut. Fertige Druckdateien liegen in 
 |---|---|
 | [`gehaeuse.scad`](gehaeuse.scad) | Blackbox: Unterteil, Deckel, Service-Klappe, Halter, Kappen, Passplatte |
 | [`montageplatte.scad`](montageplatte.scad) | Montageplatte, XT60-Halter |
+| [`oled_gehaeuse.scad`](oled_gehaeuse.scad) | Display-Gehäuse für das Cockpit |
 
 ## Blackbox
 
@@ -108,7 +109,7 @@ Die Masse vom Masse-Stern zu LM2596 (IN−/OUT−) und den Modulen läuft mit de
 
 ### USB-C-Ladeport
 
-Die Basis-Variante hat keinen Ladeport mehr. Das SW3518S-Lademodul (Erweiterung E1) sitzt in der [Ausbau-Variante](#variante-ausbau-theoretisch). Das violette „Usb-Pwr“-Modul mit den DIP-Schaltern ist ein PD-Trigger (wie der CH224K): Es fordert am USB-C-Netzteil 5–20 V an und dient nur als Labornetzteil am Tisch. Ins Gehäuse kommt es nicht.
+Die Basis-Variante hat keinen Ladeport mehr. Das SW3518S-Lademodul (Erweiterung E1) sitzt in der [Ausbau-Variante](#variante-ausbau). Das violette „Usb-Pwr“-Modul mit den DIP-Schaltern ist ein PD-Trigger (wie der CH224K): Es fordert am USB-C-Netzteil 5–20 V an und dient nur als Labornetzteil am Tisch. Ins Gehäuse kommt es nicht.
 
 ## Montageplatte
 
@@ -134,7 +135,7 @@ Die Blackbox steht mit der Klappe zur Vorderkante der Platte. Die Rückwand mit 
 
 Winkel mit Ausschnitt für den XT60E-F (Flansch 34 × 16 mm, 2 × M3 mit 27 mm Abstand). Fuss mit 2 × M4, Lochabstand 20 mm. Er passt auf die Montageplatte oder einzeln an einen anderen Ort am Motorrad.
 
-## Variante Ausbau (theoretisch)
+## Variante Ausbau
 
 ![Ausbau Zusammenbau](img/ausbau/assembly.png)
 
@@ -142,27 +143,71 @@ Winkel mit Ausschnitt für den XT60E-F (Flansch 34 × 16 mm, 2 × M3 mit 27 mm A
 
 ![Ausbau Rückwand](img/ausbau/rueckseite.png)
 
-Blackbox für Stufe 1 aus [docs/erweiterungen.md](../docs/erweiterungen.md): wie die Basis, aber 25 mm breiter. Rechts sitzt das SW3518S-Lademodul, dazu kommt eine Tasche für die IMU (GY-521). PC817 und DS18B20-Anschluss kommen auf die 20 × 50 mm Lochrasterplatine. Mikrocontroller bleibt der Super Mini.
+![Ausbau Deckel innen](img/ausbau/deckel_innen.png)
+
+Blackbox für Stufe 1 aus [docs/erweiterungen.md](../docs/erweiterungen.md). Die linke Seite ist gleich wie in der Basis, rechts kommen 55 mm dazu. Der PC817 kommt später auf eine eigene kleine Platine.
 
 | | |
 |---|---|
-| Innenmass | 140 × 80 × 28 mm (Basis: 115 × 80 × 28) |
-| Aussen ohne Laschen | ca. 147 × 87 × 34 mm |
-| Klappe | wie Basis |
-| Rückwand, zusätzlich | 2. Kabelverschraubung M12 für Display, Temperaturfühler und Drehzahl |
-| USB-C-Ladeport | rechts in der Rückwand, direkt am SW3518S |
-| Montageplatte | ca. 190 × 183 mm |
+| Innenmass | 170 × 80 × 28 mm (Basis: 115 × 80 × 28) |
+| Aussen ohne Laschen | ca. 177 × 87 × 37 mm, mit Laschen ca. 205 mm breit |
+| Deckel | 6 statt 4 Schrauben M3 |
+| Rückwand, zusätzlich | 2. Kabelverschraubung M12 für Display, Temperaturfühler und Drehzahl; Ladeport USB-C (oben) und USB-A (unten) |
+| Montageplatte | ca. 221 × 184 mm, passt auf den A1, nicht auf ein 220er-Druckbett |
 
-**Nicht drucken, bevor die Module gemessen sind.** SW3518 und IMU sind Schätzwerte. Die STLs in `stl/ausbau/` zeigen nur, dass alles Platz hat.
+| Modul | Mass B × T (mm) | Befestigung |
+|---|---|---|
+| SW3518S | 18 × 48,5, 3 oben, 8 unten | hinten unter zwei Nasen schieben, vorne absenken, 2 Klemmen mit M3 × 8. Kabel nach vorne |
+| GY-521 | 21 × 16 | 2 × M3 × 6 auf 4-mm-Domen, starr. Stiftleiste vorne, lange Stifte nach oben |
+| Klemmenplatine DS18B20 | 21 × 24 × 12 | 4 × M2 × 6 in den Ecken, 10 mm über dem Boden (Platz für die Stiftleiste unten). Schraubklemme nach hinten |
+
+### Modular: Schale und Einsätze
+
+| Einsatz links (Basis-Module) | Einsatz rechts (Ausbau-Module) |
+|---|---|
+| ![Einsatz links](img/ausbau/einsatz_links.png) | ![Einsatz rechts](img/ausbau/einsatz_rechts.png) |
+
+In der Ausbau-Variante hat das Gehäuse keine Taschen mehr. Passt etwas nicht, wird nur das betroffene Teil neu gedruckt.
+
+| Druckteil | Neu drucken, wenn |
+|---|---|
+| `gehaeuse_unterteil.stl` (Schale) | sich Aussenmasse, Schalter, Verschraubungen oder Klappe ändern |
+| `einsatz_links.stl` | ein Basis-Modul nicht passt. Gleiche Taschen wie die Passplatte der Basis |
+| `einsatz_rechts.stl` | SW3518S, GY-521 oder Klemmenplatine nicht passen |
+| `usb_blende.stl` | die Buchsen des SW3518S anders sitzen (`usb_c_off`, höchstens ca. ±1,5 mm) |
+
+**Reihenfolge:** Zuerst die beiden Einsätze drucken und die Module einsetzen, sie sind zugleich die Passprobe. Erst danach die Schale drucken.
+
+- Jeder Einsatz wird mit 4 × M3 × 6 (selbstschneidend) in den Boden der Schale geschraubt. Einsätze vor Schalter und Verschraubungen einbauen.
+- Die USB-Blende kommt von aussen in die Rückwand, 2 × M2 × 6, Rand mit Silikon abdichten.
+- Eine schon gedruckte Passplatte der Basis (Gehäuse Version 2) passt als linker Einsatz: an den Positionen `tray_screws_l` 3,4-mm-Löcher bohren und unter die Schraubenköpfe 1 mm Unterlagscheiben legen. Nur aus PETG dauerhaft verwenden.
+
+Angenommen und beim rechten Einsatz zu prüfen:
+
+- USB-C sitzt in der Mitte der SW3518S-Platine.
+- Die Ecken der SW3518S-Platine sind unten und oben frei (Auflage 2 × 3 mm).
+- Die Löcher der Klemmenplatine haben ca. 3 mm Durchmesser (Mitte 2,5 mm vom Rand).
+- Die zwei Löcher des GY-521 liegen gegenüber der Stiftleiste.
+
+`usb_kappe.stl` verschliesst den Ladeport, solange nichts steckt. Sie hält Spritzwasser ab, ist aber nicht dicht.
 
 ```
-openscad -D 'variant="ausbau"' -D 'part="base"'  -o stl/ausbau/gehaeuse_unterteil.stl gehaeuse.scad
-openscad -D 'variant="ausbau"' -D 'part="lid"'   -o stl/ausbau/gehaeuse_deckel.stl    gehaeuse.scad
-openscad -D 'variant="ausbau"' -D 'part="flap"'  -o stl/ausbau/gehaeuse_klappe.stl    gehaeuse.scad
-openscad -D 'variant="ausbau"' -D 'part="test"'  -o stl/ausbau/passplatte_test.stl    gehaeuse.scad
-openscad -D 'variant="ausbau"' -D 'part="plate"' -o stl/ausbau/montageplatte.stl      montageplatte.scad
+for p in base:gehaeuse_unterteil lid:gehaeuse_deckel flap:gehaeuse_klappe einsatz_links:einsatz_links einsatz_rechts:einsatz_rechts halter:halter kappen:kappen usbkappe:usb_kappe usbblende:usb_blende; do
+  openscad -D 'variant="ausbau"' -D "part=\"${p%%:*}\"" -o stl/ausbau/${p##*:}.stl gehaeuse.scad
+done
+openscad -D 'variant="ausbau"' -D 'part="plate"' -o stl/ausbau/montageplatte.stl montageplatte.scad
 ```
 
+### Display-Gehäuse
+
+![Display-Gehäuse](img/ausbau/oled.png)
+
+[`oled_gehaeuse.scad`](oled_gehaeuse.scad), aussen ca. 56 × 40 × 18 mm.
+
+- Display mit 4 × M2 × 6 von hinten, Deckel mit 4 × M3 × 8 Senkkopf (alle selbstschneidend).
+- In die Vertiefung vorne eine Scheibe 40 × 21 × 1 mm (Acryl oder Polycarbonat) mit Silikon einkleben. Ohne Scheibe ist das Gehäuse offen.
+- Kabelloch unten 5 mm (`cable_d`), nach dem Kabelkauf anpassen und mit Silikon abdichten.
+- Zwei Deckel: `oled_deckel.stl` (glatt) und `oled_deckel_magnet.stl` für 4 Scheibenmagnete 10 × 3 mm. Magnete halten nur auf einem Stahltank. Das Gehäuse immer zusätzlich mit einer Sicherungsschnur befestigen.
 
 Der XT60-Halter ist in beiden Varianten gleich.
 
@@ -192,6 +237,16 @@ python3 druck/make_3mf.py
 ```
 
 Für einen Testdruck in PLA erzeugt `python3 druck/make_3mf.py pla` dieselben Dateien mit Generic PLA in `druck/pla/` (nicht im Repo).
+
+**Ausbau-Variante:** `python3 druck/make_3mf.py ausbau` (PETG, `druck/ausbau/`) oder `python3 druck/make_3mf.py ausbau pla` (PLA, `druck/pla/ausbau/`, nicht im Repo). Reihenfolge nach Nummer, nach Datei 01 und 02 die Module einpassen.
+
+| Datei | Teile | PLA | PETG |
+|---|---|---|---|
+| `01_einsatz_rechts` | Einsatz rechts, Halter, USB-Blende, USB-Kappe | 49 min, 18 g | 55 min, 18 g |
+| `02_einsatz_links` | Einsatz links | 1 h 1 min, 24 g | 1 h 10 min, 23 g |
+| `03_schale_deckel` | Schale, Deckel | 5 h 19 min, 167 g | 6 h 22 min, 166 g |
+| `04_kleinteile` | Klappe, Kappen, Display-Gehäuse mit beiden Deckeln | 1 h 22 min, 35 g | 1 h 33 min, 35 g |
+| `05_montage` | Montageplatte, XT60-Halter | 5 h 57 min, 170 g | 6 h 51 min, 169 g |
 
 Das Skript nimmt die A1-Profile aus der lokalen Bambu-Studio-Installation, ordnet die Teile auf dem Bett an und slict.
 

@@ -3,6 +3,7 @@
 
 Aufruf aus enclosure/:  python3 druck/make_3mf.py        (PETG, druck/)
                         python3 druck/make_3mf.py pla    (PLA-Testdruck, druck/pla/)
+                        python3 druck/make_3mf.py ausbau [pla]   (Ausbau-Variante, .../ausbau/)
 Braucht Bambu Studio (CLI) mit den mitgelieferten BBL-Profilen.
 """
 import json, os, subprocess, sys, tempfile, glob, zipfile, shutil
@@ -23,6 +24,21 @@ PLATES = [
                      "stl/halter.stl", "stl/kappen.stl"],
      {"wall_loops": "4", "sparse_infill_density": "30%"}),
     ("03_montage", ["stl/montageplatte.stl", "stl/xt60_halter.stl"],
+     {"wall_loops": "5", "sparse_infill_density": "40%"}),
+]
+A = "stl/ausbau/"
+PLATES_AUSBAU = [
+    # Zuerst drucken: Passprobe der neuen Module, mit Klemmen und Ladeport-Teilen
+    ("01_einsatz_rechts", [A + "einsatz_rechts.stl", A + "halter.stl", A + "usb_blende.stl", A + "usb_kappe.stl"],
+     {"wall_loops": "4", "sparse_infill_density": "30%"}),
+    ("02_einsatz_links", [A + "einsatz_links.stl"],
+     {"wall_loops": "4", "sparse_infill_density": "30%"}),
+    ("03_schale_deckel", [A + "gehaeuse_unterteil.stl", A + "gehaeuse_deckel.stl"],
+     {"wall_loops": "4", "sparse_infill_density": "30%"}),
+    ("04_kleinteile", [A + "gehaeuse_klappe.stl", A + "kappen.stl", A + "oled_front.stl",
+                       A + "oled_deckel.stl", A + "oled_deckel_magnet.stl"],
+     {"wall_loops": "4", "sparse_infill_density": "30%"}),
+    ("05_montage", [A + "montageplatte.stl", "stl/xt60_halter.stl"],
      {"wall_loops": "5", "sparse_infill_density": "40%"}),
 ]
 COMMON = {"sparse_infill_pattern": "gyroid", "enable_support": "0",
@@ -70,9 +86,12 @@ def main():
         sys.exit("BBL-Profile von Bambu Studio nicht gefunden")
     tmp = tempfile.mkdtemp()
     machine = flatten("machine", MACHINE)
-    pla = len(sys.argv) > 1 and sys.argv[1].lower() == "pla"
+    args = [a.lower() for a in sys.argv[1:]]
+    pla, ausbau = "pla" in args, "ausbau" in args
     filament = flatten("filament", "Generic PLA @BBL A1" if pla else FILAMENT)
     outdir = "druck/pla" if pla else "druck"
+    if ausbau:
+        outdir += "/ausbau"
     os.makedirs(outdir, exist_ok=True)
     machine["curr_bed_type"] = BED
     json.dump(machine, open(f"{tmp}/machine.json", "w"))
@@ -99,7 +118,7 @@ def main():
         print(out, "ok" if ok else f"FEHLER {r.returncode}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
 
     with ThreadPoolExecutor() as pool:
-        list(pool.map(slice_plate, PLATES))
+        list(pool.map(slice_plate, PLATES_AUSBAU if ausbau else PLATES))
 
 
 if __name__ == "__main__":

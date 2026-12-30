@@ -11,7 +11,7 @@ Tagebuch zum Bau des Boardcomputers: was entstanden ist, welche Entscheidungen g
 | Montageplatte, XT60-Halter | konstruiert, noch nicht gedruckt |
 | Firmware | GPS getestet und funktioniert, INA226 und BLE laufen, SD simuliert (Modul defekt, Ersatz bestellt) |
 | Stromversorgung | läuft an der 12-V-Batterie, XT60-Ladeport und Kondensator C6 funktionieren |
-| Bordnetz Motorrad | Fotos erfasst, Durchmessen folgt mit neuem Multimeter, siehe [verkabelung.md](verkabelung.md#bestand-bordnetz-ist-zustand) |
+| Bordnetz Motorrad | Unterlagen gefunden (Umrüstsatz STK-164, Original-Schaltschema), Nachmessen folgt mit neuem Multimeter, siehe [verkabelung.md](verkabelung.md#bestand-bordnetz-ist-zustand) |
 | Einbau am Motorrad | offen |
 
 ---

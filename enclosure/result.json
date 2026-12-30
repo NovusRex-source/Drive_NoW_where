@@ -1,98 +1,85 @@
 {
     "error_string": "Success.",
-    "export_time": 1673,
+    "export_time": 445,
     "plate_index": 0,
-    "prepare_time": 859,
+    "prepare_time": 67,
     "return_code": 0,
     "sliced_plates": [
         {
             "filament_change_times": 0,
             "filaments": [
                 {
-                    "filament_id": "GFL99",
+                    "filament_id": "GFG99",
                     "id": 1,
-                    "main_used_g": 132.68687438964844,
-                    "total_used_g": 132.68687438964844
+                    "main_used_g": 18.725318908691406,
+                    "total_used_g": 18.725318908691406
                 }
             ],
-            "generate_support_material_time": 1839,
+            "generate_support_material_time": 86,
             "id": 1,
-            "infill_time": 17085,
+            "infill_time": 612,
             "layer_filament_change": 0,
-            "main_predication": 16171.5419921875,
-            "make_perimeters_time": 4997,
+            "main_predication": 3548.986328125,
+            "make_perimeters_time": 406,
             "obj_cached_cnt": 0,
             "objects": [
                 {
                     "bbox": {
-                        "depth": 94.40000915527344,
-                        "height": 30.5,
-                        "width": 149.39999389648438,
-                        "x": 84.36260986328125,
-                        "y": 128.49998474121094,
+                        "depth": 80.0,
+                        "height": 13.40000057220459,
+                        "width": 54.30000305175781,
+                        "x": 119.94999694824219,
+                        "y": 98.67498779296875,
                         "z": 0.0
                     },
-                    "id": 95,
-                    "name": "gehaeuse_unterteil.stl",
-                    "triangle_count": 19884
+                    "id": 74,
+                    "name": "einsatz_rechts.stl",
+                    "triangle_count": 8928
                 },
                 {
                     "bbox": {
-                        "depth": 94.4000015258789,
-                        "height": 4.0,
-                        "width": 139.39999389648438,
-                        "x": 94.36259460449219,
-                        "y": 33.099998474121094,
-                        "z": 0.0
-                    },
-                    "id": 106,
-                    "name": "gehaeuse_deckel.stl",
-                    "triangle_count": 92228
-                },
-                {
-                    "bbox": {
-                        "depth": 68.79678344726563,
+                        "depth": 73.99999237060547,
                         "height": 6.30000114440918,
-                        "width": 35.955718994140625,
-                        "x": 49.73891830444336,
-                        "y": 154.0945281982422,
+                        "width": 37.20001220703125,
+                        "x": 81.75000762939453,
+                        "y": 104.67497253417969,
                         "z": 0.0
                     },
-                    "id": 128,
+                    "id": 85,
                     "name": "halter.stl",
-                    "triangle_count": 1884
+                    "triangle_count": 2644
                 },
                 {
                     "bbox": {
-                        "depth": 58.999996185302734,
-                        "height": 4.0,
-                        "width": 28.0,
-                        "x": 22.23741912841797,
-                        "y": 163.89999389648438,
+                        "depth": 26.000003814697266,
+                        "height": 5.0,
+                        "width": 23.999998092651367,
+                        "x": 94.95001220703125,
+                        "y": 79.52778625488281,
                         "z": 0.0
                     },
-                    "id": 117,
-                    "name": "gehaeuse_klappe.stl",
-                    "triangle_count": 1220
+                    "id": 96,
+                    "name": "usb_blende.stl",
+                    "triangle_count": 744
                 },
                 {
                     "bbox": {
-                        "depth": 39.0,
-                        "height": 14.300000190734863,
-                        "width": 30.000001907348633,
-                        "x": 63.36262893676758,
-                        "y": 92.35855102539063,
+                        "depth": 20.34998893737793,
+                        "height": 4.800000190734863,
+                        "width": 20.499998092651367,
+                        "x": 119.94998168945313,
+                        "y": 77.32501220703125,
                         "z": 0.0
                     },
-                    "id": 139,
-                    "name": "kappen.stl",
-                    "triangle_count": 4172
+                    "id": 107,
+                    "name": "usb_kappe.stl",
+                    "triangle_count": 908
                 }
             ],
-            "sliced_time": 27879,
-            "sliced_time_with_cache": 2820,
-            "total_predication": 16190.6103515625,
-            "triangle_count": 119388,
+            "sliced_time": 2318,
+            "sliced_time_with_cache": 1046,
+            "total_predication": 3568.102783203125,
+            "triangle_count": 13224,
             "warning_message": ""
         }
     ]
