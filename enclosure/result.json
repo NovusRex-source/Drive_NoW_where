@@ -1,8 +1,8 @@
 {
     "error_string": "Success.",
-    "export_time": 445,
+    "export_time": 597,
     "plate_index": 0,
-    "prepare_time": 67,
+    "prepare_time": 47,
     "return_code": 0,
     "sliced_plates": [
         {
@@ -11,75 +11,49 @@
                 {
                     "filament_id": "GFG99",
                     "id": 1,
-                    "main_used_g": 18.725318908691406,
-                    "total_used_g": 18.725318908691406
+                    "main_used_g": 36.549102783203125,
+                    "total_used_g": 36.549102783203125
                 }
             ],
-            "generate_support_material_time": 86,
+            "generate_support_material_time": 95,
             "id": 1,
-            "infill_time": 612,
+            "infill_time": 614,
             "layer_filament_change": 0,
-            "main_predication": 3548.986328125,
-            "make_perimeters_time": 406,
+            "main_predication": 5958.50830078125,
+            "make_perimeters_time": 615,
             "obj_cached_cnt": 0,
             "objects": [
                 {
                     "bbox": {
-                        "depth": 80.0,
-                        "height": 13.40000057220459,
-                        "width": 54.30000305175781,
-                        "x": 119.94999694824219,
-                        "y": 98.67498779296875,
+                        "depth": 57.79999923706055,
+                        "height": 23.799999237060547,
+                        "width": 55.79999542236328,
+                        "x": 129.49998474121094,
+                        "y": 102.35002136230469,
                         "z": 0.0
                     },
-                    "id": 74,
-                    "name": "einsatz_rechts.stl",
-                    "triangle_count": 8928
+                    "id": 38,
+                    "name": "oled_taster_front.stl",
+                    "triangle_count": 3868
                 },
                 {
                     "bbox": {
-                        "depth": 73.99999237060547,
-                        "height": 6.30000114440918,
-                        "width": 37.20001220703125,
-                        "x": 81.75000762939453,
-                        "y": 104.67497253417969,
+                        "depth": 64.30000305175781,
+                        "height": 6.489999771118164,
+                        "width": 57.79999923706055,
+                        "x": 70.70001220703125,
+                        "y": 95.8499984741211,
                         "z": 0.0
                     },
-                    "id": 85,
-                    "name": "halter.stl",
-                    "triangle_count": 2644
-                },
-                {
-                    "bbox": {
-                        "depth": 26.000003814697266,
-                        "height": 5.0,
-                        "width": 23.999998092651367,
-                        "x": 94.95001220703125,
-                        "y": 79.52778625488281,
-                        "z": 0.0
-                    },
-                    "id": 96,
-                    "name": "usb_blende.stl",
-                    "triangle_count": 744
-                },
-                {
-                    "bbox": {
-                        "depth": 20.34998893737793,
-                        "height": 4.800000190734863,
-                        "width": 20.499998092651367,
-                        "x": 119.94998168945313,
-                        "y": 77.32501220703125,
-                        "z": 0.0
-                    },
-                    "id": 107,
-                    "name": "usb_kappe.stl",
-                    "triangle_count": 908
+                    "id": 49,
+                    "name": "oled_taster_tankfuss.stl",
+                    "triangle_count": 3520
                 }
             ],
-            "sliced_time": 2318,
-            "sliced_time_with_cache": 1046,
-            "total_predication": 3568.102783203125,
-            "triangle_count": 13224,
+            "sliced_time": 2621,
+            "sliced_time_with_cache": 1037,
+            "total_predication": 5977.6552734375,
+            "triangle_count": 7388,
             "warning_message": ""
         }
     ]

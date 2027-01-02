@@ -3,6 +3,9 @@
 
 #include "app.h"
 #include "storage.h"
+#ifndef SIM_SD
+#include <ff.h>
+#endif
 #include <SPI.h>
 #include <ArduinoJson.h>
 #include <vector>
@@ -63,6 +66,45 @@ static uint32_t lastFlush = 0, lastJson = 0;
 static String csvPath(const String& n) { return "/trips/" + n + ".csv"; }
 static String jsonPath(const String& n) { return "/trips/" + n + ".json"; }
 
+#ifndef SIM_SD
+// Lesen allein genügt nicht: kleine Datei schreiben, zurücklesen, löschen
+static bool sdWriteTest() {
+  const char* path = "/schreib.tst";
+  const char* text = "Drive NoW where";
+  File f = STORE.open(path, FILE_WRITE);
+  if (!f) { Serial.println("SD: Datei lässt sich nicht anlegen"); return false; }
+  size_t n = f.print(text);
+  f.close();
+  f = STORE.open(path);
+  String back = f ? f.readString() : String();
+  if (f) f.close();
+  STORE.remove(path);
+  if (n == strlen(text) && back == text) return true;
+  Serial.printf("SD: Schreibtest falsch, %u geschrieben, %u gelesen\n", (unsigned)n, back.length());
+  return false;
+}
+#endif
+
+// Löscht die ganze Karte und legt ein neues Dateisystem an. Danach startet der ESP neu.
+String sdFormat() {
+#ifdef SIM_SD
+  return "ERR nur mit echter SD-Karte";
+#else
+  Guard g(sdLock);
+  if (STORE.cardType() == CARD_NONE) return "ERR keine SD-Karte";
+  const size_t size = 4096;
+  void* work = malloc(size);
+  if (!work) return "ERR zu wenig Speicher";
+  if (csv) csv.close();
+  MKFS_PARM opt = {FM_FAT | FM_FAT32, 0, 0, 0, 0};
+  FRESULT res = f_mkfs("0:", &opt, work, size);   // einziges FAT-Laufwerk
+  free(work);
+  if (res != FR_OK) return "ERR Formatieren fehlgeschlagen, Code " + String((int)res);
+  reqReboot = true;
+  return "OK Karte formatiert, Neustart";
+#endif
+}
+
 bool sdBegin() {
 #ifdef SIM_SD
   // true: beim ersten Start formatieren
@@ -76,8 +118,23 @@ bool sdBegin() {
                 (unsigned)((STORE.totalBytes() - STORE.usedBytes()) / 1024), (unsigned)(STORE.totalBytes() / 1024));
 #else
   SPI.begin(PIN_SD_SCK, PIN_SD_MISO, PIN_SD_MOSI, PIN_SD_CS);
-  if (!STORE.begin(PIN_SD_CS, SPI, SD_HZ)) {
+  bool mounted = false, writable = false;
+  for (uint32_t hz : {(uint32_t)SD_HZ, (uint32_t)4000000, (uint32_t)1000000}) {   // bei schlechter Leitung langsamer
+    STORE.end();
+    if (!STORE.begin(PIN_SD_CS, SPI, hz)) continue;
+    mounted = true;
+    writable = sdWriteTest();
+    Serial.printf("SD: %lu MHz, Schreibtest %s\n", (unsigned long)(hz / 1000000), writable ? "ok" : "FEHLER");
+    if (writable) break;
+  }
+  if (!mounted) {
     Serial.println("SD: keine Karte (FAT32 formatiert?)");
+    return false;
+  }
+  if (!writable) {
+    if (STORE.totalBytes() - STORE.usedBytes() < 65536) Serial.println("SD: Karte ist voll");
+    Serial.printf("SD: lesbar, aber nicht beschreibbar (Typ %d, %llu MB, belegt %llu von %llu MB)\n", (int)STORE.cardType(),
+                  STORE.cardSize() >> 20, STORE.usedBytes() >> 20, STORE.totalBytes() >> 20);
     return false;
   }
   STORE.mkdir("/trips");
@@ -245,6 +302,8 @@ static void openTrip() {
     if (csv) {
       csv.println(CSV_HEADER);
       csv.flush();
+    } else {
+      Serial.println("SD: Fahrt-Datei lässt sich nicht anlegen, es wird nichts aufgezeichnet");
     }
   }
   stats = TripStats();

@@ -209,6 +209,18 @@ openscad -D 'variant="ausbau"' -D 'part="plate"' -o stl/ausbau/montageplatte.stl
 - Kabelloch unten 5 mm (`cable_d`), nach dem Kabelkauf anpassen und mit Silikon abdichten.
 - Zwei Deckel: `oled_deckel.stl` (glatt) und `oled_deckel_magnet.stl` für 4 Scheibenmagnete 10 × 3 mm. Magnete halten nur auf einem Stahltank. Das Gehäuse immer zusätzlich mit einer Sicherungsschnur befestigen.
 
+### Display-Gehäuse mit Tasten und Magnetfuss für den Tank
+
+![Display mit Tasten](img/ausbau/oled_taster.png)
+
+Gleiches Modell, aussen ca. 56 × 58 × 29 mm ohne Magnete: `oled_taster_front.stl` und `oled_taster_tankfuss.stl`, Druckdatei `06_display_tank`.
+
+- **Tasten:** zwei wasserdichte Einbautaster (Schliesser, tastend) mit 12 mm Einbauloch. Angenommen sind 17 mm für Mutter oder Kragen und 20 mm Tiefe hinter der Front. Vor dem Druck am eigenen Taster nachmessen und `taster_d`, `taster_nut` und `taster_tief` anpassen.
+- **Magnetfuss:** 3 gummierte Neodym-Topfmagnete Ø 22 mm mit Gewindebolzen M4. Drei Punkte liegen auch auf einem runden Tank satt auf, und der Gummi schützt den Lack und rutscht weniger. Bolzen länger als 5 mm kürzen.
+- **Zusammenbau:** Muttern M4 innen einkleben, Deckel mit M3 × 8 Senkkopf verschrauben, Magnete zuletzt von aussen eindrehen. Zwei Magnete verdecken Deckelschrauben. Bolzen und Kabelloch mit Silikon abdichten.
+- **Vor dem Einsatz:** Der Tank der Condor A350 ist aus Stahl, die Magnete halten also. Tank und Magnete immer sauber halten, Sand unter dem Gummi zerkratzt den Lack. Nicht neben den Tankdeckel setzen.
+- **Sicherungsschnur** durch die seitliche Öse, am Lenker oder Rahmen befestigt. Das Kabel darf den Lenkeinschlag nicht behindern.
+
 Der XT60-Halter ist in beiden Varianten gleich.
 
 ## Drucken

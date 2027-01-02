@@ -32,7 +32,9 @@ struct Live {
   float rangeKm = -1;
   // Erweiterungen
   bool imuOk = false, crash = false;
-  float leanDeg = 0;
+  float leanDeg = 0;                 // Schräglage in Fahrt (Log)
+  float rollDeg = 0, pitchDeg = 0;   // Neigung live: rechts +, Bug hoch +
+  float rateRoll = 0, ratePitch = 0, rateYaw = 0;   // Drehraten in °/s
   bool tempOk = false;
   float tempC = 0;
   bool rpmOn = false;
@@ -58,6 +60,7 @@ Live snapshot();
 // Anfragen zwischen Tasks
 extern volatile bool reqUpload, reqResetTrip, reqCalImu, reqReboot, otaActive;
 extern volatile int reqPage;   // 0 = automatisch
+extern volatile bool reqDispCfg;   // Seiten-Einstellungen neu lesen
 extern volatile int debugS;    // Debug-Zeile alle n s über BLE und USB, 0 = aus
 String debugLine();
 
@@ -86,6 +89,7 @@ int      splitCsv(const String& line, String* out, int max);
 // Module
 bool gpsBegin();      void gpsTask(void*);
 bool powerBegin();    void powerTask(void*);
+String sdFormat();   // löscht die ganze Karte
 bool sdBegin();       void loggerTask(void*);
 void finalizeOldTrips();
 int  countPending();
@@ -94,6 +98,7 @@ void bleSetPin(uint32_t pin);
 void bleForgetBonds();
 void netTask(void*);
 bool displayBegin();  void displayTask(void*);
+void buttonTask(void*);
 bool imuBegin();      void imuTask(void*);
 bool tempBegin();     void tempTask(void*);
 bool rpmBegin();      uint16_t rpmRead();

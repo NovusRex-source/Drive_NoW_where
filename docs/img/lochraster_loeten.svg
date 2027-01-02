@@ -181,6 +181,8 @@
 <polyline points="818,306 818,254" fill="none" stroke="#00838f" stroke-width="6" stroke-linejoin="round"/>
 <polyline points="662,202 662,214 662,294 662,306" fill="none" stroke="#0288d1" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
 <polyline points="610,202 610,214 610,294 610,306" fill="none" stroke="#388e3c" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<polyline points="194,202 142,202" fill="none" stroke="#c62828" stroke-width="6" stroke-linejoin="round"/>
+<polyline points="90,202 142,358" fill="none" stroke="#212121" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 4"/>
 <circle cx="974" cy="410" r="8" fill="#00838f"/>
 <circle cx="922" cy="410" r="8" fill="#212121"/>
 <circle cx="870" cy="410" r="8" fill="#1565c0"/>
@@ -213,6 +215,8 @@
 <rect x="811" y="299" width="14" height="14" fill="#00838f"/>
 <rect x="655" y="299" width="14" height="14" fill="#0288d1"/>
 <rect x="603" y="299" width="14" height="14" fill="#388e3c"/>
+<rect x="135" y="195" width="14" height="14" fill="#c62828"/>
+<rect x="83" y="195" width="14" height="14" fill="#212121"/>
 <rect x="83" y="299" width="14" height="14" fill="#8d6e63"/>
 <rect x="291" y="299" width="14" height="14" fill="#c62828"/>
 <text x="286" y="310" font-size="10" text-anchor="end" font-weight="bold" fill="#c62828">D6 Ring</text>
@@ -250,11 +254,14 @@
 <text x="662" y="234.08" font-size="10" text-anchor="middle" font-weight="bold" fill="#0288d1">16</text>
 <circle cx="610" cy="230.08" r="9" fill="#ffffff" stroke="#388e3c" stroke-width="2"/>
 <text x="610" y="234.08" font-size="10" text-anchor="middle" font-weight="bold" fill="#388e3c">17</text>
+<circle cx="116.0" cy="280.0" r="9" fill="#ffffff" stroke="#212121" stroke-width="2"/>
+<text x="116.0" y="284.0" font-size="10" text-anchor="middle" font-weight="bold" fill="#212121">18</text>
 <text x="20" y="545" font-size="14" text-anchor="start" font-weight="bold" fill="#212121">1. Blanker Draht (dick)</text>
 <text x="30" y="569" font-size="12" text-anchor="start" font-weight="normal" fill="#212121">GND-Schiene: R2, Spalte 1 bis 17</text>
 <text x="30" y="589" font-size="12" text-anchor="start" font-weight="normal" fill="#212121">GND kurz: R1–R2 in Spalte 2, 7, 12, 16 und R3–R2 in Spalte 3</text>
 <text x="30" y="609" font-size="12" text-anchor="start" font-weight="normal" fill="#00838f">3V3-Schiene: R4, Spalte 1 bis 17</text>
 <text x="30" y="629" font-size="12" text-anchor="start" font-weight="normal" fill="#00838f">3V3 kurz: R5–R4 in Spalte 2, 6, 14 und R3–R4 in Spalte 4</text>
+<text x="30" y="649" font-size="12" text-anchor="start" font-weight="normal" fill="#c62828">5V kurz: R5, Spalte 16–17 (für C5)</text>
 <text x="20" y="670" font-size="14" text-anchor="start" font-weight="bold" fill="#212121">2. Isolierter Draht (gestrichelt), Spalte / Reihe</text>
 <text x="30" y="695" font-size="13" text-anchor="start" font-weight="bold" fill="#00838f">1:  3V3   1/R1  →  1/R4</text>
 <text x="30" y="717" font-size="13" text-anchor="start" font-weight="bold" fill="#00838f">2:  3V3   6/R1  →  6/R4</text>
@@ -273,8 +280,9 @@
 <text x="710" y="739" font-size="13" text-anchor="start" font-weight="bold" fill="#c62828">15:  5V   14/R3  →  16/R5</text>
 <text x="710" y="761" font-size="13" text-anchor="start" font-weight="bold" fill="#0288d1">16:  T   7/R5  →  7/R3</text>
 <text x="710" y="783" font-size="13" text-anchor="start" font-weight="bold" fill="#388e3c">17:  R   8/R5  →  8/R3</text>
+<text x="710" y="805" font-size="13" text-anchor="start" font-weight="bold" fill="#212121">18:  GND   18/R5  →  17/R2</text>
 <text x="20" y="850" font-size="14" text-anchor="start" font-weight="bold" fill="#212121">3. Von oben einlöten</text>
-<text x="30" y="874" font-size="12" text-anchor="start" font-weight="normal" fill="#212121">D6: Ring in 14/R3, andere Seite in 18/R3</text>
+<text x="30" y="874" font-size="12" text-anchor="start" font-weight="normal" fill="#212121">D6: Ring in 14/R3, andere Seite in 18/R3.   C5 (470 µF / 10 V): Plus in 17/R5, Minus (Streifen) in 18/R5</text>
 <text x="30" y="894" font-size="12" text-anchor="start" font-weight="normal" fill="#212121">Adern: 3/R3 = SD GND,  4/R3 = SD VCC,  7/R3 = ESP IO5,  8/R3 = ESP IO6</text>
 <text x="20" y="930" font-size="13" text-anchor="start" font-weight="bold" fill="#c62828">Vor dem Anstecken: kein Durchgang zwischen GND, 3V3, 5V (16/R5) und 5V_BUCK (17/R1).</text>
 </svg>

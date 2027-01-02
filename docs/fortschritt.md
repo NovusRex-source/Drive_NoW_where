@@ -9,12 +9,41 @@ Tagebuch zum Bau des Boardcomputers: was entstanden ist, welche Entscheidungen g
 | Planung, Schaltplan, Verkabelung | fertig, siehe [schaltplan.md](schaltplan.md) und [verkabelung.md](verkabelung.md) |
 | Gehäuse (Blackbox) | Version 2 mit Haltern, Blende und Platz für die zweite Lochrasterplatine konstruiert, Passplatte im Druck |
 | Montageplatte, XT60-Halter | konstruiert, noch nicht gedruckt |
-| Firmware | GPS getestet und funktioniert, INA226 und BLE laufen, SD simuliert (Modul defekt, Ersatz bestellt) |
+| Firmware | läuft mit GPS, INA226, SD-Leser (Ersatz), IMU und Display, getestet mit den gelöteten Kabeln am USB |
 | Stromversorgung | läuft an der 12-V-Batterie, XT60-Ladeport und Kondensator C6 funktionieren |
 | Bordnetz Motorrad | Unterlagen gefunden (Umrüstsatz STK-164, Original-Schaltschema), Nachmessen folgt mit neuem Multimeter, siehe [verkabelung.md](verkabelung.md#bestand-bordnetz-ist-zustand) |
 | Einbau am Motorrad | offen |
 
 ---
+
+## 02.01.2027 – Verteilerplatine und gelötete Kabel
+
+<img src="img/fortschritt/verkabelung_geloetet.jpg" alt="Offene Blackbox: alle Module im Halter, mit gelöteten Kabeln an der Verteilerplatine" width="600">
+
+Alle Module sitzen in den gedruckten Einsätzen und sind fertig verkabelt. Der 12-V-Anschluss wird noch überarbeitet.
+
+- **Verteilerplatine:** Eine 20 × 50 mm Lochrasterplatine mit JST-XH-Steckern verteilt 3,3 V, Masse und I2C. Jedes Modul lässt sich einzeln abstecken. Plan, Farben und Längen stehen in [verkabelung.md](verkabelung.md).
+- **Kabel:** Die Steckkabel vom Testaufbau hatten Wackelkontakte und sind durch gelötete Litzen (26 AWG) ersetzt.
+- **Kondensator C5:** 470 µF / 10 V liegt parallel zu 5V und GND direkt in der Leitung zum ESP32.
+- **Display:** Das 1,3-Zoll-OLED hat 4 Pins (I2C) in der Reihenfolge GND, VDD, SCK, SDA und muss nicht umgelötet werden.
+- **Test mit Steckkabeln, nur USB:** SD-Karte (1886 MB), INA226, GPS und IMU werden erkannt. Einen GPS-Fix gab es im Keller nicht.
+- **Test mit gelöteten Kabeln, nur USB:** SD-Karte, INA226, GPS, IMU und Display werden erkannt. Auch der Temperaturfühler (DS18B20) antwortet inzwischen. Der 12-V-Weg mit dem LM2596 ist getestet und funktioniert, aber noch nicht eingebaut.
+- **Fehlersuche:** Beim ersten Versuch wurde kein Modul erkannt. Die Einzeldrähte in Reihe 3 (SD-Versorgung, GPS T und R) sassen falsch, und auf den Signalleitungen wanderten die Spannungen. Nach dem Umlöten und dem Reinigen der Platine waren die Leitungen sauber. Es war Lötwasser verwendet worden, dessen Reste leiten und korrodieren. Für Elektronik deshalb nur Flussmittel auf Kolophonium- oder No-Clean-Basis nehmen. Danach wurden die Module einzeln angesteckt: Der Anschluss des GY-521 zog SDA und SCL herunter und wurde nachgebessert.
+
+### Display in Betrieb
+
+Alle Module laufen am USB, das Display wechselt im Stand alle 4 Sekunden die Seite. Im Keller gibt es noch keinen GPS-Fix, darum fehlt auch die Uhrzeit.
+
+| Fahrt | Sensoren | System |
+|---|---|---|
+| ![Display-Seite Fahrt: 0 km/h, kein Fix, USB-Betrieb](img/fortschritt/display_fahrt.jpg) | ![Display-Seite Sensoren: Schräglage und Fahrzeit](img/fortschritt/display_sensoren.jpg) | ![Display-Seite System: SD ok, Firmware 0.1.0](img/fortschritt/display_system.jpg) |
+
+### Lage live, WLAN
+
+- **Seite „Lage“:** Neigung, Nickwinkel und Drehraten werden live angezeigt. Seiten lassen sich per Handy wählen, zwei Tasten am Display sind vorbereitet ([firmware.md](firmware.md#display-und-tasten)).
+- **WLAN:** Die Blackbox verbindet sich mit dem Heim-WLAN und holt die Uhrzeit über NTP. Eine Fahrt kann damit auch ohne GPS-Fix beginnen.
+- **Android-App:** zeigt Live-Werte und Lage, lädt Fahrten und ändert Einstellungen über Bluetooth ([app/README.md](../app/README.md)). Test mit dem Handy steht noch aus.
+- **SD-Karte voll:** Die Karte liess sich lesen, aber die Fahrt-Datei fehlte. Ursache: 1881 von 1881 MB belegt. Die Firmware macht jetzt beim Start einen Schreibtest und meldet den Fehler, statt still nichts aufzuzeichnen. Nach dem Formatieren mit `FORMAT_SD JA` besteht die Karte den Schreibtest, und Fahrten landen als CSV und JSON auf der Karte.
 
 ## 27.12.2026 – Test an der Batterie, Gehäuse Version 2
 

@@ -3,6 +3,7 @@
 #include "app.h"
 #include "storage.h"
 #include <WiFi.h>
+#include <ArduinoJson.h>
 
 static const char* HELP =
   "STATUS              Zustand aller Module\n"
@@ -15,9 +16,13 @@ static const char* HELP =
   "UPLOAD_NOW          WLAN suchen und hochladen (auch über Hotspot)\n"
   "REFUEL              vollgetankt: Reichweite zurücksetzen\n"
   "CAL_IMU             Motorrad steht aufrecht: Lage speichern\n"
-  "PAGE n              Display-Seite 1-3, 0 = automatisch\n"
+  "PAGE n              Display-Seite 1-4, 0 = automatisch (SET pages, SET page_ride)\n"
+  "FORMAT_SD JA        löscht die ganze SD-Karte und startet neu\n"
+  "IMU                 Neigung und Drehraten jetzt\n"
   "LS                  Dateien auf der SD-Karte\n"
   "DEBUG [s]           Debug-Zeile alle s Sekunden (BLE und USB), DEBUG 0 = aus\n"
+  "JSON                alle Live-Werte für die App\n"
+  "READ pfad offset    Stück einer Fahrt-Datei für die App\n"
   "REBOOT              Neustart\n";
 
 String debugLine() {
@@ -62,7 +67,7 @@ static String status() {
        ", MQTT " + (s.mqtt ? "ok" : "-") + ", BLE " + (s.bleConn ? "verbunden" : "-") + "\n";
   r += "Erweiterungen: IMU " + String(s.imuOk ? "ja" : "nein") + ", Temp " + (s.tempOk ? String(s.tempC, 1) + " °C" : "nein") +
        ", Drehzahl " + (s.rpmOn ? String(s.rpm) : "aus") + ", Display " + (s.displayOk ? "ja" : "nein") + "\n";
-  if (s.imuOk) r += "  Schräglage " + String(s.leanDeg, 0) + "°\n";
+  if (s.imuOk) r += "  Schräglage " + String(s.leanDeg, 0) + "°, Neigung " + String(s.rollDeg, 0) + "°, Nick " + String(s.pitchDeg, 0) + "°\n";
   r += "Warnungen: " + warnList(s.warn) + "\n";
   return r;
 }
@@ -80,6 +85,78 @@ static String listSd() {
       e.close();
     }
     if (dir) dir.close();
+  }
+  return r;
+}
+
+// Live-Werte für die App. Fehlende Sensoren fehlen auch im JSON.
+static String liveJson() {
+  Live s = snapshot();
+  JsonDocument d;
+  auto num = [&](const char* k, double v, int dec) { d[k] = serialized(String(v, (unsigned int)dec)); };
+  d["fw"] = FW_VERSION;
+  d["up"] = millis() / 1000;
+  if (timeValid()) d["t"] = nowUnix();
+  d["gps"] = !s.gpsOk ? 0 : s.fix ? 2 : 1;
+  d["sat"] = s.sats;
+  if (s.fix) {
+    num("lat", s.lat / 1e7, 6);
+    num("lon", s.lon / 1e7, 6);
+    num("kmh", s.kmh, 1);
+    num("alt", s.alt, 0);
+  }
+  d["ina"] = s.inaOk;
+  if (s.inaOk) {
+    d["usb"] = s.usb;
+    if (!s.usb) num("v", s.vbat, 2);
+    num("ma", s.ma, 0);
+  }
+  d["sd"] = s.sdOk;
+  if (s.trip[0]) d["trip"] = s.trip;
+  num("km", s.tripM / 1000.0, 2);
+  d["s"] = s.tripS;
+  num("odo", s.odoM / 1000.0, 1);
+  if (s.rangeKm >= 0) num("range", s.rangeKm, 0);
+  d["pend"] = s.pending;
+  d["imu"] = s.imuOk;
+  if (s.imuOk) {
+    num("roll", s.rollDeg, 1);
+    num("pitch", s.pitchDeg, 1);
+    num("rr", s.rateRoll, 0);
+    num("rp", s.ratePitch, 0);
+    num("ry", s.rateYaw, 0);
+  }
+  if (s.tempOk) num("temp", s.tempC, 1);
+  if (s.rpmOn) d["rpm"] = s.rpm;
+  d["disp"] = s.displayOk;
+  d["page"] = (int)reqPage;
+  if (s.wifi) d["ip"] = s.ip;
+  d["mqtt"] = s.mqtt;
+  d["warn"] = s.warn;
+  String r;
+  serializeJson(d, r);
+  return r;
+}
+
+// READ /trips/name.csv 0  ->  erste Zeile Dateigrösse, danach höchstens 4000 Byte ab offset
+static String readSd(const String& arg) {
+  if (!snapshot().sdOk) return "ERR keine SD-Karte";
+  int sp = arg.lastIndexOf(' ');
+  String path = sp < 0 ? arg : arg.substring(0, sp);
+  long off = sp < 0 ? 0 : arg.substring(sp + 1).toInt();
+  if (!(path.startsWith("/trips/") || path.startsWith("/uploaded/")) || path.indexOf("..") >= 0 || off < 0)
+    return "ERR nur Dateien in /trips und /uploaded";
+  Guard g(sdLock);
+  File f = STORE.open(path);
+  if (!f || f.isDirectory()) return "ERR Datei nicht gefunden";
+  String r = String((uint32_t)f.size()) + "\n";
+  if (off < (long)f.size() && f.seek(off)) {
+    const size_t n = 4000;
+    char* b = (char*)malloc(n);
+    if (!b) return "ERR zu wenig Speicher";
+    size_t got = f.read((uint8_t*)b, n);
+    r.concat(b, got);
+    free(b);
   }
   return r;
 }
@@ -118,8 +195,22 @@ String handleCommand(String line) {
     reqCalImu = true;
     return "OK Lage wird 1 s gemessen";
   }
-  if (cmd == "PAGE") { reqPage = constrain(arg.toInt(), 0, 3); return "OK Seite " + String(reqPage); }
+  if (cmd == "IMU") {
+    Live s = snapshot();
+    if (!s.imuOk) return "ERR keine IMU";
+    char b[120];
+    snprintf(b, sizeof b, "Neigung %+.1f° (rechts +), Nick %+.1f° (Bug hoch +), Drehraten %+.0f %+.0f %+.0f °/s",
+             s.rollDeg, s.pitchDeg, s.rateRoll, s.ratePitch, s.rateYaw);
+    return b;
+  }
+  if (cmd == "PAGE") { reqPage = constrain(arg.toInt(), 0, PAGES); return "OK Seite " + String(reqPage); }
   if (cmd == "LS") return listSd();
+  if (cmd == "JSON") return liveJson();
+  if (cmd == "READ") { arg.trim(); return readSd(arg); }
+  if (cmd == "FORMAT_SD") {
+    arg.trim();
+    return arg == "JA" ? sdFormat() : "ERR löscht die ganze SD-Karte. Zum Bestätigen: FORMAT_SD JA";
+  }
   if (cmd == "DEBUG") {
     arg.trim();
     debugS = arg.length() ? constrain(arg.toInt(), 0, 3600) : 2;

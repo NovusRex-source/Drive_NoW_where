@@ -59,6 +59,7 @@ void bleBegin() {
 
   server = NimBLEDevice::createServer();
   server->setCallbacks(new ServerCB());
+  server->advertiseOnDisconnect(true);   // sonst nach der ersten Trennung unsichtbar bis zum Neustart
   NimBLEService* svc = server->createService(SVC_UUID);
   liveC = svc->createCharacteristic(LIVE_UUID,
       NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC | NIMBLE_PROPERTY::READ_AUTHEN | NIMBLE_PROPERTY::NOTIFY);
@@ -82,23 +83,29 @@ static void reply(const String& s) {
   const int chunk = 180;
   for (int i = 0; i < (int)s.length(); i += chunk) {
     String part = s.substring(i, min((int)s.length(), i + chunk));
-    cmdC->setValue((const uint8_t*)part.c_str(), part.length());
-    cmdC->notify();
-    vTaskDelay(pdMS_TO_TICKS(20));
+    // Ist der Sendepuffer voll, schlägt notify fehl: kurz warten und wiederholen
+    for (int n = 0; n < 50 && secure && !cmdC->notify((const uint8_t*)part.c_str(), part.length()); n++)
+      vTaskDelay(pdMS_TO_TICKS(20));
+    vTaskDelay(pdMS_TO_TICKS(5));
   }
 }
 
 void bleTask(void*) {
   uint32_t last = 0, lastDbg = 0;
   for (;;) {
-    vTaskDelay(pdMS_TO_TICKS(50));
+    vTaskDelay(pdMS_TO_TICKS(20));
     String cmd;
     {
       Guard g(cmdLock);
       cmd = pendingCmd;
       pendingCmd = "";
     }
-    if (cmd.length() && secure) reply(handleCommand(cmd));
+    if (cmd.length() && secure) {
+      // Die App stellt 0x01 voran und bekommt die Antwort zwischen 0x02 und 0x04.
+      // So erkennt sie Anfang und Ende. BLE-Terminals bekommen reinen Text.
+      if (cmd[0] == 1) reply("\x02" + handleCommand(cmd.substring(1)) + "\x04");
+      else reply(handleCommand(cmd));
+    }
 
     if (secure && debugS > 0 && millis() - lastDbg >= (uint32_t)debugS * 1000) {
       lastDbg = millis();

@@ -17,7 +17,7 @@
 #define PIN_SD_MISO  13
 
 // Erweiterungen (werden beim Start erkannt oder per SET eingeschaltet)
-#define PIN_IMU_INT   2   // E2 MPU6050 (nicht benutzt, Abfrage per I2C)
+#define PIN_BUTTONS   2   // E6 zwei Tasten am Display über eine Ader (ADC)
 #define PIN_RPM       4   // E3 PC817, aktiv low
 #define PIN_DS18B20   7   // E4 1-Wire
 
@@ -28,6 +28,12 @@
 
 #define I2C_HZ        100000   // 100 kHz wegen Displaykabel bis 1 m
 #define SD_HZ         10000000
+
+// Tasten am Display: Taste 1 direkt nach GND, Taste 2 über 10 kΩ nach GND, 10 kΩ Pullup nach 3,3 V
+#define BTN1_MAX_MV   300      // darunter Taste 1
+#define BTN2_MAX_MV   2200     // darunter Taste 2, darüber keine
+#define BTN_LONG_MS   1200     // ab hier "lang gedrückt"
+#define PAGES         4        // Display-Seiten
 
 // Zeiten
 #define FLUSH_S        5       // CSV auf SD sichern

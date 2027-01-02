@@ -38,11 +38,12 @@ Liegt der INA226 an der 5-V-Leitung statt an 12 V, zeigt `STATUS` „5-V-Betrieb
 |---|---|---|
 | `gps` | 5 Hz | UBX-NAV-PVT lesen, Datenmodell aktualisieren |
 | `logger` | 1 Hz | Datenpunkt auf SD schreiben, alle 5 s `flush()` |
-| `ble` | 1 Hz | Live-Paket per Notify senden |
+| `ble` | 1 Hz | Live-Paket per Notify senden, Befehle beantworten |
 | `power` | 10 Hz | INA226 lesen, 5-V-Betrieb erkennen (Bus < 6 V) |
 | `summary` | alle 30 s | Fahrt-Zusammenfassung (JSON) auf SD aktualisieren |
 | `uploader` | alle 60 s | bekanntes WLAN suchen, offene Fahrten hochladen |
-| `display` | 2 Hz | optional |
+| `display` | 5 Hz, Seite Lage bis ca. 10 Hz | optional, sendet nur geänderte Zeilen |
+| `buttons` | 66 Hz | Tasten am Display, nur mit Display |
 
 Alle Tasks teilen sich ein zentrales Datenmodell (`struct`, per Mutex geschützt). Ein neuer Sensor bekommt dort ein neues Feld. Logger, BLE und Upload übernehmen es.
 
@@ -138,6 +139,10 @@ Eigener GATT-Service:
 | Live-Daten | `70fa2dab-9d03-4f2f-8fd7-25d43eef8963` | Read, Notify (1 Hz) |
 | Befehle | `45c34b0e-786d-4129-a802-825f777d6250` | Write (nur gekoppelte Geräte) |
 
+**App-Protokoll:** Die [Android-App](../app/README.md) schreibt Befehle mit vorangestelltem Byte `0x01` in die Befehls-Characteristic. Die Antwort kommt in Stücken per Notify zwischen `0x02` und `0x04`. Ohne `0x01` ist die Antwort reiner Text, so funktionieren auch BLE-Terminals. `JSON` liefert alle Live-Werte, `READ pfad offset` liefert ein Stück einer Fahrt-Datei (erste Zeile: Dateigrösse, danach höchstens 4000 Byte).
+
+**Speicherplatz:** Der App-Slot ist fast voll. `check_size.py` bricht den Build ab, wenn `firmware.bin` nicht hineinpasst.
+
 Live-Paket (little endian, 24 Byte):
 
 | Offset | Typ | Feld | Einheit |
@@ -155,6 +160,35 @@ Live-Paket (little endian, 24 Byte):
 Befehle (ASCII): `RESET_TRIP`, `WIFI <ssid> <pass>`, `UPLOAD_NOW`.
 
 Zum Testen: nRF Connect. Später eine Web-Bluetooth-Seite oder eigene App.
+
+## Display und Tasten
+
+| Seite | Inhalt |
+|---|---|
+| 1 Fahrt | Geschwindigkeit, Uhrzeit, Spannung, Kilometer |
+| 2 Sensoren | Schräglage, Drehzahl, Temperatur, Reichweite, Fahrzeit |
+| 3 System | Gesamtkilometer, offene Fahrten, WLAN, SD, Firmware |
+| 4 Lage | künstlicher Horizont, Neigung (R/L), Nickwinkel, Drehraten roll/nick/gier in °/s |
+
+**Vom Handy** (BLE-Terminal, gekoppelt) oder über USB:
+
+| Befehl | Wirkung |
+|---|---|
+| `PAGE 4` | Seite 4 fest anzeigen, bis zum Neustart. `PAGE 0` = automatisch |
+| `SET pages=14` | im Stand nur Seite 1 und 4 abwechselnd zeigen, bleibt gespeichert |
+| `SET page_ride=4` | Seite während der Fahrt, bleibt gespeichert |
+| `IMU` | Neigung und Drehraten als Text |
+
+**Tasten:**
+
+| Taste | Kurz | Lang (1,2 s) |
+|---|---|---|
+| 1 | nächste Seite | automatisch |
+| 2 | zeigt die Aktion der Seite | führt sie aus, nur im Stand: Seite 1 neue Fahrt, 2 vollgetankt, 3 hochladen, 4 Nullpunkt der Lage |
+
+**SD-Karte:** Beim Start macht die Firmware einen Schreibtest. Ist die Karte voll oder schreibgeschützt, meldet sie einen Fehler und zeichnet nichts auf. `FORMAT_SD JA` löscht die ganze Karte, legt ein neues FAT-Dateisystem an und startet neu.
+
+**Lage einrichten:** Motorrad aufrecht stellen und `CAL_IMU` senden (oder Taste 2 auf Seite 4 halten). Stimmen Neigung und Nick nicht mit dem Motorrad überein, mit `SET imu_fwd=…` (x, -x, y, -y, z, -z) die Achse des Sensors wählen, die nach vorne zeigt. Unter 10 km/h kommt die Neigung aus der Schwerkraft, darüber aus Gierrate und Geschwindigkeit.
 
 ## Zugangsdaten
 

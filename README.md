@@ -50,6 +50,7 @@ flowchart LR
 | [docs/inbetriebnahme.md](docs/inbetriebnahme.md) | Aufbau- und Testreihenfolge, Einbau |
 | [docs/verkabelung.md](docs/verkabelung.md) | Verkabelungsskizzen Fahrzeug und Blackbox, Leitungsliste |
 | [docs/erweiterungen.md](docs/erweiterungen.md) | Ausbauplan: USB-C-Laden, Sturzerkennung, Drehzahl, Temperatur, Display, Handy-Hotspot, Tankinhalt, Reifendruck |
+| [app/](app/README.md) | Android-App: Live-Werte, Lage, Fahrten, Einstellungen über Bluetooth |
 | [enclosure/](enclosure/README.md) | 3D-Druck: Blackbox mit Service-Klappe, Montageplatte, XT60-Halter (OpenSCAD, STL) |
 
 ## Status

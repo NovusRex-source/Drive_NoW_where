@@ -29,7 +29,7 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 |---|---|---|---|---|
 | U1 | Mikrocontroller | ESP32-S3 Super Mini | vorhanden | |
 | U2 | DC-DC-Wandler | LM2596HVS (Modul V249) | vorhanden | auf 5,1 V einstellen |
-| U3 | microSD-Leser | 3,3 V, SPI | vorhanden (Ersatz) | das erste Modul ist defekt, Ersatz noch nicht getestet |
+| U3 | microSD-Leser | 3,3 V, SPI | vorhanden (Ersatz) | das erste Modul ist defekt, Ersatz getestet, funktioniert |
 | — | microSD-Karte | High Endurance | vorhanden | FAT32 |
 | U4 | GPS | Quescan G10A-F30 (u-blox UBX-M10050) | vorhanden | 38400 Baud ab Werk |
 | U5 | Strom-/Spannungsmesser | INA226-Modul, Shunt 10 mΩ | vorhanden | |
@@ -44,7 +44,7 @@ Stand 21.12.2026. „zu kaufen“ ist die Einkaufsliste.
 | D5 | Doppel-Schottky | TSF20H150C (2 × 10 A, 150 V) | vorhanden | Verpolschutz PD-Modul, nur wenn das PD-Modul eingebaut wird |
 | D6 | Schottky-Diode | 1N5817 (1 A, 20 V) | vorhanden | zwischen LM2596 OUT+ und ESP 5V, Ring zum ESP |
 | U7 | IMU | GY-521 (MPU6050) | vorhanden (E2) | I2C 0x68 |
-| U8 | Display | 1,3" OLED 128 × 64, SPI-Ausführung | vorhanden (E6) | auf I2C umlöten, Controller SH1106 prüfen |
+| U8 | Display | 1,3" OLED 128 × 64, I2C, 4 Pins (GND, VDD, SCK, SDA) | vorhanden (E6) | Controller SH1106 und Adresse 0x3C prüfen |
 | U9 | Optokoppler | PC817B | vorhanden (E3) | Drehzahl, Signalquelle offen |
 | R1, R2 | Widerstände | R1 nach Messung (Richtwert 4,7 kΩ / 1 W), 10 kΩ | vorhanden, Werte prüfen | zu U9 |
 | D7 | Diode | 1N914 | vorhanden | antiparallel zum Eingang von U9 |

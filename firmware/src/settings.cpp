@@ -34,6 +34,9 @@ static const Key KEYS[] = {
   {"rpm_ppr",    "0",  false, "Drehzahl: Impulse pro Umdrehung (0 = aus)"},
   {"tank_l",     "0",  false, "Tankinhalt in l (0 = keine Reichweite)"},
   {"cons",       "0",  false, "Verbrauch in l/100 km"},
+  {"pages",      "1234", false, "Display: Seiten im Stand (1 Fahrt, 2 Sensoren, 3 System, 4 Lage)"},
+  {"page_ride",  "1",  false, "Display: Seite während der Fahrt (1-4)"},
+  {"imu_fwd",    "x",  false, "Achse des IMU in Fahrtrichtung: x, -x, y, -y, z, -z"},
   {"odo_km",     "0",  false, "Gesamtkilometer"},
   {"fuel_km",    "0",  false, "km seit dem letzten Tanken"},
 };
@@ -90,6 +93,7 @@ String cfgSetCmd(const String& arg) {
     cfgPut(k->name, val);
   }
   // Werte, die sofort wirken
+  if (key == "pages" || key == "page_ride") reqDispCfg = true;
   if (key == "odo_km") { Guard g(mLock); M.odoM = cfgNum("odo_km") * 1000.0; }
   if (key == "fuel_km") { Guard g(mLock); M.fuelM = cfgNum("fuel_km") * 1000.0; }
   if (key == "tz") { setenv("TZ", cfgStr("tz").c_str(), 1); tzset(); }

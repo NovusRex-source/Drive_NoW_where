@@ -116,6 +116,22 @@ Zum Löten, Blick auf die Unterseite (gespiegelt):
 
 ![Lötseite](img/lochraster_loeten.svg)
 
+Kabel von der Platine zu den Modulen:
+
+![Anschlüsse](img/anschluesse.svg)
+
+Aderfarben, geschätzte Längen und Zuschnitt:
+
+![Kabelplan](img/kabelplan.svg)
+
+Versorgung und Masse, mit dem Platz von C6 und C5:
+
+![Versorgung und Masse](img/masseweg.svg)
+
+C5 auf der Verteilerplatine, Ausschnitt. Im gebauten Gerät liegt C5 stattdessen direkt in der Leitung von J7 zum ESP32, parallel zu 5V und GND. Elektrisch ist das gleichwertig, Draht 18 und die Brücke 16/R5–17/R5 braucht es dann nicht:
+
+![C5 auf der Lochrasterplatine](img/c5_lochraster.svg)
+
 Braucht 6 Reihen und mindestens 18 Spalten. Vor dem Ablängen oder Löten nachzählen.
 
 | Stecker | Pole | Pin 1 bis n (Spalten von links) | Geht zu |
@@ -131,6 +147,7 @@ Braucht 6 Reihen und mindestens 18 Spalten. Vor dem Ablängen oder Löten nachz�
 - **Verwechslungssicher:** Jede Polzahl kommt nur einmal vor. Ausnahme sind die drei 4-poligen I2C-Stecker, die gleich belegt und beliebig tauschbar sind.
 - **Schienen:** GND in Reihe 2 und 3V3 in Reihe 4, beide über die ganze Länge.
 - **Auf der Platine:** D6 (1N5817, Ring Richtung Spalte 14).
+- **C5 (470 µF / 10 V, optional):** Plus in Spalte 17, Minus (Streifen) in Spalte 18, beide Reihe 5. Der Elko passt nicht zwischen die Stecker. Er liegt hinter der Platine zwischen den beiden Klemmen, mit isolierten Drähten angeschlossen und mit Kabelbinder oder Silikon fixiert.
 - **Einzelne Adern in Reihe 3:** Spalte 3 GND und Spalte 4 3V3 zum SD-Leser, Spalte 7 (GPS T) an ESP GPIO5, Spalte 8 (GPS R) an ESP GPIO6.
 - **DS18B20:** Der Pullup sitzt schon auf der Klemmenplatine (Aufdruck 512 = 5,1 kΩ bei DAT). Kein weiterer Widerstand nötig.
 - **GPS-Kabel:** Die Adern nicht löten, sondern XH-Kontakte crimpen. Bei sehr dünner Litze das abisolierte Ende doppelt umlegen.

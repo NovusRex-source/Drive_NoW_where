@@ -19,7 +19,7 @@ Die Grundversion (GPS-Logging, SD, BLE, WLAN-Upload, Batterieüberwachung) läuf
 | Pin | Funktion | Stufe |
 |---|---|---|
 | GPIO1 | INA226 ALERT | 0 |
-| GPIO2 | E2 IMU INT | 1 |
+| GPIO2 | E6 Tasten am Display (ADC). IMU INT wird nicht benutzt | 1 |
 | GPIO4 | E3 Drehzahl (PC817) | 1 |
 | GPIO5/6 | GPS UART1 | 0 |
 | GPIO7 | E4 DS18B20 (1-Wire, 4,7 kΩ nach 3,3 V) | 1 |
@@ -56,7 +56,7 @@ Die Grundversion (GPS-Logging, SD, BLE, WLAN-Upload, Batterieüberwachung) läuf
 
 **Sensor:** GY-521 mit MPU6050 (bestellt). Später besser: LSM6DSO oder BMI270, weniger Rauschen. Messbereich ±16 g, Abtastung 100 Hz oder mehr.
 
-- **Anschluss:** VCC an 3,3 V (das GY-521 hat einen eigenen Regler und läuft auch an 3,3 V), GND, SDA/SCL parallel zum INA226 (GPIO8/9), INT an GPIO2. AD0 offen lassen (Adresse 0x68).
+- **Anschluss:** VCC an 3,3 V (das GY-521 hat einen eigenen Regler und läuft auch an 3,3 V), GND, SDA/SCL parallel zum INA226 (GPIO8/9), INT bleibt offen. AD0 offen lassen (Adresse 0x68).
 - **Einbau:** fest mit dem Gehäuseboden verschraubt, nicht auf Schaumstoff, damit die Messung nicht nachschwingt. Achsen möglichst parallel zum Motorrad. Die Nulllage wird im Stand per BLE-Befehl kalibriert.
 - **Schräglage:** Aus Beschleunigung und Gyro (Komplementärfilter) ergibt sich der Rollwinkel. Er kommt als Spalte `lean` in die CSV, das Maximum pro Fahrt in die Zusammenfassung.
 - **Sturzerkennung:** Ein Sturz gilt erst, wenn alles zusammenkommt:
@@ -88,9 +88,13 @@ Die Grundversion (GPS-Logging, SD, BLE, WLAN-Upload, Batterieüberwachung) läuf
 ## E6: Display
 
 - 1,3" OLED SH1106, 128 × 64, I2C (4-Pin), am Cockpit in eigenem kleinem Gehäuse.
-- **Anzeige:** Geschwindigkeit gross, darunter Uhrzeit, Batteriespannung, Tageskilometer. Zweite Seite: Schräglage, Drehzahl, Lufttemperatur, Reichweite (E9). Umschalten automatisch im Stand oder per BLE.
+- **Anzeige:** Geschwindigkeit gross, darunter Uhrzeit, Batteriespannung, Tageskilometer. Zweite Seite: Schräglage, Drehzahl, Lufttemperatur, Reichweite (E9). Dritte Seite: System. Vierte Seite: Lage live mit künstlichem Horizont, Neigung, Nickwinkel und Drehraten. Umschalten automatisch im Stand, per Taste oder per Handy ([firmware.md](firmware.md#display-und-tasten)).
 - **Warnungen:** Batteriespannung, Glätte, Tankreserve, kein GPS-Fix.
 - **Leitung:** eigenes 4-adriges Kabel (3,3 V, GND, SDA, SCL) durch die zweite Kabelverschraubung, höchstens ca. 1 m, verdrillt, I2C auf 100 kHz. Die Reserveadern im Versorgungskabel nicht nehmen, sie laufen neben der Plusleitung.
+- **Tasten:** zwei Taster am Display-Gehäuse über eine einzige zusätzliche Ader. Das Kabel hat damit 5 Adern.
+  - Taste 1 von `TASTE` nach GND, Taste 2 von `TASTE` über 10 kΩ nach GND (Widerstand im Display-Gehäuse).
+  - `TASTE` an GPIO2. Am ESP zusätzlich 10 kΩ nach 3,3 V und 100 nF nach GND gegen Störungen der Zündung. Ohne Tasten bleibt der Pin offen.
+- **Befestigung:** Magnetfuss für den Stahltank mit 3 gummierten Magneten und Sicherungsschnur, siehe [enclosure/README.md](../enclosure/README.md#display-gehäuse-mit-tasten-und-magnetfuss-für-den-tank).
 - **Lesbarkeit:** OLED ist in praller Sonne schwach. Schräg montieren oder mit kleiner Blende abschatten.
 
 ## E7: Wartung
@@ -132,7 +136,7 @@ Fertige BLE-Ventilkappen-Sensoren senden Druck und Temperatur als BLE-Advertisin
 Der Motor lässt sich ohne Schlüssel starten. Ein Relais legt deshalb die Stopp-Leitung Schwarz/Weiss der Zündbox parallel zum Stoppknopf an Masse. Entsperrt wird mit Schlüssel und gekoppeltem Handy (BLE).
 
 - **Bistabiles Relais (zwei Spulen):** Es behält seine Stellung ohne Strom. Ein normales Relais ist ungeeignet: Entweder stirbt der Motor bei einem Stromausfall während der Fahrt ab, oder die Sperre ist ohne Strom offen.
-- **Ansteuerung:** je Spule ein Transistor mit Freilaufdiode an GPIO2 und GPIO44, Pulldown am Eingang. GPIO43 nicht nehmen, er gibt beim Booten Daten aus und könnte das Relais schalten.
+- **Ansteuerung:** je Spule ein Transistor mit Freilaufdiode, Pulldown am Eingang. GPIO44 ist frei, GPIO2 ist inzwischen für die Tasten belegt. Für die zweite Spule braucht es also einen anderen Pin, z. B. GPIO4, falls die Drehzahl umzieht, oder einen Portexpander am I2C. GPIO43 nicht nehmen, er gibt beim Booten Daten aus und könnte das Relais schalten.
 - **Sperren:** per Handy vor dem Abziehen des Schlüssels, danach ist die Blackbox stromlos. Die Firmware sperrt nur bei Drehzahl 0 und Stillstand, nie automatisch während der Fahrt.
 - **Voraussetzungen:** E3 (Drehzahl) läuft zuverlässig. Spannung an Schwarz/Weiss bei laufendem Motor ist bekannt, sie kann bei CDI-Zündungen hoch sein. Danach richten sich Relaiskontakt und Messgerät.
 - **Notentsperrung:** versteckter Schalter in Reihe mit dem Relaiskontakt, falls Handy oder Blackbox ausfallen.

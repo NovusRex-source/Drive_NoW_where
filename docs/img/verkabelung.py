@@ -3,7 +3,9 @@
 
 Aufruf: python3 docs/img/verkabelung.py
 Ausgabe: docs/img/verkabelung_fahrzeug.svg, docs/img/verkabelung_blackbox.svg,
-         docs/img/lochraster.svg, docs/img/lochraster_loeten.svg
+         docs/img/lochraster.svg, docs/img/lochraster_loeten.svg,
+         docs/img/anschluesse.svg, docs/img/kabelplan.svg,
+         docs/img/masseweg.svg, docs/img/c5_lochraster.svg
 """
 from pathlib import Path
 
@@ -205,7 +207,7 @@ def ausbau(s):
     for n, y, net, c in [("VCC", 1015, "3V3", v), ("GND", 1040, "GND", g), ("SDA", 1065, "SDA", sig), ("SCL", 1090, "SCL", sig)]:
         s.pin(1080, y, n, "left")
         s.flag(1080, y, net, c)
-    s.text(1165, 1128, "ab Werk SPI: zuerst auf I2C umlöten", 10, "middle", color="#c62828")
+    s.text(1165, 1128, "Modul: GND, VDD, SCK, SDA", 10, "middle", color="#c62828")
 
     # Drehzahl
     s.box(700, 960, 210, 290, "PC817 (Drehzahl)", "#fbe9e7", ["eigene kleine Platine"])
@@ -297,7 +299,7 @@ def blackbox():
     s.text(1268, 445, "P, E", 10, "middle", color="#455a64")
     s.text(1268, 458, "offen", 10, "middle", color="#455a64")
     s.box(1200, 490, 100, 200, "microSD", "#e8eaf6")
-    for n, y in [("CS", 530), ("MOSI", 560), ("SCK", 590), ("MISO", 620), ("VCC", 650), ("GND", 675)]:
+    for n, y in [("CS", 530), ("MOSI", 560), ("CLK", 590), ("MISO", 620), ("VCC", 650), ("GND", 675)]:
         s.pin(1200, y, n, "left")
 
     # USB-PD
@@ -400,10 +402,12 @@ LINKS = [
     ("5V_BUCK", False, [(17, 1), (18, 3)]), ("5V", False, [(14, 3), (16, 5)]),
     ("GND", True, [(3, 3), (3, 2)]), ("3V3", True, [(4, 3), (4, 4)]),
     ("T", False, [(7, 5), (7, 3)]), ("R", False, [(8, 5), (8, 3)]),
+    ("5V", True, [(16, 5), (17, 5)]), ("GND", False, [(18, 5), (17, 2)]),   # C5
 ]
 PARTS = [("D6 1N5817", (18, 3), (14, 3), "5V_BUCK", "5V")]
 # Lötpunkte für einzelne Adern von oben: (Punkt, Netz, Beschriftung)
-PADS = [((3, 3), "GND", "SD GND"), ((4, 3), "3V3", "SD VCC"), ((7, 3), "T", "IO5"), ((8, 3), "R", "IO6")]
+PADS = [((3, 3), "GND", "SD GND"), ((4, 3), "3V3", "SD VCC"), ((7, 3), "T", "IO5"), ((8, 3), "R", "IO6"),
+        ((17, 5), "5V", "C5 +"), ((18, 5), "GND", "C5 −")]
 NETCOL = {"3V3": C["v33"], "GND": C["gnd"], "SDA": "#1565c0", "SCL": "#7b1fa2", "TEMP": "#ef6c00",
           "5V": C["v5"], "5V_BUCK": "#8d6e63", "leer": "#bdbdbd", "T": "#0288d1", "R": "#388e3c"}
 
@@ -479,6 +483,9 @@ def lochraster():
     for pt, n, txt in PADS:
         x, y = xy(*pt, oy)
         s.add(f'<rect x="{x - 7}" y="{y - 7}" width="14" height="14" fill="{NETCOL[n]}"/>')
+        if pt[1] == 5:
+            s.text(x + (2 if pt[0] == 17 else 6), y - 14, txt, 11, "middle", "bold", NETCOL[n])
+            continue
         s.text(x + (-12 if pt[0] in (3, 7) else 12), y + 4, txt, 11, "end" if pt[0] in (3, 7) else "start", "bold", NETCOL[n])
     oy = 610
     raster(oy, "Verdrahtung der Unterseite, von OBEN durchgesehen (dick = blanker Draht, gestrichelt = isoliert)")
@@ -560,17 +567,356 @@ def lochraster_loeten():
     y0 = 545
     s.text(20, y0, "1. Blanker Draht (dick)", 14, weight="bold")
     for i, t in enumerate(["GND-Schiene: R2, Spalte 1 bis 17", "GND kurz: R1–R2 in Spalte 2, 7, 12, 16 und R3–R2 in Spalte 3",
-                           "3V3-Schiene: R4, Spalte 1 bis 17", "3V3 kurz: R5–R4 in Spalte 2, 6, 14 und R3–R4 in Spalte 4"]):
-        s.text(30, y0 + 24 + i * 20, t, 12, color=NETCOL["GND" if i < 2 else "3V3"])
+                           "3V3-Schiene: R4, Spalte 1 bis 17", "3V3 kurz: R5–R4 in Spalte 2, 6, 14 und R3–R4 in Spalte 4", "5V kurz: R5, Spalte 16–17 (für C5)"]):
+        s.text(30, y0 + 24 + i * 20, t, 12, color=NETCOL["GND" if i < 2 else "3V3" if i < 4 else "5V"])
     s.text(20, y0 + 125, "2. Isolierter Draht (gestrichelt), Spalte / Reihe", 14, weight="bold")
     for i, (n, net, ((c1, r1), (c2, r2))) in enumerate(liste):
         s.text(30 + (i // 6) * 340, y0 + 150 + (i % 6) * 22, f"{n}:  {net}   {c1}/R{r1}  →  {c2}/R{r2}", 13, color=NETCOL[net], weight="bold")
     s.text(20, y0 + 305, "3. Von oben einlöten", 14, weight="bold")
-    for i, t in enumerate(["D6: Ring in 14/R3, andere Seite in 18/R3",
+    for i, t in enumerate(["D6: Ring in 14/R3, andere Seite in 18/R3.   C5 (470 µF / 10 V): Plus in 17/R5, Minus (Streifen) in 18/R5",
                            "Adern: 3/R3 = SD GND,  4/R3 = SD VCC,  7/R3 = ESP IO5,  8/R3 = ESP IO6"]):
         s.text(30, y0 + 329 + i * 20, t, 12)
     s.text(20, y0 + 385, "Vor dem Anstecken: kein Durchgang zwischen GND, 3V3, 5V (16/R5) und 5V_BUCK (17/R1).", 13, weight="bold", color="#c62828")
     s.save("lochraster_loeten.svg")
+
+
+# Wirkliche Aderfarben und geschätzte Längen (aus den Modulpositionen in enclosure/gehaeuse.scad)
+ADER = {"3V3": "#d32f2f", "GND": "#212121", "SDA": "#1565c0", "SCL": "#fdd835", "TEMP": "#43a047", "T": "#1565c0", "R": "#43a047",
+        "5V": "#d32f2f", "5V_BUCK": "#d32f2f", "leer": "#bdbdbd"}
+LAENGE = {"J1": "13 cm", "J2": "18 cm", "J3": "später", "J4": "14 cm", "J5": "20 cm", "J6": "Originalkabel", "J7": "10 cm"}
+ZUSCHNITT = [("Rot", "#d32f2f", [20, 18, 14, 13, 10, 10, 8, 3]), ("Schwarz", "#212121", [20, 18, 14, 13, 10, 8, 3]),
+             ("Blau", "#1565c0", [18, 13, 10, 8, 7]), ("Gelb", "#fdd835", [18, 13, 10, 7]),
+             ("Grün", "#43a047", [20, 10, 8, 7]), ("Weiss", "#ffffff", [11, 7])]
+
+
+def anschluesse(echt=False):
+    """Alle Kabel von der Verteilerplatine zu den Modulen (Belegung kommt aus XH und PADS).
+
+    echt=True: Kabelplan mit den wirklichen Aderfarben, Längen und Zuschnitt.
+    """
+    nc = ADER if echt else NETCOL
+    tx = (lambda n: "#212121") if echt else (lambda n: NETCOL[n])
+
+    def draht(pts, farbe, breite):
+        if echt:        # dunkler Rand, damit Weiss und Gelb sichtbar sind
+            s.wire(pts, "#424242", 7)
+            breite = 4.5
+        s.wire(pts, farbe, breite)
+
+    def schild(x, y, t):
+        b = len(t) * 8 + 14
+        s.add(f'<rect x="{x - b / 2}" y="{y - 12}" width="{b}" height="24" rx="5" fill="#ffffff" stroke="#212121" stroke-width="1.5"/>')
+        s.text(x, y + 5, t, 13, "middle", "bold")
+
+    s = Svg(1420, 1330, "Kabelplan: Farben und Längen (Verteilerplatine von oben gesehen)" if echt
+            else "Alle Anschlüsse der Blackbox (Verteilerplatine von oben gesehen)")
+    g, x0 = 60, 250
+    col = lambda c: x0 + (c - 1) * g
+    module = {      # Stecker: (Titel, Zusatz, Aufdruck am Modul je Netz)
+        "J1": ("INA226", ["Strom und Spannung"], {"3V3": "VCC"}),
+        "J2": ("GY-521", ["Lagesensor"], {"3V3": "VCC"}),
+        "J3": ("OLED 1,3 Zoll", ["Modul: GND VDD SCK SDA"], {"3V3": "VDD", "SCL": "SCK"}),
+        "J4": ("LM2596", ["auf 5,1 V stellen"], {"GND": "OUT−", "5V_BUCK": "OUT+"}),
+        "J5": ("DS18B20", ["Klemmenplatine"], {"3V3": "VCC", "TEMP": "DAT"}),
+        "J6": ("GPS G10A-F30", ["P und E bleiben offen"], {"GND": "G", "3V3": "V"}),
+        "J7": ("ESP32-S3 Super Mini", [], {"TEMP": "IO7", "SCL": "IO9", "SDA": "IO8"}),
+    }
+    s.add('<rect x="205" y="455" width="1110" height="270" rx="8" fill="#fff8e1" stroke="#a1887f" stroke-width="2"/>')
+    # Module und Stecker
+    for name, r, c0, nets in XH:
+        j = name.split()[0]
+        titel, sub, druck = module[j]
+        xl, w = col(c0) - 27, (len(nets) - 1) * g + 54
+        oben = r == 5
+        jy, my, mh = (470, 200, 100) if oben else (650, 830, 100)
+        if j == "J7":
+            my, mh = 80, 220
+        s.box(xl, my, w, mh, titel, "#eceff1", sub)
+        s.add(f'<rect x="{xl}" y="{jy}" width="{w}" height="60" rx="4" fill="#ffffff" stroke="#455a64" stroke-width="2"/>')
+        s.text(xl + w / 2, jy + (52 if oben else 16), f"{j} ({len(nets)}-polig)", 12, "middle", "bold")
+        for i, n in enumerate(nets):
+            x = col(c0 + i)
+            py = jy + 14 if oben else jy + 46
+            s.text(x, py + (20 if oben else -13), f"Sp. {c0 + i}", 10, "middle", color="#455a64")
+            s.add(f'<circle cx="{x}" cy="{py}" r="6" fill="{nc[n]}"/>')
+            if n == "leer":
+                continue
+            m = my + mh if oben else my
+            draht([(x, py), (x, m)], nc[n], 3)
+            s.add(f'<circle cx="{x}" cy="{m}" r="5" fill="{nc[n]}"/>')
+            s.text(x, m + (-10 if oben else 62), druck.get(n, n), 12, "middle", "bold", tx(n))
+    # microSD: Versorgung von der Platine, SPI direkt vom ESP
+    s.box(20, 540, 165, 120, "", "#e8eaf6")
+    s.text(35, 600, "microSD", 14, weight="bold")
+    for pt, net, y, txt in ((PADS[0][0], "GND", 577, "GND"), (PADS[1][0], "3V3", 612, "VCC")):
+        draht([(col(pt[0]), y), (185, y)], nc[net], 3)
+        s.add(f'<circle cx="185" cy="{y}" r="5" fill="{nc[net]}"/>')
+        s.text(175, y + 4, txt, 12, "end", "bold", tx(net))
+        s.add(f'<rect x="{col(pt[0]) - 7}" y="{y - 7}" width="14" height="14" fill="{nc[net]}"/>')
+        s.text(col(pt[0]) + 12, y + 4, f"{pt[0]}/R3", 11, weight="bold", color=tx(net))
+    esp_l, esp_r = col(11) - 27, col(16) + 27
+    spi = "#6d4c41"
+    spi_ader = ["#ffffff", C["sig"], "#fdd835", "#43a047"]
+    for i, (io, n) in enumerate((("IO10", "CS"), ("IO11", "MOSI"), ("IO12", "CLK"), ("IO13", "MISO"))):
+        y, x = 115 + i * 22, 42 + i * 40
+        draht([(esp_l, y), (x, y), (x, 540)], spi_ader[i] if echt else spi, 2.5)
+        s.text(esp_l + 8, y + 4, io, 12, weight="bold", color="#212121" if echt else spi)
+        s.text(x, 556, n, 10, "middle", "bold", "#212121" if echt else spi)
+    s.text(480, 106, "4 Drähte direkt vom ESP zum SD-Leser" + (", je 7 cm" if echt else ""), 12, "middle", "bold", "#212121" if echt else spi)
+    # GPS-Daten: von der Platine einzeln zum ESP
+    for (pt, net, io), y, xr, ye in ((PADS[2], 577, 1365, 190), (PADS[3], 612, 1340, 220)):
+        draht([(col(pt[0]), y), (xr, y), (xr, ye), (esp_r, ye)], nc[net], 2.5)
+        s.add(f'<rect x="{col(pt[0]) - 7}" y="{y - 7}" width="14" height="14" fill="{nc[net]}"/>')
+        s.text(col(pt[0]) - 12, y + 4, f"{pt[0]}/R3", 11, "end", "bold", tx(net))
+        s.text(esp_r - 8, ye + 4, io, 12, "end", "bold", tx(net))
+        s.text(760, y - 6, f"GPS {net} an ESP {io}, {'8 cm' if echt else 'einzelner Draht'}", 11, color=tx(net), weight="bold")
+    # ALERT
+    al = "#212121" if echt else "#ad1457"
+    draht([(col(2) + 30, 930), (col(2) + 30, 965), (1390, 965), (1390, 130), (esp_r, 130)], "#ffffff" if echt else al, 2.5)
+    s.text(col(2) + 40, 925, "ALER", 12, weight="bold", color=al)
+    s.text(esp_r - 8, 134, "IO1", 12, "end", "bold", al)
+    s.text(760, 958, "INA226 ALER direkt an ESP IO1" + (", 11 cm" if echt else ""), 12, "middle", "bold", al)
+    # C5
+    s.box(col(17) - 12, 330, 84, 58, "C5", "#ffffff", ["470 µF / 10 V"])
+    for c, n, t in ((17, "5V", "+"), (18, "GND", "−")):
+        draht([(col(c), 484), (col(c), 388)], nc[n], 3)
+        s.add(f'<rect x="{col(c) - 7}" y="477" width="14" height="14" fill="{nc[n]}"/>')
+        s.text(col(c) + 8, 404, t, 15, weight="bold", color=tx(n))
+        s.text(col(c), 508, f"{c}/R5", 11, "middle", "bold", tx(n))
+    if echt:
+        for name, r, c0, nets in XH:
+            j = name.split()[0]
+            schild(col(c0) + (len(nets) - 1) * g / 2, 385 if r == 5 else 775, LAENGE[j])
+        for x, t in ((225, "je 8 cm"),):
+            schild(x, 594, t)
+        schild(col(17) + 30, 430, "3 cm")
+        x5 = col(16)    # Markierung der 5-V-Ader
+        for y in (330, 440):
+            s.add(f'<rect x="{x5 - 6}" y="{y}" width="12" height="16" fill="#ffffff" stroke="#c62828" stroke-width="2"/>')
+        s.text(x5 - 12, 343, "5 V markieren!", 11, "end", "bold", "#c62828")
+        s.text(40, 1010, "Zuschnitt", 18, weight="bold")
+        for i, (t, farbe, cm) in enumerate(ZUSCHNITT):
+            y = 1045 + i * 34
+            s.add(f'<rect x="40" y="{y - 14}" width="60" height="20" rx="4" fill="{farbe}" stroke="#424242" stroke-width="1.5"/>')
+            s.text(115, y + 1, t, 14, weight="bold")
+            s.text(220, y + 1, " + ".join(str(c) for c in cm) + " cm", 14)
+            s.text(600, y + 1, f"= {sum(cm)} cm", 14, weight="bold")
+        for i, t in enumerate((
+                "J7 hat zwei rote Adern: 5 V an beiden Enden weiss markieren.",
+                "J6: Originalkabel des GPS behalten, Farben können abweichen.",
+                "J3 kommt später: Display am Cockpit, Länge noch offen.",
+                "Immer nach dem Aufdruck am Modul anschliessen.",
+                "Längen sind geschätzt: erstes Kabel im Gehäuse prüfen.",
+                "Litze 0,14–0,25 mm².")):
+            s.text(760, 1046 + i * 34, "• " + t, 14)
+        s.save("kabelplan.svg")
+        return
+    x = 40
+    for n, t in (("3V3", "3,3 V"), ("GND", "Masse"), ("SDA", "SDA"), ("SCL", "SCL"), ("TEMP", "Temperatur"), ("T", "GPS T"), ("R", "GPS R"),
+                 ("5V", "5 V zum ESP"), ("5V_BUCK", "5,1 V vom LM2596")):
+        s.add(f'<circle cx="{x}" cy="1005" r="7" fill="{nc[n]}"/>')
+        s.text(x + 13, 1009, t, 12)
+        x += 135
+    for i, t in enumerate((
+            "Immer nach dem Aufdruck am Modul anschliessen: Die Reihenfolge der Pins am Modul kann anders sein als hier gezeichnet.",
+            "J1, J2 und J3 sind gleich belegt und dürfen vertauscht werden. D6 sitzt auf der Platine zwischen J4 und J7.",
+            "Sp. = Spalte auf der Platine. Quadrate = Drähte, die direkt in die Platine gelötet sind (Spalte/Reihe).")):
+        s.text(40, 1045 + i * 22, t, 12)
+    # 12-V-Seite
+    s.text(40, 1135, "12-V-Seite (nicht über die Verteilerplatine, erst nach dem USB-Test anschliessen)", 14, weight="bold", color=C["plus"])
+    kette = [(40, 130, "12 V Plus", []), (230, 110, "S1", ["Schalter"]), (400, 170, "D1 1N4007", ["Ring zum INA226"]),
+             (720, 180, "INA226", ["IN+  →  IN−"]), (980, 180, "LM2596", ["IN+"])]
+    for (xa, wa, _, _), (xb, _, _, _) in zip(kette, kette[1:]):
+        s.wire([(xa + wa, 1185), (xb, 1185)], C["plus"], 3)
+    for x, w, t, sub in kette:
+        s.box(x, 1155, w, 60, t, "#ffebee", sub)
+    s.dot(640, 1185, C["plus"])
+    s.wire([(640, 1185), (640, 1222)], C["plus"], 3)
+    s.box(585, 1222, 110, 40, "C6", "#ffffff", ["0,22 µF"])
+    s.wire([(640, 1262), (640, 1290)], C["gnd"], 3)
+    s.wire([(105, 1290), (1070, 1290), (1070, 1215)], C["gnd"], 3)
+    s.dot(640, 1290, C["gnd"])
+    s.text(1080, 1235, "IN−", 12, weight="bold")
+    s.text(100, 1294, "12 V Minus", 12, "end", "bold")
+    s.text(360, 1282, "Masse-Stern", 12, "middle", "bold")
+    s.text(810, 1240, "VBUS mit IN− verbinden, falls getrennt", 11, "middle", color="#455a64")
+    s.save("anschluesse.svg")
+
+
+def masseweg():
+    """Versorgung von 12 V bis zum ESP: wo C6 und C5 sitzen und wie sie an Masse kommen."""
+    s = Svg(1500, 700, "Versorgung und Masse: C6 am Eingang, C5 auf der Verteilerplatine")
+    p, v5, gnd, oben, unten = C["plus"], "#8d6e63", C["gnd"], 200, 470
+
+    def platine(x, w, titel):
+        s.add(f'<rect x="{x}" y="90" width="{w}" height="440" rx="8" fill="#fff8e1" stroke="#a1887f" stroke-width="2"/>')
+        s.text(x + w / 2, 112, titel, 13, "middle", "bold", "#6d4c41")
+
+    def elko(x, name, wert, farbe, plus=False):
+        s.wire([(x, oben), (x, 310)], farbe, 4)
+        s.wire([(x, 325), (x, unten)], gnd, 4)
+        for y, c in ((310, farbe), (325, gnd)):
+            s.add(f'<line x1="{x - 24}" y1="{y}" x2="{x + 24}" y2="{y}" stroke="{c}" stroke-width="5"/>')
+        s.dot(x, oben, farbe)
+        s.dot(x, unten, gnd)
+        s.text(x + 32, 314, name, 15, weight="bold")
+        s.text(x + 32, 332, wert, 12)
+        if plus:
+            s.text(x - 14, 302, "+", 17, "middle", "bold", farbe)
+            s.text(x - 14, 346, "−", 17, "middle", "bold")
+
+    def diode(x, name):
+        s.add(f'<polygon points="{x - 14},{oben - 14} {x - 14},{oben + 14} {x + 10},{oben}" fill="#455a64"/>')
+        s.add(f'<line x1="{x + 12}" y1="{oben - 15}" x2="{x + 12}" y2="{oben + 15}" stroke="#212121" stroke-width="4"/>')
+        s.text(x, oben - 38, name, 12, "middle", "bold")
+        s.text(x, oben - 23, "Strich = Ring", 10, "middle", color="#455a64")
+
+    platine(240, 270, "Eingangsplatine 20 × 30 mm")
+    platine(945, 335, "Verteilerplatine 20 × 50 mm")
+    # Plus
+    s.wire([(110, oben), (560, oben)], p, 4)
+    s.wire([(660, oben), (740, oben)], p, 4)
+    s.wire([(880, oben), (1060, oben)], v5, 4)
+    s.wire([(1060, oben), (1330, oben)], C["v5"], 4)
+    # Masse
+    s.wire([(110, unten), (760, unten), (760, 340)], gnd, 4)
+    s.wire([(860, 340), (860, unten), (1330, unten)], gnd, 4)
+    # Bauteile
+    s.box(20, 165, 90, 70, "12 V +", "#ffebee", ["5 A Sicherung"])
+    s.box(20, 435, 90, 70, "12 V −", "#eceff1", ["Masse"])
+    s.box(140, 170, 80, 60, "S1", "#ffebee", ["Schalter"])
+    diode(300, "D1 1N4007")
+    elko(380, "C6", "0,22 µF", p)
+    s.text(380, 180, "nach D1", 11, "middle", color=p)
+    s.text(380, unten + 30, "Masse-Stern", 13, "middle", "bold")
+    s.text(380, unten + 46, "12 V −, C6 und LM2596 IN−", 11, "middle")
+    s.box(560, 165, 100, 70, "INA226", "#eceff1", ["IN+ → IN−"])
+    s.box(740, 165, 140, 175, "LM2596", "#eceff1")
+    for x, y, t, a in ((750, 204, "IN+", "start"), (870, 204, "OUT+", "end"), (750, 328, "IN−", "start"), (870, 328, "OUT−", "end")):
+        s.text(x, y, t, 12, a, "bold")
+    for y, t in ((oben, "J4 Sp. 17"), (unten, "J4 Sp. 16")):
+        s.dot(960, y, v5 if y == oben else gnd)
+        s.text(955, y + 22, t, 11, weight="bold")
+    diode(1060, "D6 1N5817")
+    elko(1150, "C5", "470 µF / 10 V", C["v5"], True)
+    s.text(1142, oben + 42, "17/R5", 12, "end", "bold", C["v5"])
+    s.text(1142, 395, "18/R5", 12, "end", "bold")
+    s.add(f'<rect x="1143" y="384" width="14" height="14" fill="{gnd}"/>')
+    s.add(f'<rect x="1143" y="{oben + 31}" width="14" height="14" fill="{C["v5"]}"/>')
+    s.text(1162, 430, "Draht 18", 12, weight="bold")
+    s.text(1162, 490, "17/R2", 12, weight="bold")
+    s.text(1110, unten + 42, "GND-Schiene = Reihe R2", 13, "middle", "bold")
+    for y, t in ((oben, "J7 Sp. 16"), (unten, "J7 Sp. 15")):
+        s.dot(1265, y, C["v5"] if y == oben else gnd)
+        s.text(1272, y + 22, t, 11, "end", "bold")
+    s.box(1330, 165, 140, 340, "ESP32-S3", "#eceff1")
+    s.text(1340, 204, "5V", 12, weight="bold")
+    s.text(1340, 474, "GND", 12, weight="bold")
+    for i, t in enumerate((
+            "C5: Der Streifen am Gehäuse ist Minus und kommt in 18/R5. Draht 18 verbindet 18/R5 auf der Unterseite mit der GND-Schiene (17/R2).",
+            "C6: Ein Bein an den Ring von D1, das andere an den Masse-Stern. Folienkondensator, keine Polung.",
+            "C5 verträgt nur 10 V: nie an die 12-V-Seite. Der LM2596 verbindet IN− und OUT− intern, darum haben beide Platinen dieselbe Masse.",
+            "12-V-Weg 0,75 mm². Masse vom Masse-Stern zum LM2596 mindestens 0,5 mm².")):
+        s.text(20, 585 + i * 26, "• " + t, 13)
+    s.save("masseweg.svg")
+
+
+def c5_lochraster():
+    """Ausschnitt der Verteilerplatine (Spalte 13 bis 18) mit C5, von oben und von der Lötseite."""
+    lochraster_pruefen()
+    s = Svg(1340, 960, "C5 (470 µF / 10 V) auf der Verteilerplatine, Spalte 13 bis 18")
+    g, oy = 84, 330
+    rot, gnd = C["v5"], C["gnd"]
+
+    def platte(x0, titel, xc):
+        s.text(x0 - 40, 75, titel, 16, weight="bold")
+        s.add(f'<rect x="{x0 - 42}" y="{oy - 42}" width="{5 * g + 84}" height="{5 * g + 84}" rx="6" fill="#fff8e1" stroke="#a1887f" stroke-width="2"/>')
+        for c in range(13, 19):
+            s.text(xc(c), oy + 5 * g + 64, str(c), 14, "middle", "bold", "#455a64")
+            for r in range(1, 7):
+                s.add(f'<circle cx="{xc(c)}" cy="{oy + (6 - r) * g}" r="6" fill="#ffffff" stroke="#a1887f"/>')
+        for r in range(1, 7):
+            s.text(x0 - 52, oy + (6 - r) * g + 5, f"R{r}", 14, "end", "bold", "#455a64")
+
+    def pins(xc):
+        for _, r, c0, nets in XH:
+            for i, n in enumerate(nets):
+                if c0 + i >= 13:
+                    s.add(f'<circle cx="{xc(c0 + i)}" cy="{oy + (6 - r) * g}" r="11" fill="{NETCOL[n]}"/>')
+
+    def loch(x, y, farbe, zeichen):
+        s.add(f'<rect x="{x - 15}" y="{y - 15}" width="30" height="30" fill="{farbe}" stroke="#ffb300" stroke-width="4"/>')
+        s.text(x, y + 7, zeichen, 20, "middle", "bold", "#ffffff")
+
+    # Von oben
+    xo = lambda c: 110 + (c - 13) * g
+    platte(110, "Von OBEN (Bauteilseite)", xo)
+    y5 = oy + g
+    s.add(f'<rect x="{xo(13) - 32}" y="{y5 - 32}" width="{3 * g + 64}" height="{g + 54}" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="2"/>')
+    s.text(xo(14) + g / 2, y5 + 92, "J7 ESP32 (Spalte 11 bis 16)", 14, "middle", "bold")
+    s.add(f'<rect x="{xo(13) - 32}" y="{oy + 5 * g - 62}" width="{g + 64}" height="92" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="2"/>')
+    s.text(xo(13) + g / 2, oy + 5 * g - 42, "J3 OLED", 14, "middle", "bold")
+    s.add(f'<rect x="{xo(16) - 32}" y="{oy + 5 * g - 62}" width="{g + 64}" height="92" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="2"/>')
+    s.text(xo(16) + g / 2, oy + 5 * g - 42, "J4 LM2596", 14, "middle", "bold")
+    pins(xo)
+    for c, t in ((13, "SDA"), (14, "3V3"), (15, "GND"), (16, "5V")):
+        s.text(xo(c), y5 + 32, t, 13, "middle", "bold")
+    y3 = oy + 3 * g
+    s.wire([(xo(14), y3), (xo(18), y3)], "#455a64", 3)
+    s.add(f'<rect x="{xo(16) - 75}" y="{y3 - 19}" width="150" height="38" rx="5" fill="#ffffff" stroke="#455a64" stroke-width="2"/>')
+    s.add(f'<rect x="{xo(16) - 65}" y="{y3 - 19}" width="10" height="38" fill="#455a64"/>')
+    s.text(xo(16) + 6, y3 + 5, "D6 1N5817", 14, "middle", "bold")
+    xm = xo(17) + g / 2         # C5 hinter der Platine
+    s.wire([(xo(17), 220), (xo(17), y5)], rot, 5)
+    s.wire([(xo(18), 220), (xo(18), y5)], gnd, 5)
+    s.add(f'<rect x="{xm - 70}" y="110" width="140" height="112" rx="10" fill="#37474f"/>')
+    s.add(f'<rect x="{xm + 36}" y="110" width="26" height="112" fill="#cfd8dc"/>')
+    s.text(xm + 49, 172, "−", 22, "middle", "bold")
+    s.text(xm - 16, 155, "C5", 18, "middle", "bold", "#ffffff")
+    s.text(xm - 16, 177, "470 µF", 13, "middle", color="#ffffff")
+    s.text(xm - 16, 195, "10 V", 13, "middle", color="#ffffff")
+    s.text(xm - 84, 150, "langes Bein = Plus", 13, "end", "bold", rot)
+    s.text(xm - 84, 172, "heller Streifen = Minus", 13, "end", "bold")
+    s.text(xm - 84, 194, "liegt hinter der Platine", 13, "end")
+    loch(xo(17), y5, rot, "+")
+    loch(xo(18), y5, gnd, "−")
+
+    # Lötseite, gespiegelt
+    xu = lambda c: 800 + (18 - c) * g
+    platte(800, "Von UNTEN (Lötseite, gespiegelt)", xu)
+    for net, blank, pts in LINKS:
+        (c1, r1), (c2, r2) = pts
+        if max(c1, c2) < 13:
+            continue
+        if min(c1, c2) < 13:
+            if not blank:
+                continue                    # SDA, SCL und TEMP sind für C5 unwichtig
+            c1 = max(c1, 12.5)
+        a, b = (xu(c1), oy + (6 - r1) * g), (xu(c2), oy + (6 - r2) * g)
+        c5 = 18 in (c1, c2) and net == "GND" or net == "5V" and blank
+        if blank:
+            s.wire([a, b], NETCOL[net], 9)
+        elif c1 == c2:
+            d = 20 if net == "GND" else -20
+            s.wire([a, (a[0] + d, a[1] + (20 if b[1] > a[1] else -20)), (b[0] + d, b[1] - (20 if b[1] > a[1] else -20)), b], NETCOL[net], 3, dash="8 5")
+        else:
+            s.wire([a, b], NETCOL[net], 5 if c5 else 3, dash="8 5")
+    pins(xu)
+    s.add(f'<rect x="{xu(14) - 10}" y="{y3 - 10}" width="20" height="20" fill="{rot}"/>')
+    s.add(f'<rect x="{xu(18) - 10}" y="{y3 - 10}" width="20" height="20" fill="{NETCOL["5V_BUCK"]}"/>')
+    loch(xu(17), y5, rot, "+")
+    loch(xu(18), y5, gnd, "−")
+    mx, my = xu(17.5), oy + 2.5 * g
+    s.add(f'<circle cx="{mx}" cy="{my}" r="15" fill="#ffffff" stroke="{gnd}" stroke-width="3"/>')
+    s.text(mx, my + 5, "18", 14, "middle", "bold")
+    s.text(xu(17) + 6, oy + 2 * g + 24, "3,3-V-Schiene R4", 14, weight="bold", color=C["v33"])
+    s.text(xu(15) + 26, oy + 4 * g - 12, "GND-Schiene R2", 14, weight="bold")
+    s.text(xu(18) - 14, 230, "Plus: blanker Draht 17/R5 – 16/R5 (5 V)", 14, weight="bold", color=rot)
+    s.text(xu(18) - 14, 254, "Minus: Draht 18 isoliert, 18/R5 – 17/R2 (GND)", 14, weight="bold")
+    s.add(f'<ellipse cx="{xu(17)}" cy="{oy + 1.5 * g}" rx="26" ry="20" fill="none" stroke="#ffb300" stroke-width="4"/>')
+    s.text(68, 880, "Gelbes Oval: 17/R5 (5 V) und die 3,3-V-Schiene in 17/R4 liegen direkt übereinander. Hier darf keine Lötbrücke entstehen.", 15, weight="bold", color="#c62828")
+    s.text(68, 908, "Messen ohne Strom: 17/R5 gegen R4 kein Durchgang, 18/R5 gegen R2 Durchgang, 17/R5 gegen 16/R5 Durchgang.", 14)
+    s.save("c5_lochraster.svg")
 
 
 if __name__ == "__main__":
@@ -578,3 +924,7 @@ if __name__ == "__main__":
     blackbox()
     lochraster()
     lochraster_loeten()
+    anschluesse()
+    anschluesse(echt=True)
+    masseweg()
+    c5_lochraster()

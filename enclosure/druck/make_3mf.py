@@ -4,6 +4,7 @@
 Aufruf aus enclosure/:  python3 druck/make_3mf.py        (PETG, druck/)
                         python3 druck/make_3mf.py pla    (PLA-Testdruck, druck/pla/)
                         python3 druck/make_3mf.py ausbau [pla]   (Ausbau-Variante, .../ausbau/)
+                        python3 druck/make_3mf.py ausbau 06      (nur Platten, die mit 06 beginnen)
 Braucht Bambu Studio (CLI) mit den mitgelieferten BBL-Profilen.
 """
 import json, os, subprocess, sys, tempfile, glob, zipfile, shutil
@@ -37,6 +38,9 @@ PLATES_AUSBAU = [
      {"wall_loops": "4", "sparse_infill_density": "30%"}),
     ("04_kleinteile", [A + "gehaeuse_klappe.stl", A + "kappen.stl", A + "oled_front.stl",
                        A + "oled_deckel.stl", A + "oled_deckel_magnet.stl"],
+     {"wall_loops": "4", "sparse_infill_density": "30%"}),
+    # Alternative zum Display-Gehäuse aus 04: mit zwei Tasten und Magnetfuss
+    ("06_display_tank", [A + "oled_taster_front.stl", A + "oled_taster_tankfuss.stl"],
      {"wall_loops": "4", "sparse_infill_density": "30%"}),
     ("05_montage", [A + "montageplatte.stl", "stl/xt60_halter.stl"],
      {"wall_loops": "5", "sparse_infill_density": "40%"}),
@@ -117,8 +121,12 @@ def main():
             set_model_id(f"{outdir}/{out}.gcode.3mf")
         print(out, "ok" if ok else f"FEHLER {r.returncode}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
 
+    plates = PLATES_AUSBAU if ausbau else PLATES
+    only = [a for a in args if a.isdigit()]
+    if only:
+        plates = [p for p in plates if any(p[0].startswith(a) for a in only)]
     with ThreadPoolExecutor() as pool:
-        list(pool.map(slice_plate, PLATES_AUSBAU if ausbau else PLATES))
+        list(pool.map(slice_plate, plates))
 
 
 if __name__ == "__main__":

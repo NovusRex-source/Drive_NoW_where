@@ -124,10 +124,10 @@ D1 und C6 sitzen auf einer kleinen Lochrasterplatine (20 × 30 mm), die auch als
 | GPIO9 | `I2C_SCL` | INA226, GY-521, Display | Pullup auf INA226-Modul |
 | GPIO10 | `SD_CS` | SD CS | |
 | GPIO11 | `SD_MOSI` | SD MOSI | |
-| GPIO12 | `SD_SCK` | SD SCK | |
+| GPIO12 | `SD_SCK` | SD CLK (= SCK) | |
 | GPIO13 | `SD_MISO` | SD MISO | |
 
-Frei für später: GPIO2 (für IMU INT vorgesehen, die Firmware nutzt ihn nicht), GPIO43 und GPIO44. Frei lassen: GPIO0, GPIO3, GPIO45, GPIO46 (Strapping-Pins) und GPIO48 (RGB-LED).
+GPIO2 ist für die zwei Tasten am Display vorgesehen (Spannungsteiler, siehe [erweiterungen.md](erweiterungen.md#e6-display)). Frei für später: GPIO43 und GPIO44. Frei lassen: GPIO0, GPIO3, GPIO45, GPIO46 (Strapping-Pins) und GPIO48 (RGB-LED).
 
 ### GPS G10A-F30, 6-pol. JST 1,25 mm
 
@@ -187,7 +187,7 @@ Beschreibung der Erweiterungen: [erweiterungen.md](erweiterungen.md). Bauteile u
 ```
 
 - Adressen: INA226 0x40, GY-521 0x68 (AD0 offen), OLED 0x3C.
-- Das gelieferte OLED ist ab Werk auf SPI eingestellt. Vor dem Anschluss nach der Tabelle auf der Rückseite auf I2C umlöten. Der Controller muss ein SH1106 sein.
+- Das OLED hat 4 Pins (I2C) in der Reihenfolge GND, VDD, SCK, SDA, es muss nichts umgelötet werden. Der Takt heisst am Modul SCK und gehört an SCL (GPIO9). An J3 ist die Reihenfolge VCC, GND, SDA, SCL: beide Paare im Kabel kreuzen. Der Controller muss ein SH1106 sein.
 
 ### Temperatur (DS18B20)
 

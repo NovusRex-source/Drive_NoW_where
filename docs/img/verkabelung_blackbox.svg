@@ -110,7 +110,7 @@
 <circle cx="1200" cy="560" r="3.5" fill="#455a64"/>
 <text x="1208" y="564" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">MOSI</text>
 <circle cx="1200" cy="590" r="3.5" fill="#455a64"/>
-<text x="1208" y="594" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">SCK</text>
+<text x="1208" y="594" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">CLK</text>
 <circle cx="1200" cy="620" r="3.5" fill="#455a64"/>
 <text x="1208" y="624" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">MISO</text>
 <circle cx="1200" cy="650" r="3.5" fill="#455a64"/>
@@ -290,7 +290,7 @@
 <text x="1088" y="1094" font-size="11" text-anchor="start" font-weight="normal" fill="#212121">SCL</text>
 <line x1="1080" y1="1090" x2="1054" y2="1090" stroke="#1565c0" stroke-width="2"/>
 <text x="1050" y="1094" font-size="11" text-anchor="end" font-weight="bold" fill="#1565c0">SCL</text>
-<text x="1165" y="1128" font-size="10" text-anchor="middle" font-weight="normal" fill="#c62828">ab Werk SPI: zuerst auf I2C umlöten</text>
+<text x="1165" y="1128" font-size="10" text-anchor="middle" font-weight="normal" fill="#c62828">Modul: GND, VDD, SCK, SDA</text>
 <rect x="700" y="960" width="210" height="290" rx="6" fill="#fbe9e7" stroke="#455a64" stroke-width="1.5"/>
 <text x="805.0" y="980" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">PC817 (Drehzahl)</text>
 <text x="805.0" y="998" font-size="11" text-anchor="middle" font-weight="normal" fill="#455a64">eigene kleine Platine</text>

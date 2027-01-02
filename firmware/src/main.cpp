@@ -9,6 +9,7 @@ Live M;
 SemaphoreHandle_t mLock, i2cLock, sdLock;
 volatile bool reqUpload = false, reqResetTrip = false, reqCalImu = false, reqReboot = false, otaActive = false;
 volatile int reqPage = 0;
+volatile bool reqDispCfg = true;
 #ifndef DEBUG_S
 #define DEBUG_S 0
 #endif
@@ -55,8 +56,11 @@ void setup() {
   if (M.sdOk) start(loggerTask, "logger", 8192, 2);
   if (M.imuOk) start(imuTask, "imu", 4096, 2);
   if (M.tempOk) start(tempTask, "temp", 3072, 1);
-  if (M.displayOk) start(displayTask, "display", 4096, 1);
-  start(bleTask, "ble", 4096, 1);
+  if (M.displayOk) {
+    start(displayTask, "display", 4096, 1);
+    start(buttonTask, "buttons", 6144, 1);
+  }
+  start(bleTask, "ble", 8192, 1);
   start(netTask, "net", 12288, 1);
 
   Serial.println("BLE-PIN: " + cfgRaw("pin", ""));

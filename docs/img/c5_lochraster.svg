@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="960" viewBox="0 0 1340 960" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1340" height="960" fill="#ffffff"/>
+<text x="20" y="32" font-size="22" font-weight="bold">C5 (470 µF / 10 V) auf der Verteilerplatine, Spalte 13 bis 18</text>
+<text x="70" y="75" font-size="16" text-anchor="start" font-weight="bold" fill="#212121">Von OBEN (Bauteilseite)</text>
+<rect x="68" y="288" width="504" height="504" rx="6" fill="#fff8e1" stroke="#a1887f" stroke-width="2"/>
+<text x="110" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">13</text>
+<circle cx="110" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="110" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="110" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="110" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="110" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="110" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="194" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">14</text>
+<circle cx="194" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="194" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="194" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="194" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="194" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="194" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="278" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">15</text>
+<circle cx="278" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="278" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="278" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="278" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="278" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="278" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="362" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">16</text>
+<circle cx="362" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="362" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="362" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="362" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="362" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="362" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="446" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">17</text>
+<circle cx="446" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="446" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="446" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="446" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="446" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="446" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="530" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">18</text>
+<circle cx="530" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="530" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="530" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="530" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="530" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="530" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="58" y="755" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R1</text>
+<text x="58" y="671" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R2</text>
+<text x="58" y="587" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R3</text>
+<text x="58" y="503" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R4</text>
+<text x="58" y="419" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R5</text>
+<text x="58" y="335" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R6</text>
+<rect x="78" y="382" width="316" height="138" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="2"/>
+<text x="236.0" y="506" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">J7 ESP32 (Spalte 11 bis 16)</text>
+<rect x="78" y="688" width="148" height="92" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="2"/>
+<text x="152.0" y="708" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">J3 OLED</text>
+<rect x="330" y="688" width="148" height="92" rx="4" fill="#eceff1" stroke="#455a64" stroke-width="2"/>
+<text x="404.0" y="708" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">J4 LM2596</text>
+<circle cx="110" cy="750" r="11" fill="#1565c0"/>
+<circle cx="194" cy="750" r="11" fill="#7b1fa2"/>
+<circle cx="362" cy="750" r="11" fill="#212121"/>
+<circle cx="446" cy="750" r="11" fill="#8d6e63"/>
+<circle cx="110" cy="414" r="11" fill="#1565c0"/>
+<circle cx="194" cy="414" r="11" fill="#00838f"/>
+<circle cx="278" cy="414" r="11" fill="#212121"/>
+<circle cx="362" cy="414" r="11" fill="#c62828"/>
+<text x="110" y="446" font-size="13" text-anchor="middle" font-weight="bold" fill="#212121">SDA</text>
+<text x="194" y="446" font-size="13" text-anchor="middle" font-weight="bold" fill="#212121">3V3</text>
+<text x="278" y="446" font-size="13" text-anchor="middle" font-weight="bold" fill="#212121">GND</text>
+<text x="362" y="446" font-size="13" text-anchor="middle" font-weight="bold" fill="#212121">5V</text>
+<polyline points="194,582 530,582" fill="none" stroke="#455a64" stroke-width="3" stroke-linejoin="round"/>
+<rect x="287" y="563" width="150" height="38" rx="5" fill="#ffffff" stroke="#455a64" stroke-width="2"/>
+<rect x="297" y="563" width="10" height="38" fill="#455a64"/>
+<text x="368" y="587" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">D6 1N5817</text>
+<polyline points="446,220 446,414" fill="none" stroke="#c62828" stroke-width="5" stroke-linejoin="round"/>
+<polyline points="530,220 530,414" fill="none" stroke="#212121" stroke-width="5" stroke-linejoin="round"/>
+<rect x="418.0" y="110" width="140" height="112" rx="10" fill="#37474f"/>
+<rect x="524.0" y="110" width="26" height="112" fill="#cfd8dc"/>
+<text x="537.0" y="172" font-size="22" text-anchor="middle" font-weight="bold" fill="#212121">−</text>
+<text x="472.0" y="155" font-size="18" text-anchor="middle" font-weight="bold" fill="#ffffff">C5</text>
+<text x="472.0" y="177" font-size="13" text-anchor="middle" font-weight="normal" fill="#ffffff">470 µF</text>
+<text x="472.0" y="195" font-size="13" text-anchor="middle" font-weight="normal" fill="#ffffff">10 V</text>
+<text x="404.0" y="150" font-size="13" text-anchor="end" font-weight="bold" fill="#c62828">langes Bein = Plus</text>
+<text x="404.0" y="172" font-size="13" text-anchor="end" font-weight="bold" fill="#212121">heller Streifen = Minus</text>
+<text x="404.0" y="194" font-size="13" text-anchor="end" font-weight="normal" fill="#212121">liegt hinter der Platine</text>
+<rect x="431" y="399" width="30" height="30" fill="#c62828" stroke="#ffb300" stroke-width="4"/>
+<text x="446" y="421" font-size="20" text-anchor="middle" font-weight="bold" fill="#ffffff">+</text>
+<rect x="515" y="399" width="30" height="30" fill="#212121" stroke="#ffb300" stroke-width="4"/>
+<text x="530" y="421" font-size="20" text-anchor="middle" font-weight="bold" fill="#ffffff">−</text>
+<text x="760" y="75" font-size="16" text-anchor="start" font-weight="bold" fill="#212121">Von UNTEN (Lötseite, gespiegelt)</text>
+<rect x="758" y="288" width="504" height="504" rx="6" fill="#fff8e1" stroke="#a1887f" stroke-width="2"/>
+<text x="1220" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">13</text>
+<circle cx="1220" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1220" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1220" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1220" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1220" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1220" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="1136" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">14</text>
+<circle cx="1136" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1136" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1136" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1136" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1136" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1136" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="1052" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">15</text>
+<circle cx="1052" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1052" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1052" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1052" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1052" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="1052" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="968" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">16</text>
+<circle cx="968" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="968" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="968" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="968" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="968" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="968" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="884" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">17</text>
+<circle cx="884" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="884" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="884" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="884" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="884" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="884" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="800" y="814" font-size="14" text-anchor="middle" font-weight="bold" fill="#455a64">18</text>
+<circle cx="800" cy="750" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="800" cy="666" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="800" cy="582" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="800" cy="498" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="800" cy="414" r="6" fill="#ffffff" stroke="#a1887f"/>
+<circle cx="800" cy="330" r="6" fill="#ffffff" stroke="#a1887f"/>
+<text x="748" y="755" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R1</text>
+<text x="748" y="671" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R2</text>
+<text x="748" y="587" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R3</text>
+<text x="748" y="503" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R4</text>
+<text x="748" y="419" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R5</text>
+<text x="748" y="335" font-size="14" text-anchor="end" font-weight="bold" fill="#455a64">R6</text>
+<polyline points="1262.0,666 884,666" fill="none" stroke="#212121" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1262.0,498 884,498" fill="none" stroke="#00838f" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="968,750 968,666" fill="none" stroke="#212121" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1136,414 1136,498" fill="none" stroke="#00838f" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="1052,414 1072,434 1072,646 1052,666" fill="none" stroke="#212121" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="1220,750 1200,730 1200,434 1220,414" fill="none" stroke="#1565c0" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="884,750 800,582" fill="none" stroke="#8d6e63" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="1136,582 968,414" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<polyline points="968,414 884,414" fill="none" stroke="#c62828" stroke-width="9" stroke-linejoin="round"/>
+<polyline points="800,414 884,666" fill="none" stroke="#212121" stroke-width="5" stroke-linejoin="round" stroke-dasharray="8 5"/>
+<circle cx="1220" cy="750" r="11" fill="#1565c0"/>
+<circle cx="1136" cy="750" r="11" fill="#7b1fa2"/>
+<circle cx="968" cy="750" r="11" fill="#212121"/>
+<circle cx="884" cy="750" r="11" fill="#8d6e63"/>
+<circle cx="1220" cy="414" r="11" fill="#1565c0"/>
+<circle cx="1136" cy="414" r="11" fill="#00838f"/>
+<circle cx="1052" cy="414" r="11" fill="#212121"/>
+<circle cx="968" cy="414" r="11" fill="#c62828"/>
+<rect x="1126" y="572" width="20" height="20" fill="#c62828"/>
+<rect x="790" y="572" width="20" height="20" fill="#8d6e63"/>
+<rect x="869" y="399" width="30" height="30" fill="#c62828" stroke="#ffb300" stroke-width="4"/>
+<text x="884" y="421" font-size="20" text-anchor="middle" font-weight="bold" fill="#ffffff">+</text>
+<rect x="785" y="399" width="30" height="30" fill="#212121" stroke="#ffb300" stroke-width="4"/>
+<text x="800" y="421" font-size="20" text-anchor="middle" font-weight="bold" fill="#ffffff">−</text>
+<circle cx="842.0" cy="540.0" r="15" fill="#ffffff" stroke="#212121" stroke-width="3"/>
+<text x="842.0" y="545.0" font-size="14" text-anchor="middle" font-weight="bold" fill="#212121">18</text>
+<text x="890" y="522" font-size="14" text-anchor="start" font-weight="bold" fill="#00838f">3,3-V-Schiene R4</text>
+<text x="1078" y="654" font-size="14" text-anchor="start" font-weight="bold" fill="#212121">GND-Schiene R2</text>
+<text x="786" y="230" font-size="14" text-anchor="start" font-weight="bold" fill="#c62828">Plus: blanker Draht 17/R5 – 16/R5 (5 V)</text>
+<text x="786" y="254" font-size="14" text-anchor="start" font-weight="bold" fill="#212121">Minus: Draht 18 isoliert, 18/R5 – 17/R2 (GND)</text>
+<ellipse cx="884" cy="456.0" rx="26" ry="20" fill="none" stroke="#ffb300" stroke-width="4"/>
+<text x="68" y="880" font-size="15" text-anchor="start" font-weight="bold" fill="#c62828">Gelbes Oval: 17/R5 (5 V) und die 3,3-V-Schiene in 17/R4 liegen direkt übereinander. Hier darf keine Lötbrücke entstehen.</text>
+<text x="68" y="908" font-size="14" text-anchor="start" font-weight="normal" fill="#212121">Messen ohne Strom: 17/R5 gegen R4 kein Durchgang, 18/R5 gegen R2 Durchgang, 17/R5 gegen 16/R5 Durchgang.</text>
+</svg>
