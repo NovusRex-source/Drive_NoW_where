@@ -42,7 +42,7 @@ Alle Module laufen am USB, das Display wechselt im Stand alle 4 Sekunden die Sei
 
 - **Seite „Lage“:** Neigung, Nickwinkel und Drehraten werden live angezeigt. Seiten lassen sich per Handy wählen, zwei Tasten am Display sind vorbereitet ([firmware.md](firmware.md#display-und-tasten)).
 - **WLAN:** Die Blackbox verbindet sich mit dem Heim-WLAN und holt die Uhrzeit über NTP. Eine Fahrt kann damit auch ohne GPS-Fix beginnen.
-- **Android-App:** zeigt Live-Werte und Lage, lädt Fahrten und ändert Einstellungen über Bluetooth ([app/README.md](../app/README.md)). Test mit dem Handy steht noch aus.
+- **Android-App:** zeigt Live-Werte und Lage, lädt Fahrten und ändert Einstellungen über Bluetooth ([app/README.md](../app/README.md)). Auf dem Handy getestet, funktioniert.
 - **SD-Karte voll:** Die Karte liess sich lesen, aber die Fahrt-Datei fehlte. Ursache: 1881 von 1881 MB belegt. Die Firmware macht jetzt beim Start einen Schreibtest und meldet den Fehler, statt still nichts aufzuzeichnen. Nach dem Formatieren mit `FORMAT_SD JA` besteht die Karte den Schreibtest, und Fahrten landen als CSV und JSON auf der Karte.
 
 ## 27.12.2026 – Test an der Batterie, Gehäuse Version 2
